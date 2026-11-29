@@ -448,6 +448,15 @@ entry_x = 1
 note = "Landing by JMP from the CheckBattleEnd table dispatch (C247F8), also the fall-through of BattleEnd_02; function boundary instead of a miss entry (r35, Gau's end_veldt)"
 
 [[func]]
+name = "BattleEnd_03"
+addr = "48f0"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 1
+note = "Landing by JMP from the CheckBattleEnd table dispatch (C247F8); function boundary instead of a miss entry (r36, Banon's death)"
+
+[[func]]
 name = "GetTargetCursorPosition"
 addr = "71be"
 bank = 0xc1

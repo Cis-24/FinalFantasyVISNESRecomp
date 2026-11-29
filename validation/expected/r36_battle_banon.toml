@@ -1,0 +1,93 @@
+# Erwartung fuer Route r36_battle_banon (tools/ff6/regress.sh, regress_check.py --update).
+# Hashes: SHA-256 der Dumps, maskierte Bytes (validation/masks.toml) auf 0.
+# Aenderung nur mit begruendetem Eintrag in validation/CHANGELOG.md.
+events = [
+  "f=3442 until 00019 ok after 3442 frames",
+  "f=6542 until 00082 ok after 3037 frames",
+  "f=8554 until 000D3 ok after 2012 frames",
+  "f=8664 until 000D3 ok after 107 frames",
+  "f=8926 until 000D3 ok after 259 frames",
+  "f=9208 until 000D3 ok after 279 frames",
+  "f=9295 until 000D3 ok after 84 frames",
+  "f=9546 until 000D3 ok after 248 frames",
+  "f=9808 until 000D3 ok after 259 frames",
+  "f=10930 until 00019 ok after 1119 frames",
+  "f=11085 until 00082 ok after 32 frames",
+  "f=11482 until 000D3 ok after 397 frames",
+  "f=11623 until 000E5 ok after 138 frames",
+  "f=11623 until 000E7 ok after 0 frames",
+  "f=11702 until 0106A ok after 19 frames",
+  "f=11875 until 07BCB ok after 0 frames",
+  "f=11995 dump gestahl_start ok",
+  "f=18705 dump gestahl_pre ok",
+  "f=18731 until 00082 ok after 26 frames",
+  "f=18770 until 000E5 ok after 39 frames",
+  "f=18770 until 000E7 ok after 0 frames",
+  "f=18834 until 0106A ok after 4 frames",
+  "f=18834 dump gestahl_after ok",
+  "f=18935 until 07BCB ok after 35 frames",
+  "f=19087 until 07BC2 ok after 152 frames",
+  "f=19091 dump banon_start ok",
+  "f=19337 dump banon_pre ok",
+  "f=19337 until 00082 ok after 0 frames",
+  "f=19379 until 000E5 ok after 42 frames",
+  "f=19379 until 000E7 ok after 0 frames",
+  "f=19443 until 0106A ok after 4 frames",
+  "f=19443 dump banon_after ok",
+  "f=19447 quit",
+]
+
+[miss]  # nur gemeldet, nicht entscheidend
+discoveries = 265
+rom = 0
+allowlist = 4
+wram = 261
+interpreted = 189503281
+
+[dump.banon_after]
+wram = "67cfc4524308d1f689498b3538fe2cb700aa0653c5f008ada9be984c172a7bf8"
+vram = "b9ac2781ea36d8e98373024d43b57059f234fa794ae93794888b6b22846fa339"
+cgram = "8d89ace6a6d415a90be8dbb250cc98bef41328dcd5d164570c4fe5bcfc5423a3"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "e10b0b48c6f1536bc54ea50c5f573bcd3fb7bee17a9893f1c998d00ccd4d0c29"
+
+[dump.banon_pre]
+wram = "56d2b120bba91a2da9b618d9dbf4991e0c52904bfca27ad2562738fa3388cac3"
+vram = "dff0e22b754a6a0c2ebd292b1c46c3cf4d836167327d57629d567496fe4d16b0"
+cgram = "9e5f8fec7b2e3a4a19f55f4fd3233252aef2ac502a0e4847f2da17b948ea3927"
+oam = "5420d85d0d5439a70a731f6f33401bd9cb0ab1d92d7abacb48d09d44fd801a75"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "d2a23a7de3af6bf70d164a0ce45201371aca7624e30079d30cccab1cb6cf52e3"
+
+[dump.banon_start]
+wram = "e531782fed81213051c7f51eaa130f2866719ffb954459d95d54df780236c140"
+vram = "c6553c1c3f66feab5d24cd4a7516ad355369103e35e4f100e572e7f45d46f774"
+cgram = "22ef687f146ce4ea95b8c6932176874c41d51aa16351379424400b42ba86f0c7"
+oam = "eb4028f29e257a7def4d678cca3f00651c9a49a7a3838d1c84fddd1eb2f593f8"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "67c7af55d78ddc2504aa1a7fae13b7a06dcd6090751182af25667a2212d5c67f"
+
+[dump.gestahl_after]
+wram = "0d2527f73215f552c9666501edf7372e9dd493da2b3007b32a338eeac915d301"
+vram = "d0863c92039af22d96ea3b99dc4e78fd3b4e58bcf8e5cc28ae255defa36e897b"
+cgram = "8d89ace6a6d415a90be8dbb250cc98bef41328dcd5d164570c4fe5bcfc5423a3"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "e10b0b48c6f1536bc54ea50c5f573bcd3fb7bee17a9893f1c998d00ccd4d0c29"
+
+[dump.gestahl_pre]
+wram = "59c44067b1bccf3cb27a2ee00c238a7af9cd0ab532f9c9e86cbda8e9d8f7a6bb"
+vram = "ec4cf7482e7171ec38636320b6d36872d2582db66d2f6e6fd1bb9d0083a3d6d6"
+cgram = "beaccbf64ae831b5440223faaf14a542d2f2c8084541049ef1e49d3f2e066c3f"
+oam = "1f4d7d40efbfd01b7b627faf82aa3fd1967652dc4cf2c89a714c8e918d5ef977"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "d2a23a7de3af6bf70d164a0ce45201371aca7624e30079d30cccab1cb6cf52e3"
+
+[dump.gestahl_start]
+wram = "d729decae33fe3cc463327a7ce67d96d3d69cb9ae7bca73f5e4370558cfdafc7"
+vram = "dbf5e1771906ead32479b47edf428c5d253154d6dacd8ed4090c8e04ef3cc6aa"
+cgram = "663245fdd748b93c22891fb27704a2ad8943b8bb739891371a7c0c5a92654dad"
+oam = "c887c4ddc63c2976bd925983cc13872c4033846e9919a100110aa7713e6a5574"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "c14ecf62edfe65f05bcbdc10e0c3228add6622ea7dcfd76a38a93d04368ba1c0"

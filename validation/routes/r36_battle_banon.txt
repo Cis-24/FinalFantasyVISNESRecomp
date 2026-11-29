@@ -1,0 +1,349 @@
+# r36: Banon's death and Kefka killing Gestahl (PLAN phase 8). Two battles entered through the battle event at
+# $7E:1FF7 like r16 to r35 (event battle 1, the Narshe guards in monster slots 2 and 3); the first one has its
+# formation forced through `pokefor 11E0`. A battle event script (btlgfx/battle_event_script.asm) finds the characters
+# of its animations by actor number, so the character records of Terra ($1600) and Wedge ($1806) carry the actor and
+# graphics of the scene (offsets 0 and 1) and are set back to their field values after the battle.
+# Battle gestahl: formation 393, the event monster 379 runs battle event 30 (AI script EVENT, battle id 393): Kefka is
+# actor 0 (Terra's record with Kefka's graphics $15), Gestahl actor 1 (Wedge's record, graphics $16); the three Fire 3
+# lines are messages in the top window (battle event command $00); the battle ends by itself. The party's ATB is held
+# at 0 from the start and A is pressed once a second through the dialogs; no WRAM poke follows the battle start.
+# Battle banon: Wedge's record carries Banon (actor $0E, graphics $11, slot 1); only Terra's ATB is released until her
+# menu opens, then Banon gets the wound status and Terra's Fight hits a guard. After her action AfterAction1 finds
+# Banon wounded and sets the end of battle event 3, and CheckBattleEnd runs BattleEnd_03: LoseBattle with the message
+# "Banon fell" and the game over flag (battle switch byte 8 bit 0, $1DD1 in the field), which the route clears after
+# the battle.
+# Generated with work/routes/r36_gen.py (not versioned).
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+until 106A == 21 60
+# Party: HP/MP 999. Terra: Fight, Magic. Wedge and Vicks: Fight.
+poke 1609 E703E703E703E703
+poke 1614 000000020101
+poke 161E 00
+poke 180F E703E703E703E703
+poke 181A 000000010101
+poke 1834 E703E703E703E703
+poke 183F 000000010101
+poke 1A97 FF
+# Battle: gestahl. the event monster 379 runs battle event 30 (Kefka kills Gestahl, AI script EVENT with battle id
+# 393): the script animates actor 0 as Kefka and actor 1 as Gestahl, so Terra's record carries Kefka's graphics ($15)
+# and Wedge's record actor 1 with Gestahl's graphics ($16); its three Fire 3 lines are messages in the top window
+# (battle event command $00); then the battle ends by itself
+wait 40
+poke 1600 0015
+poke 1806 0116
+forcepoke 3218 0000000000000000
+poke 1609 0F270F27E703E703
+poke 180F 0F270F27E703E703
+poke 1834 0F270F27E703E703
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E0 8901 90
+poke 021B 00030A00
+until 7BCB == 00 3000
+wait 120
+dump gestahl_start
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump gestahl_pre
+until 0082 == 13 6000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump gestahl_after
+# the character records back to their field values
+poke 1600 0000
+poke 1806 200E
+# Battle: banon. Banon's death: Wedge's record carries Banon (actor $0E, graphics $11, slot 1); only Terra's ATB is
+# released until her menu opens, then Banon gets the wound status and Terra's Fight hits a guard; after her action
+# AfterAction1 finds Banon wounded and sets the end of battle event 3, and CheckBattleEnd runs BattleEnd_03
+# (LoseBattle with the message "Banon fell", game over flag $1DD1 bit 0, which the field keeps; the route clears it
+# afterwards)
+wait 40
+poke 1806 0E11
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+# only Terra's ATB (slot 0) is released until her menu opens
+forcepoke 3218 FFFF00000000
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+forcepoke 3218 000000000000
+poke 3C1C 0F270F270F27
+dump banon_start
+# the wound status on Banon (slot 1)
+poke 3EE6 8000
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump banon_pre
+until 0082 == 13 6000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump banon_after
+# the game over flag of the lost battle cleared (battle switch byte 8, field value 0)
+poke 1DD1 00
+# the character records back to their field values
+poke 1806 200E
+quit
