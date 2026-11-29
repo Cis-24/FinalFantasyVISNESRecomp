@@ -1,0 +1,282 @@
+# r35: Gau on the Veldt (PLAN phase 8). Three battles against the Narshe guards, entered through the battle event at
+# $7E:1FF7 like r16 to r34 (event battle 1, guards in monster slots 2 and 3). An event battle sets the Veldt flags
+# $11E4 from $1ED7 (field/event.asm), so they are forced through `pokefor 11E4` (bit 1: on the Veldt, Leap enabled;
+# bit 0: Gau may return after the battle). The party byte of a character record ($1850 + record) has a copy in its
+# field object ($0867 + $29 * record) that the field writes back (field/obj.asm PushCharFlags); the route restores both.
+# Battle leap: Wedge's record carries Gau (actor and graphics $0B, Leap as first command, $1EDF bit 3 set), $11E4 at
+# $02; only his ATB is released, A selects Leap, which hides him and ends the battle through BattleEnd_02 (his record
+# leaves the party, LearnRage); Wedge is restored afterwards.
+# Battle return: record 11 is Gau (actor $0B) outside the party, $1EDF bit 3 clear, $11E4 at $03 and battle switch 13
+# bit 1 (Gau obtained, $1DD2) set, so the battle adds him as a hidden enemy character in slot 3 (character AI $0A,
+# AI script GAU_VELDT). The party (slots 0 to 2) is held at ATB 0, the guards get the dead status, and the RNG index
+# zbe ($BE) is held at $66 for 180 frames: the next 14 entries of RNGTbl are below $A0, so the 3/8 roll of
+# CheckBattleEnd lets Gau appear (battle event 27). On his turn he recruits himself (AI effect $03) and ends the
+# battle with end_veldt (AI effect $09, BattleEnd_05). Gau's slot is never forced: a forcepoke cannot be undone, and
+# with his ATB held at $FFFF he started a new turn before his actions ran.
+# Battle hit: as the return with switch 13 clear (Gau not obtained) and his ATB held at 0; once he has appeared,
+# Terra's ATB is released and her Fight hits him, his counter runs battle event 28 (Gau runs away) and ends the
+# battle. Record 11, the party bytes, $1EDF and $1DD2 are set back after each battle. A wait of 40 frames precedes
+# each battle start, 30 before the leap battle: with 40 or 50, or with 20 frames between the menu and the press, the
+# return to the field after the leap diverged in the co-sim (A one frame ahead, the phase class of r17).
+# Generated with work/routes/r35_gen.py (not versioned).
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+until 106A == 21 60
+# Party: HP/MP 999. Terra: Fight, Magic. Wedge and Vicks: Fight.
+poke 1609 E703E703E703E703
+poke 1614 000000020101
+poke 161E 00
+poke 180F E703E703E703E703
+poke 181A 000000010101
+poke 1834 E703E703E703E703
+poke 183F 000000010101
+poke 1A97 FF
+# Battle: leap. Leap on the Veldt: Wedge's record carries Gau (actor $0B, graphics $0B) with Leap as his first
+# command, $1EDF bit 3 (Gau available) set and $11E4 at $02 (on the Veldt, no return), so the Leap command is enabled;
+# only his ATB is released, A selects Leap, the leap hides him and ends the battle (BattleEnd_02 removes his record
+# from the party, then LearnRage)
+wait 30
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+poke 1806 0B0B
+poke 181C 11001001
+poke 1EDF C8
+# only Gau's ATB (slot 1) is released until his menu opens; slot 3 is not forced (Gau's return)
+forcepoke 3218 0000FFFF0000
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E4 02 90
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+forcepoke 3218 000000000000
+poke 3C1C 0F270F270F27
+dump leap_start
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump leap_pre
+until 0082 == 13 6000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump leap_after
+# Wedge back: actor and graphics, commands, party byte (BattleEnd_02 removed him)
+poke 1806 200E
+poke 181C 00010101
+poke 185E 49
+poke AA5 49
+poke 1EDF C0
+# Battle: return. Gau's return: record 11 is Gau (actor $0B) outside the party, $1EDF bit 3 clear and $11E4 at $03, so
+# the battle adds him as a hidden enemy character in slot 3 (character AI $0A, AI script GAU_VELDT); the party is held
+# at ATB 0 (slots 0 to 2, his slot is never forced), the guards get the dead status, and the RNG index zbe ($BE) is
+# held at a value whose next 14 table entries are below $A0, so Gau appears (battle event 27); battle switch 13 bit 1
+# (Gau obtained, $1DD2 in the field) is set, so on his turn he recruits himself (AI effect $03) and ends the battle
+# with end_veldt (AI effect $09, BattleEnd_05); with the switch clear he only says he is hungry, each turn
+wait 40
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+poke 1797 0B0B9684838684FF01E703E703E703E70300000000000011100128232E1DFF0A5A6984FFFF
+poke 185B 00
+poke A2A 00
+poke 1EDF C0
+forcepoke 3218 000000000000
+poke 1DD2 02
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E4 03 90
+until 7BCB == 00 3000
+wait 120
+poke 3C1C 0F270F270F27
+dump return_start
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+wait 60
+dump return_kill
+# the dead status on both guards (monster slots 2 and 3), then zbe held through the battle end check
+poke 3EF0 80008000
+pokefor 00BE 66 180
+dump return_end
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump return_pre
+until 0082 == 13 6000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump return_after
+# record 11 empty again and out of the party, Gau not available, switch 13 clear
+poke 1797 FF0000000000000000000000000000000000000000000000000000000000FF000000000000
+poke 185B 00
+poke A2A 00
+poke 1EDF C0
+poke 1DD2 00
+# Battle: hit. Gau appears and is hit: as before with switch 13 clear (Gau not obtained) and his ATB (slot 3) held at
+# 0; Terra's ATB is released once he has appeared, and her Fight hits him: his counter runs battle event 28 (Gau runs
+# away) and ends the battle
+wait 40
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+poke 1797 0B0B9684838684FF01E703E703E703E70300000000000011100128232E1DFF0A5A6984FFFF
+poke 185B 00
+poke A2A 00
+poke 1EDF C0
+forcepoke 3218 000000000000
+forcepoke 321E 0000
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E4 03 90
+until 7BCB == 00 3000
+wait 120
+poke 3C1C 0F270F270F27
+dump hit_start
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+wait 60
+dump hit_kill
+# the dead status on both guards (monster slots 2 and 3), then zbe held through the battle end check
+poke 3EF0 80008000
+pokefor 00BE 66 180
+dump hit_end
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+forcepoke 3218 FFFF
+until 7BC2 == 05 3000
+forcepoke 3218 0000
+dump hit_menu
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump hit_pre
+until 0082 == 13 6000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump hit_after
+# record 11 empty again and out of the party, Gau not available, switch 13 clear
+poke 1797 FF0000000000000000000000000000000000000000000000000000000000FF000000000000
+poke 185B 00
+poke A2A 00
+poke 1EDF C0
+poke 1DD2 00
+quit

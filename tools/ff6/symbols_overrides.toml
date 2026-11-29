@@ -430,6 +430,24 @@ entry_x = 1
 note = "Landing by JMP from the CheckBattleEnd table dispatch (C247F8); function boundary instead of a miss entry (r27, Phunbaba's end_battle)"
 
 [[func]]
+name = "BattleEnd_02"
+addr = "48e0"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 1
+note = "Landing by JMP from the CheckBattleEnd table dispatch (C247F8); function boundary instead of a miss entry (r35, Gau's Leap)"
+
+[[func]]
+name = "BattleEnd_05"
+addr = "48eb"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 1
+note = "Landing by JMP from the CheckBattleEnd table dispatch (C247F8), also the fall-through of BattleEnd_02; function boundary instead of a miss entry (r35, Gau's end_veldt)"
+
+[[func]]
 name = "GetTargetCursorPosition"
 addr = "71be"
 bank = 0xc1
@@ -590,6 +608,15 @@ emit = true
 entry_m = 1
 entry_x = 0
 note = "Final battle background scroll (BTL_GFX FINAL_BATTLE_SCROLL), reached from C10067 in r33 (call_gap miss)"
+
+[[func]]
+name = "LearnRage"
+addr = "4a07"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 1
+note = "Gau learns the rages of the formation, called from BattleEnd_05 (C248EB) in r35 (call_gap miss)"
 
 # >>> BEGIN promote_misses (generiert, nicht von Hand aendern)
 [[func]]
