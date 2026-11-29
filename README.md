@@ -47,9 +47,12 @@ Work in progress; not yet playable from start to finish.
     item menu;
   - the final battle with its statue tiers and the background scroll,
     a monster that changes the formation (SrBehemoth), Chadarnook's two
-    forms, the boss death animation and a monster's Roulette.
-- What is left in battle is mostly rarely used code: scripted event
-  animations, Gau on the Veldt, and entries that no attack uses.
+    forms, the boss death animation and a monster's Roulette;
+  - scripted battle events with their animations: Tritoch in the intro,
+    Kefka at the sealed gate and turning an esper into magicite, and
+    Relm's entrance against Ultros.
+- What is left in battle is mostly rarely used code: Gau on the Veldt,
+  a few more battle events, and entries that no attack uses.
 
 Validated routes (`validation/routes`): boot to title, new game to Narshe,
 field walk, menu tour, first battle, battle commands (two routes), field
@@ -59,7 +62,7 @@ item and lore effects, Blitzes, monster special attacks, muddled random
 actions, Umaro and Bushido, monster attack effects, dances, animated
 battle backgrounds, monster attack animations, block animations and
 weapon hits, Slot and battle equip window, final battle and formation
-changes. Each route replays
+changes, battle events. Each route replays
 fixed input and compares memory, video memory and the frame buffer at
 checkpoints. Known and explained differences from the reference are
 masked in `validation/masks.toml`, each with a reason.

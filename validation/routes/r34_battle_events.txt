@@ -1,0 +1,771 @@
+# r34: the battle event animations (PLAN phase 8, the animation script gap). Four battles entered through the battle
+# event at $7E:1FF7 (group 1, battle type forced to normal before the event) with the formation forced through
+# `pokefor 11E0` as in r27, r30 and r33. A battle event script (btlgfx/battle_event_script.asm) finds the characters
+# of its animations by actor number, so the character records of Terra ($1600), Wedge ($1806) and Vicks ($182B) carry
+# the actor and graphics of the scene (offsets 0 and 1) and are set back to their field values after the battle.
+# Battle 447: Tritoch (monster 276) runs battle event 4, the intro scene with Terra, Wedge and Vicks (the sparkle,
+# event animation command $0D). Battle 385: the event monster 379 runs battle event 20, Kefka at the sealed gate
+# (Kefka, actor $2A, in Wedge's record and Locke in Vicks'; event animation commands $00, $08, $0C and $0E, the esper
+# animations through animation init $79). Battle 497: the esper (monster 378) casts Fire, Fira and Firaga on Kefka
+# (actor $2B in Terra's record) and runs battle event 26, where Kefka turns it into magicite (animation init $7A).
+# These three battles end by themselves (AI command $FB $02 after the event); the party's ATB is held at 0 from the
+# start, so no menu opens, and A is pressed once a second through the dialogs; no WRAM poke follows the battle start.
+# Battle 387: Ultros (monster 302) at 9000 HP; the first menu's Fight hits it and its counter runs battle event 22
+# (own HP below 10240, battle switch 0 bit 4 clear), where Relm (actor 8 in Vicks' record) is shown (event animation
+# command $10), with Strago in Wedge's record and Locke in Terra's. Then the dead status ends the battle. Party HP is
+# 9999 and its status is cleared once a second in this battle. A wait of 40 frames precedes each battle start, 50
+# before battle 447 and 30 before battle 385; other waits let a battle start hit the battle start phase of r17
+# (docs/STATUS.md) in the co-sim: 447 with 30, 40, 60 or 70 frames, 385 with 50, 497 when 385 had 40. In the three
+# event battles the first press follows the battle start by 120 frames.
+# Generated with work/routes/r34_gen.py (not versioned).
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+until 106A == 21 60
+# Party: HP/MP 999. Terra: Fight, Magic. Wedge and Vicks: Fight.
+poke 1609 E703E703E703E703
+poke 1614 000000020101
+poke 161E 00
+poke 180F E703E703E703E703
+poke 181A 000000010101
+poke 1834 E703E703E703E703
+poke 183F 000000010101
+poke 1A97 FF
+# Battle: formation 447. Tritoch (monster 276) runs battle event 4 (the intro scene): the monster animation of the
+# sparkle (event animation command $0D) and Terra's Tritoch animation; Terra, Wedge and Vicks are the party as in the
+# intro
+wait 50
+forcepoke 3218 0000000000000000
+poke 1609 0F270F27E703E703
+poke 180F 0F270F27E703E703
+poke 1834 0F270F27E703E703
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E0 BF01 90
+poke 021B 00030A00
+until 7BCB == 00 3000
+wait 120
+dump b447_start
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump b447_pre
+until 0082 == 13 6000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump b447_after
+# Battle: formation 385. the event monster 379 runs battle event 20 (Kefka at the sealed gate): Wedge's record carries
+# Kefka (actor $2A, graphics $15), Vicks' record Locke; event animation commands $00, $08, $0C and $0E, the esper
+# animations through animation init $79
+wait 30
+poke 182B 0101
+poke 1806 2A15
+forcepoke 3218 0000000000000000
+poke 1609 0F270F27E703E703
+poke 180F 0F270F27E703E703
+poke 1834 0F270F27E703E703
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E0 8101 90
+poke 021B 00030A00
+until 7BCB == 00 3000
+wait 120
+dump b385_start
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump b385_pre
+until 0082 == 13 6000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump b385_after
+# the character records back to their field values
+poke 182B 210E
+poke 1806 200E
+# Battle: formation 497. the esper (monster 378) casts Fire, Fira and Firaga, then runs battle event 26: Kefka (actor
+# $2B in Terra's record, slot 0) turns it into magicite (animation init $7A)
+wait 40
+poke 1600 2B15
+forcepoke 3218 0000000000000000
+poke 1609 0F270F27E703E703
+poke 180F 0F270F27E703E703
+poke 1834 0F270F27E703E703
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E0 F101 90
+poke 021B 00030A00
+until 7BCB == 00 3000
+wait 120
+dump b497_start
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump b497_pre
+until 0082 == 13 6000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump b497_after
+# the character records back to their field values
+poke 1600 0000
+# Battle: formation 387. Ultros (monster 302) at 9000 HP: a Fight hits it and its counter runs battle event 22 (own HP
+# below 10240, battle switch 0 bit 4 clear), where Relm (actor 8 in Vicks' record) is shown (event animation command
+# $10); Strago (Wedge's record) and Locke (Terra's record) are the other characters of the event
+wait 40
+poke 1600 0101
+poke 182B 0808
+poke 1806 0707
+forcepoke 3218 FFFFFFFFFFFFFFFF
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E0 8301 90
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+forcepoke 3218 0000000000000000
+poke 3BFC 2823
+poke 3C24 2823
+poke 3C1C 0F270F270F27
+dump b387_start
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+dump b387_p
+poke 3EEC 8000
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump b387_pre
+until 628D == 01 6000
+dump b387_victory
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == 0182 1200
+until 0082 == 13 6000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump b387_after
+# the character records back to their field values
+poke 1600 0000
+poke 182B 210E
+poke 1806 200E
+quit
