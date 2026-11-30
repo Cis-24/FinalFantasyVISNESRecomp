@@ -52,82 +52,86 @@ Update after r36 (Banon's death and Kefka killing Gestahl, two battles): 988 of 
 
 Update after r37 (the monster AI that is left, eight battles chosen by scanning the AI scripts in `battle/ai_script.asm`, checked against the ROM): 999 of 1079 distinct addresses, i.e. +11; 1100 of 1187 pairs reached, every one of the 72 sites runs. The AI condition table at `C21A96` (listed as `AIRand3`) gained `$09` (status clear: Dadaluma on itself, the Soul Savers with Wrexsoul) and `$0C` (battle variable below: Ultros at Esper Mountain). The AI target table at `C21F85` (listed as `CheckAITarget`) gained `$45` (the previous attacker: Specter's counter), `$41` (all monsters with Reflect: Wrexsoul's Thundaga) and `$39` (a random other monster: Face in the final battle) with its fall-through `$3A`. The misc. AI effect table at `C21E64` (listed as `GetBattleVar`) gained `$01` (invincible: Phunbaba), `$06` (targettable: the Ipooh's counter makes Vargas a target) and `$0D` (hide: the Piranhas) with its fall-through, the empty `$0A`. The monster entry and exit table at `C24FB1` (listed as `GetMPCost`) gained `$00` (restore monsters: the Piranhas coming back). What is left in these three tables is used by no AI script: the conditions `$0E`, `$18` and `$1C`, the targets `$37`, `$3B`, `$3C`, `$3E`, `$3F`, `$40`, `$42` and `$4C`, and the effects `$05`, `$08` and `$0C`. The table is re-measured over r04, r05, r06 and r13 to r37.
 
-The unreached targets are resolved and generated like all others, but no run has exercised them. The large groups are
-spell and attack animation scripts (`magic_code00`, `set_magic_code`, `ExecAnimType`, `ExecEventAnimCmd`) and the
-target and attacker effect handlers (`DoTargetEffect`, `DoAttackerEffect`). The monster AI targets, conditions and
-effects that are left (`AIRand3`, `CheckAITarget`, `GetBattleVar`) are used by no AI script in the ROM.
+Update after r38 (ShadowFang in a back attack, one battle) and a scan of what the animation groups have left: 1000 of 1079 distinct addresses, i.e. +1; 1102 of 1187 pairs reached. The scan decodes the attack animation scripts from the assembler listing of `btlgfx/attack_anim_script.asm` (the bytes of each source line, 16939 commands; the lengths of `$80` and `$C7` by sub-command) and checks the init functions of the attack animation properties (`data/attack_anim_prop.asm`), the monster animation commands of the AI scripts (AI command `$FA`, read from the ROM) and the graphics script commands that the battle program queues. `magic_code06_b`: the animation commands `$86` (move attacker) and `$87` (move target) take a direction and dispatch through `MoveCharTbl` or `MoveMonsterTbl`, the second half of each table for a horizontally flipped thread. Of the diagonal directions only up and forward appears in any script, in ShadowFang (Shadow's desperation attack, script `$01C6`): unflipped it is `MoveCharUpLeft` (reached before), flipped it is `MoveCharUpRight` (`C1F706`), which r38 reaches. A character attacker's thread is flipped when the character faces right, i.e. when its target stands to its right (btlgfx/gfx_cmd.asm, before the step forward), as in a back attack; r38 forces the back attack through `$201F` as r14 does and makes Wedge Shadow through his battle actor number as r29 does for Locke and Sabin. The counter counts target PCs, not site and target pairs, so `C1F706` also counts as reached at the unflipped site `C1F4CE`, which r38 does not run. Used by no script: `MoveCharDownLeft`, `MoveCharUpRight` through the unflipped site and the four diagonal monster moves. `magic_code00` (sub-commands of `$80`): `$0D`, `$15`, `$2A`, `$2F`, `$30`, `$6E`, `$74` and `$81` appear in no script; `$48` only in Clear (bg3), whose attack no monster, rage, sketch or control list uses (see r30), and `$7A` only in the misc. monster animation `$05` (all characters run from left to right), which no AI script requests (the AI command `$FA` uses the animations `$00` to `$04`, `$06`, `$07` and `$09` to `$0D`). `ExecAnimType`: the init types `$02`, `$06`, `$0D`, `$1E`, `$21`, `$2B`, `$2C` and `$2E` belong to no attack animation property, `$58` belongs to Clear. `ExecGfxCmd` (the commands `$00`, `$04`, `$05`, `$07`, `$08` and `$0A` at four addresses): the battle program queues none of them; it queues only the named commands (attack name, message and animation, damage numerals, reflect, step back, reset action, advance wait, battle event, monster dialog, special attack, entry and exit, monster animation, battle change, Super Ball and the end mark). Also in no script: the animation commands `$9D` and `$F5` (`set_magic_code`) and the event animation commands `$05`, `$0A` and `$0F` (`ExecEventAnimCmd`). Reachable and not yet run, found on the way: the attack command animation table at `C1B76F` (listed as `UpdateTargetCursors`) has `$20` (a dance that stumbles, battle/battle_cmd.asm) and `$25` (Runic absorbing a spell, battle/attack.asm) left. The table is re-measured over r04, r05, r06 and r13 to r38.
+
+The unreached targets are resolved and generated like all others, but no run has exercised them. What is left of the
+animation groups (`magic_code00`, `ExecAnimType`, `magic_code06_b`, `ExecGfxCmd`, `set_magic_code`,
+`ExecEventAnimCmd`) and of the monster AI tables (`AIRand3`, `CheckAITarget`, `GetBattleVar`) is used by nothing in
+the ROM (see the updates after r37 and r38), and so are the three entries left in `DoAttackerEffect` (see r27). Not yet
+examined one by one: the text and window commands (`DlgTextCmd`, `print_code_chg`, `ListTextCmd`, `DrawCharSlotInfo`,
+`DrawCharSlot4Info`), `UpdateEquip_C20E77` and the single entries left in the other tables.
 
 | Function | Site | Site hits | Targets | Unreached |
 |---|---|---|---|---|
-| magic_code00 | 0xC1C884 | 44684 | 141 | 10 |
-| ExecAnimType | 0xC2E8D4 | 737 | 125 | 9 |
+| magic_code00 | 0xC1C884 | 44692 | 141 | 10 |
+| ExecAnimType | 0xC2E8D4 | 739 | 125 | 9 |
 | CheckAITarget | 0xC21F85 | 321 | 21 | 8 |
-| magic_code06_b | 0xC1F4EA | 4618 | 8 | 4 |
-| magic_code06_b | 0xC1F4FA | 5342 | 8 | 4 |
-| ExecGfxCmd | 0xC1956B | 4319 | 20 | 4 |
-| DlgTextCmd | 0xC15E51 | 1182 | 16 | 4 |
-| print_code_chg | 0xC16704 | 777826 | 18 | 4 |
+| magic_code06_b | 0xC1F4EA | 4654 | 8 | 4 |
+| magic_code06_b | 0xC1F4FA | 5390 | 8 | 4 |
+| ExecGfxCmd | 0xC1956B | 4344 | 20 | 4 |
+| DlgTextCmd | 0xC15E51 | 1192 | 16 | 4 |
+| print_code_chg | 0xC16704 | 780140 | 18 | 4 |
 | AIRand3 | 0xC21A96 | 1020 | 28 | 3 |
 | GetBattleVar | 0xC21E64 | 32 | 14 | 3 |
-| DoAttackerEffect | 0xC23E85 | 907 | 44 | 3 |
-| UpdateEquip_C20E77 | 0xC20F2D | 1192 | 6 | 3 |
-| ExecEventAnimCmd | 0xC2C085 | 1542 | 18 | 3 |
+| DoAttackerEffect | 0xC23E85 | 911 | 44 | 3 |
+| UpdateEquip_C20E77 | 0xC20F2D | 1216 | 6 | 3 |
+| ExecEventAnimCmd | 0xC2C085 | 1556 | 18 | 3 |
 | GetMPCost | 0xC24FB1 | 11 | 6 | 2 |
-| UpdateTargetCursors | 0xC1B76F | 908 | 34 | 2 |
-| set_magic_code | 0xC1D9E3 | 380019 | 126 | 2 |
-| magic_code06_b | 0xC1F4BE | 3271 | 8 | 2 |
-| magic_code06_b | 0xC1F4CE | 11267 | 8 | 2 |
-| ExecBtlGfx_ext | 0xC10005 | 201178 | 14 | 2 |
-| ShowAttackName | 0xC2367D | 385 | 8 | 1 |
-| UpdateStatus | 0xC243AC | 301 | 18 | 1 |
+| UpdateTargetCursors | 0xC1B76F | 912 | 34 | 2 |
+| set_magic_code | 0xC1D9E3 | 380677 | 126 | 2 |
+| ExecBtlGfx_ext | 0xC10005 | 201547 | 14 | 2 |
+| ShowAttackName | 0xC2367D | 386 | 8 | 1 |
+| UpdateStatus | 0xC243AC | 302 | 18 | 1 |
 | UpdateStatus | 0xC243BF | 103 | 8 | 1 |
 | UpdateStatus | 0xC243D7 | 86 | 12 | 1 |
-| DoTargetEffect | 0xC23886 | 1078 | 45 | 1 |
+| DoTargetEffect | 0xC23886 | 1081 | 45 | 1 |
 | DoLevelUp | 0xC260F1 | 97 | 9 | 1 |
-| IncColor | 0xC1FDB0 | 1209 | 13 | 1 |
+| magic_code06_b | 0xC1F4BE | 3433 | 8 | 1 |
+| magic_code06_b | 0xC1F4CE | 11267 | 8 | 1 |
+| IncColor | 0xC1FDB0 | 1215 | 13 | 1 |
 | UpdateCircleShape | 0xC2D53E | 2664 | 9 | 1 |
-| DlgTextCmd_12 | 0xC15EED | 136 | 4 | 1 |
+| DlgTextCmd_12 | 0xC15EED | 139 | 4 | 1 |
 | ListTextCmd | 0xC16411 | 7229 | 16 | 1 |
-| DrawCharSlotInfo | 0xC167CC | 550107 | 4 | 1 |
-| DrawCharSlot4Info | 0xC16814 | 550107 | 7 | 1 |
-| mon_mode_chg_main | 0xC2E6C1 | 345 | 6 | 1 |
+| DrawCharSlotInfo | 0xC167CC | 551720 | 4 | 1 |
+| DrawCharSlot4Info | 0xC16814 | 551720 | 7 | 1 |
+| mon_mode_chg_main | 0xC2E6C1 | 348 | 6 | 1 |
 | RandCharAction | 0xC20493 | 7 | 9 | 0 |
 | RandCharAction | 0xC2049F | 7 | 5 | 0 |
 | DoNextAICmd | 0xC21B02 | 1829 | 15 | 0 |
-| ApplyDmg | 0xC21300 | 835 | 2 | 0 |
-| ExecCmd_C213D3 | 0xC213FE | 1129 | 45 | 0 |
+| ApplyDmg | 0xC21300 | 838 | 2 | 0 |
+| ExecCmd_C213D3 | 0xC213FE | 1133 | 45 | 0 |
 | BattleCmdNoEffect | 0xC2155D | 32 | 45 | 0 |
 | FightAttack | 0xC21673 | 11 | 4 | 0 |
 | CheckBattleEnd | 0xC247F8 | 11 | 6 | 0 |
-| InitBattleType | 0xC22E77 | 98 | 3 | 0 |
-| CalcMaxHPMP_C2283C | 0xC2284D | 594 | 4 | 0 |
+| InitBattleType | 0xC22E77 | 99 | 3 | 0 |
+| CalcMaxHPMP_C2283C | 0xC2284D | 600 | 4 | 0 |
 | CalcItemEffect | 0xC22B13 | 8 | 7 | 0 |
-| InitTarget | 0xC22701 | 1996 | 4 | 0 |
+| InitTarget | 0xC22701 | 2007 | 4 | 0 |
 | CalcMagicEffect | 0xC2473D | 2 | 2 | 0 |
-| UpdateCmdList | 0xC252D2 | 386 | 5 | 0 |
+| UpdateCmdList | 0xC252D2 | 389 | 5 | 0 |
 | InitCmdList | 0xC253D6 | 97 | 5 | 0 |
-| ValidateSpellList | 0xC256F3 | 3228 | 3 | 0 |
-| UpdateStatus | 0xC243EF | 49 | 4 | 0 |
-| EquipStatusMod | 0xC244A4 | 1080 | 3 | 0 |
-| DecCounters | 0xC25ADE | 13173 | 3 | 0 |
-| DecCounters | 0xC25AE5 | 68509 | 4 | 0 |
-| InitWeaponType | 0xC1C270 | 364 | 5 | 0 |
-| magic_code03_a | 0xC1F393 | 7456 | 8 | 0 |
+| ValidateSpellList | 0xC256F3 | 3243 | 3 | 0 |
+| UpdateStatus | 0xC243EF | 50 | 4 | 0 |
+| EquipStatusMod | 0xC244A4 | 1083 | 3 | 0 |
+| DecCounters | 0xC25ADE | 13212 | 3 | 0 |
+| DecCounters | 0xC25AE5 | 68725 | 4 | 0 |
+| InitWeaponType | 0xC1C270 | 367 | 5 | 0 |
+| magic_code03_a | 0xC1F393 | 7519 | 8 | 0 |
 | magic_code03_a | 0xC1F39F | 38408 | 8 | 0 |
-| UpdateBattleBG | 0xC2B27E | 433611 | 8 | 0 |
+| UpdateBattleBG | 0xC2B27E | 434884 | 8 | 0 |
 | key_target_left | 0xC1773F | 6 | 3 | 0 |
 | key_target_left | 0xC17747 | 8 | 4 | 0 |
 | key_target_right | 0xC17756 | 6 | 3 | 0 |
 | key_target_right | 0xC1775E | 8 | 4 | 0 |
-| InitCmdSelect | 0xC17CDE | 436 | 16 | 0 |
-| CalcMonsterPos | 0xC11604 | 99 | 4 | 0 |
-| UpdateCharText | 0xC144CB | 400393 | 6 | 0 |
-| UpdateCharText | 0xC144E2 | 413257 | 4 | 0 |
-| UpdateMenuWindow | 0xC14512 | 404904 | 28 | 0 |
-| UpdateMenuInput | 0xC15529 | 434338 | 64 | 0 |
+| InitCmdSelect | 0xC17CDE | 440 | 16 | 0 |
+| CalcMonsterPos | 0xC11604 | 100 | 4 | 0 |
+| UpdateCharText | 0xC144CB | 401515 | 6 | 0 |
+| UpdateCharText | 0xC144E2 | 414453 | 4 | 0 |
+| UpdateMenuWindow | 0xC14512 | 406020 | 28 | 0 |
+| UpdateMenuInput | 0xC15529 | 435610 | 64 | 0 |
 | InitThrowSelect | 0xC1587F | 8 | 5 | 0 |
 | InitToolsSelect | 0xC158BB | 80 | 5 | 0 |
 | set_s_mess_poi | 0xC2BB15 | 33 | 2 | 0 |
-| TfrCharText | 0xC2AC79 | 428813 | 4 | 0 |
-| UpdateSprites | 0xC127B5 | 433516 | 2 | 0 |
+| TfrCharText | 0xC2AC79 | 430085 | 4 | 0 |
+| UpdateSprites | 0xC127B5 | 434788 | 2 | 0 |
 | player_pat_chr_set | 0xC136F5 | 68 | 4 | 0 |

@@ -32,8 +32,9 @@ Work in progress; not yet playable from start to finish.
   - the back, pincer and side attack, running away;
   - every spell, all 27 espers and level ups with esper bonuses;
   - the eight Blitzes, the higher Bushido levels, Umaro's attacks, Locke's
-    and Sabin's desperation attacks, the dances on their own battle
-    backgrounds, Rages, Magitek attacks, and Setzer's Slot with H-Bomb;
+    and Sabin's desperation attacks and Shadow's in a back attack, the
+    dances on their own battle backgrounds, Rages, Magitek attacks, and
+    Setzer's Slot with H-Bomb;
   - weapons, tools, items and lores with special effects, boomerangs, the
     long Atma Weapon, and the knife, sword and cape block animations;
   - monster AI and enemy attacks, boss battles with dialog, monster
@@ -59,9 +60,11 @@ Work in progress; not yet playable from start to finish.
     attacker and monsters with Reflect as targets, invincibility, the
     Piranhas hiding and coming back, and Vargas becoming a target once
     both Ipooh are down.
-- What is left in battle is rarely used code: animation script commands,
-  entries that no attack uses, and AI targets, conditions and effects that
-  no monster script uses.
+- What is left in battle is mostly code that nothing in the game uses:
+  animation script commands and entries that no attack uses, and AI
+  targets, conditions and effects that no monster script uses. Two
+  command animations are still to run: a dance that stumbles and Runic
+  absorbing a spell.
 
 Validated routes (`validation/routes`): boot to title, new game to Narshe,
 field walk, menu tour, first battle, battle commands (two routes), field
@@ -72,7 +75,7 @@ actions, Umaro and Bushido, monster attack effects, dances, animated
 battle backgrounds, monster attack animations, block animations and
 weapon hits, Slot and battle equip window, final battle and formation
 changes, battle events, Gau on the Veldt, Banon's death, the remaining
-monster AI. Each route replays fixed input and compares memory, video
+monster AI, ShadowFang in a back attack. Each route replays fixed input and compares memory, video
 memory and the frame buffer at checkpoints. Known and explained differences from the reference are
 masked in `validation/masks.toml`, each with a reason.
 

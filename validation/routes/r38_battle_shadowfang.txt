@@ -1,0 +1,186 @@
+# r38: ShadowFang in a back attack (PLAN phase 8, the animation script gap of magic_code06_b). The animation
+# commands $86 (move attacker) and $87 (move target) take a direction (dddxxxxx) and dispatch through MoveCharTbl
+# or MoveMonsterTbl (btlgfx/anim_cmd.asm, magic_code06_b), the second half of each table for a horizontally flipped
+# thread. Of the diagonal directions only one appears in any animation script: ShadowFang (Shadow's desperation
+# attack, script $01C6) moves the attacker up and forward. Unflipped this is MoveCharUpLeft (reached before);
+# flipped it is MoveCharUpRight, which no route had reached at the flipped site. A character attacker's thread is
+# flipped when the character faces right, i.e. when the target monster stands to its right (btlgfx/gfx_cmd.asm,
+# before the step forward), as in a back attack. One battle against the two Narshe guards, entered through the
+# battle event at $7E:1FF7 like r16 to r29, with the battle type forced to back attack ($201F = 1, as in r14; the
+# battle graphics place the party on the left and the guards on the right). Everyone has Fight as the only command.
+# Terra fights once; then Wedge is made Shadow for the desperation attack (battle actor number $3ED8 + slot set by
+# poke to $03 once the battle runs, restored before it ends), held near fatal (HP 50 of 999 and the status bit,
+# $3EE5 + slot) with the turn counter $3A3F at 3, and fights for eight seconds, in which ShadowFang fires
+# (battle/battle_cmd.asm command $00: one in 16 per Fight, once per battle, $3F2F); the RNG index $BE is held at $8B
+# between the A presses as in r29. The guards are held at ATB 0, their HP is refreshed and they are immune to the
+# dead and petrify status. The battle ends with the dead status poked on the guards, seen by CheckBattleEnd after the
+# next action. A wait of 30 frames precedes the battle start (see docs/STATUS.md, "r17 battle start phase").
+# Generated with work/routes/r38_gen.py (not versioned).
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+until 106A == 21 60
+# Party: HP/MP 999, Fight as the only command
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+# Battle 1: back attack; Wedge as Shadow (ShadowFang)
+poke 1614 000000FFFFFF
+poke 181A 000000FFFFFF
+poke 183F 000000FFFFFF
+forcepoke 3218 FFFF
+wait 30
+forcepoke 201F 01
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE EE
+# Terra's menu is open: hold her
+forcepoke 3218 0000
+poke 3C00 FFFFFFFF
+poke 3C28 FFFFFFFF
+forcepoke 3224 00000000
+poke 3328 3F
+poke 332A 3F
+dump b1_start
+# Terra: Fight
+until 62CA == 00 60
+press a 2
+until 7BC2 == 38 300
+poke 00BE 19
+press a 2
+until 7BCB == 00 3000
+# Wedge (slot 1) as Shadow, near fatal, turn counter at 3; he fights on
+poke 3EDA 03
+poke 3A3F 03
+poke 3C00 FFFFFFFF
+poke 3BF6 3200
+poke 3EE7 02
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+poke 3C00 FFFFFFFF
+poke 3BF6 3200
+poke 3EE7 02
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+poke 3C00 FFFFFFFF
+poke 3BF6 3200
+poke 3EE7 02
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+poke 3C00 FFFFFFFF
+poke 3BF6 3200
+poke 3EE7 02
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+press a 2
+pokefor 00BE 8B 26
+dump b1_f015
+# restore Wedge's actor number and the party's HP
+poke 3EDA 20
+poke 3BF4 E703E703E703
+poke 3EE7 00
+dump b1_fought
+# the guards get the dead status by poke; the next action ends the battle
+poke 3EF0 80008000
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+until 628D == 01 3000
+dump b1_victory
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == 0182 1200
+until 0082 == 13 3000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump b1_after
+quit
