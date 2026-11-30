@@ -134,8 +134,9 @@ both from ever being committed.
 With no ROM on the command line the build opens the recomp-ui launcher: a ROM
 picker with a verification badge, plus display / audio / input settings. Your
 choice is cached in `rom.cfg` beside the executable, so the next launch opens
-on it and "Skip launcher on boot" makes it immediate. If the launcher is not
-built in (`--no-recomp-ui`), the host falls back to a native file picker.
+on it and "Skip launcher on boot" makes it immediate. With `--no-launcher`
+the host skips it and takes a ROM beside the executable, the path cached in
+`rom.cfg`, or one chosen in a native file picker.
 
 Either way the ROM is checked against the digests above before anything boots:
 a dump that could not have produced this build is refused at the door rather
