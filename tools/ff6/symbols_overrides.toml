@@ -457,6 +457,15 @@ entry_x = 1
 note = "Landing by JMP from the CheckBattleEnd table dispatch (C247F8); function boundary instead of a miss entry (r36, Banon's death)"
 
 [[func]]
+name = "UpdateBattleBGNoEffect"
+addr = "b13d"
+bank = 0xc2
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP from the UpdateBattleBG table dispatch (C2B27E), a single RTL; function boundary instead of a miss entry (r37: the dispatch ran once in the interpreter during the first battle's init)"
+
+[[func]]
 name = "GetTargetCursorPosition"
 addr = "71be"
 bank = 0xc1

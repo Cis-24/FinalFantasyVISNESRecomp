@@ -861,7 +861,7 @@ discoveries = 265
 rom = 0
 allowlist = 4
 wram = 261
-interpreted = 604545765
+interpreted = 604493342
 
 [dump.b1_a03]
 wram = "54adc60d1b35719233f4240f25c2c9669307993cd55e96aedefabede6ca18831"

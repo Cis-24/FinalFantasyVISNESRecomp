@@ -54,9 +54,14 @@ Work in progress; not yet playable from start to finish.
     message in the top window;
   - Gau on the Veldt: Leap, his return after a battle and running away
     when hit;
-  - Banon's death, which ends the battle as lost.
-- What is left in battle is rarely used code: AI targets and conditions,
-  animation script commands and entries that no attack uses.
+  - Banon's death, which ends the battle as lost;
+  - the rest of the monster AI that any script uses: the previous
+    attacker and monsters with Reflect as targets, invincibility, the
+    Piranhas hiding and coming back, and Vargas becoming a target once
+    both Ipooh are down.
+- What is left in battle is rarely used code: animation script commands,
+  entries that no attack uses, and AI targets, conditions and effects that
+  no monster script uses.
 
 Validated routes (`validation/routes`): boot to title, new game to Narshe,
 field walk, menu tour, first battle, battle commands (two routes), field
@@ -66,9 +71,9 @@ item and lore effects, Blitzes, monster special attacks, muddled random
 actions, Umaro and Bushido, monster attack effects, dances, animated
 battle backgrounds, monster attack animations, block animations and
 weapon hits, Slot and battle equip window, final battle and formation
-changes, battle events, Gau on the Veldt, Banon's death. Each route replays
-fixed input and compares memory, video memory and the frame buffer at
-checkpoints. Known and explained differences from the reference are
+changes, battle events, Gau on the Veldt, Banon's death, the remaining
+monster AI. Each route replays fixed input and compares memory, video
+memory and the frame buffer at checkpoints. Known and explained differences from the reference are
 masked in `validation/masks.toml`, each with a reason.
 
 Battles depend on lag frames (ATB and random numbers), so they are compared

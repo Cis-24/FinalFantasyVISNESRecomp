@@ -42,7 +42,7 @@ discoveries = 265
 rom = 0
 allowlist = 4
 wram = 261
-interpreted = 189503281
+interpreted = 189496091
 
 [dump.banon_after]
 wram = "67cfc4524308d1f689498b3538fe2cb700aa0653c5f008ada9be984c172a7bf8"
