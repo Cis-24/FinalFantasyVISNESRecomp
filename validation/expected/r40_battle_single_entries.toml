@@ -1,0 +1,264 @@
+# Erwartung fuer Route r40_battle_single_entries (tools/ff6/regress.sh, regress_check.py --update).
+# Hashes: SHA-256 der Dumps, maskierte Bytes (validation/masks.toml) auf 0.
+# Aenderung nur mit begruendetem Eintrag in validation/CHANGELOG.md.
+events = [
+  "f=3442 until 00019 ok after 3442 frames",
+  "f=6542 until 00082 ok after 3037 frames",
+  "f=8554 until 000D3 ok after 2012 frames",
+  "f=8664 until 000D3 ok after 107 frames",
+  "f=8926 until 000D3 ok after 259 frames",
+  "f=9208 until 000D3 ok after 279 frames",
+  "f=9295 until 000D3 ok after 84 frames",
+  "f=9546 until 000D3 ok after 248 frames",
+  "f=9808 until 000D3 ok after 259 frames",
+  "f=10930 until 00019 ok after 1119 frames",
+  "f=11085 until 00082 ok after 32 frames",
+  "f=11482 until 000D3 ok after 397 frames",
+  "f=11623 until 000E5 ok after 138 frames",
+  "f=11623 until 000E7 ok after 0 frames",
+  "f=11702 until 0106A ok after 19 frames",
+  "f=11810 until 07BCB ok after 34 frames",
+  "f=11964 until 07BC2 ok after 154 frames",
+  "f=11980 dump b1_start ok",
+  "f=11980 until 062CA ok after 0 frames",
+  "f=11983 until 0890F ok after 0 frames",
+  "f=11986 until 0890F ok after 0 frames",
+  "f=12005 until 07BC2 ok after 16 frames",
+  "f=12016 until 07B02 ok after 0 frames",
+  "f=12035 until 07BC2 ok after 16 frames",
+  "f=12090 until 07BCB ok after 33 frames",
+  "f=12290 dump b1_revivify ok",
+  "f=12468 until 07BC2 ok after 176 frames",
+  "f=12470 until 062CA ok after 0 frames",
+  "f=12493 until 0890F ok after 0 frames",
+  "f=12516 until 07BC2 ok after 20 frames",
+  "f=12674 dump b1_reels ok",
+  "f=12677 until 07BCB ok after 3 frames",
+  "f=13077 dump b1_joker ok",
+  "f=13104 until 07BC2 ok after 23 frames",
+  "f=13106 until 062CA ok after 0 frames",
+  "f=13129 until 07BC2 ok after 0 frames",
+  "f=13301 until 0628D ok after 169 frames",
+  "f=13301 dump b1_victory ok",
+  "f=13817 until 01501 ok after 0 frames",
+  "f=13817 until 00082 ok after 0 frames",
+  "f=13817 until 000E5 ok after 0 frames",
+  "f=13817 until 000E7 ok after 0 frames",
+  "f=14121 until 0106A ok after 244 frames",
+  "f=14125 dump b1_after ok",
+  "f=14278 until 07BCB ok after 0 frames",
+  "f=14420 until 07BC2 ok after 142 frames",
+  "f=14428 dump icedragon_start ok",
+  "f=15468 dump icedragon_p ok",
+  "f=16458 dump icedragon_pre ok",
+  "f=16458 until 0628D ok after 0 frames",
+  "f=16458 dump icedragon_victory ok",
+  "f=16974 until 01501 ok after 0 frames",
+  "f=16974 until 00082 ok after 0 frames",
+  "f=16974 until 000E5 ok after 0 frames",
+  "f=16974 until 000E7 ok after 0 frames",
+  "f=17335 until 0106A ok after 301 frames",
+  "f=17335 dump icedragon_after ok",
+  "f=17488 until 07BCB ok after 0 frames",
+  "f=17653 until 07BC2 ok after 163 frames",
+  "f=17661 dump ifrit_start ok",
+  "f=18701 dump ifrit_p ok",
+  "f=19697 dump ifrit_pre ok",
+  "f=19697 until 0628D ok after 0 frames",
+  "f=19697 dump ifrit_victory ok",
+  "f=20213 until 01501 ok after 0 frames",
+  "f=20213 until 00082 ok after 0 frames",
+  "f=20213 until 000E5 ok after 0 frames",
+  "f=20213 until 000E7 ok after 0 frames",
+  "f=20524 until 0106A ok after 251 frames",
+  "f=20524 dump ifrit_after ok",
+  "f=20677 until 07BCB ok after 0 frames",
+  "f=21297 until 07BC2 ok after 620 frames",
+  "f=21313 dump chad_start ok",
+  "f=22264 dump chad_p ok",
+  "f=23256 dump chad_pre ok",
+  "f=23256 until 0628D ok after 0 frames",
+  "f=23256 dump chad_victory ok",
+  "f=23772 until 01501 ok after 0 frames",
+  "f=23772 until 00082 ok after 0 frames",
+  "f=23772 until 000E5 ok after 0 frames",
+  "f=23772 until 000E7 ok after 0 frames",
+  "f=24145 until 0106A ok after 313 frames",
+  "f=24145 dump chad_after ok",
+  "f=24145 quit",
+]
+
+[miss]  # nur gemeldet, nicht entscheidend
+discoveries = 265
+rom = 0
+allowlist = 4
+wram = 261
+interpreted = 252745542
+
+[dump.b1_after]
+wram = "56c3c9965910547e2a9b790db34d6e68224f73f6918e3fd8fa4145b0eac5ec65"
+vram = "2bc013374a53958206554b0549a03287c20f79c301c396bd9b1aa390cfa570d6"
+cgram = "99db1176aace726e7c8c763300c734b2221cbccaed8ef0ed238cde77a9acb730"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "e33c3504f8b84f4be1e792bed576d2227430bc52effa9ac8d2d75133f8bc963d"
+
+[dump.b1_joker]
+wram = "8470fbd847b8991f69f809be88b3aee46192ea8ae45fd04c4757091dc80acbc8"
+vram = "d7b5b67c78ff8d236513bff4d71f3b65c1f5879da40185dabca4aadfd2f1b0ff"
+cgram = "9cb94ff27c7da24b305ee06e00429758ac7a0b466eac259de94281d8c1b7b164"
+oam = "2c12d565c392341f9d5349ffd6cdd169b25a43ba566571ea5fa2814b2ce03b6d"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "f4368308f81c7d3b5405872957777fd9c8d0fc7bbbb8d2beaeff1828f79afba6"
+
+[dump.b1_reels]
+wram = "194a5f56d5f4fba6843888447c78a8e590fc21f30a0d344cfc85065d6376e8ef"
+vram = "e81c0ee276ee74b0e6e4e9dd10fd8aaf5aa1981a0f44aa3eeeff468d5dd61efd"
+cgram = "98845c7adc1482a570640a9f99304bee38bde34b9970d16d7af742ff9dc683ad"
+oam = "33e792c698499c3addfc9d2fd083cf333da159e7e7f5a189e3a38da345bb6772"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "ee970259f67a7273c5b519ee1048e75a03429d041120be556895d02841ac9625"
+
+[dump.b1_revivify]
+wram = "efcc603975fb5056fde6efbeb26206a3a8ccc655fe8d594584eda58a8af2d83d"
+vram = "1865b136a4c219f9c3f97c401ce5eeea2cc51b09842e03cb817e58dbdba491f9"
+cgram = "3c0095ba96884c6269d1c92ad45ea7a0846e9d4623c07c864ba5511574fdb0b6"
+oam = "f37bc58d7f09a255c974db0857df4b170057e9ab02b0f7d9424f797a53193d73"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "5cc6829231fd26edbb6b62a3c807ebfb3be9adede988e823c1a05643c63950b7"
+
+[dump.b1_start]
+wram = "797a4966712c7da173b4720a3cdf49810d4cae3bff8b0ad49af68dcbe89d04a6"
+vram = "aa70fc0088ef1dcaf0edf54d9620db79af1a81263940358f1505de48076825e6"
+cgram = "13e1516b01de6ef63c218789f3cb0b4f89d29dd8cdcb23b19526e6a50598f7db"
+oam = "28edf3a89f189490f15882ac2d748d09544cc0aeec79512a8e3a97a1c6f5d611"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "13854da6e7b24d97e499bfeb3ce33ed17aed4d89523fad4be3ca87ce5b46ac6e"
+
+[dump.b1_victory]
+wram = "081981a792adc944a4b4f6a6422eb4b6eddfca4c5fbb33cc72b99969ad40a207"
+vram = "2697f674ea4031e1800bf687e797e015f6c356340bc2f4865f0d26ebc674e762"
+cgram = "3b3cd08d3a42cbb60c097069d9003b3f598064755961b9bb9cd5aae785ce14df"
+oam = "dd839e709aeade98ea3119dba5287d5981087376892d7ea06225d6dafda8b2cc"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "339f287deb86b07c7624a556d1507b345324cfdf229d41196fdcb96403b950eb"
+
+[dump.chad_after]
+wram = "cd5f74a90887c8e7d840117ad32b3bcfe1f62b38b3862df58cbd45882a4b8079"
+vram = "a3b19d1bd9b7001e3981cbf948b5d37ae6f64368eedc99ee0e0ed82af2e8e635"
+cgram = "99db1176aace726e7c8c763300c734b2221cbccaed8ef0ed238cde77a9acb730"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "2f5c13c523455a221bd11a5e6e98feae05add4b0408164f0dec7a579098b8974"
+
+[dump.chad_p]
+wram = "6b8b3acb25a08b2691c8593fb11519bdad29b05eff345c386278091efc24e282"
+vram = "8b600d639dea2bb3c263661d1bad86e575f1a9068a511913a49a6b5874ce4045"
+cgram = "61c7c521009db558b2fd7ed99cf8a6e8ac39c33771cf42f9be7e0a40da4b7e9e"
+oam = "3d75b8cbb5612c02e7993da03e49f0c7ace9ee3af1d2e7868730963c5c5f944c"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "5261383f20eac665fecfd92fceac5bfe216cb9adb4a9e9ea6e76252d4d3c7728"
+
+[dump.chad_pre]
+wram = "1525012a6473670951e0b8807c338512d18029711ec2f3b93dcd21cd82af72da"
+vram = "81f1d7949171098301d87010de78067aa9568647cf100547896076eac898f725"
+cgram = "c4314799296747a62f9c26a680b31530105c0b914d7791ae37cb1880b24acd7d"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "91f88cd71f9f510c466bb69a60c6872fcb6ef340babd695703efda601f50796c"
+
+[dump.chad_start]
+wram = "2368525b78068b4874e2409df484185824e5b90e81e8c492347b79f85a3e34e1"
+vram = "b424b717443437ef7ae7c9db4e29b5bc5657a99485376851f9159c574d1e17ac"
+cgram = "da40f035950c8180d4174bf0b81ee51ca3569e2b39e2366d662944f1861527f2"
+oam = "6d2ac37fcda3dea75cc1aa57e86ba89a8e798c4b1b24ce6341b4dfca3629d4e8"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "3ea5e8eacfbb5e7faa61e83bd2c31137c5c86da70555be56c6618519138ea1ba"
+
+[dump.chad_victory]
+wram = "1525012a6473670951e0b8807c338512d18029711ec2f3b93dcd21cd82af72da"
+vram = "81f1d7949171098301d87010de78067aa9568647cf100547896076eac898f725"
+cgram = "c4314799296747a62f9c26a680b31530105c0b914d7791ae37cb1880b24acd7d"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "91f88cd71f9f510c466bb69a60c6872fcb6ef340babd695703efda601f50796c"
+
+[dump.icedragon_after]
+wram = "be9fb01239b58088a468128a242f47d259c2dd1ea9217caa5113ae9f219e561d"
+vram = "57636bdca856f5903c02f3597a482f6e225af8a29697438c0ff0d74e46a8b339"
+cgram = "99db1176aace726e7c8c763300c734b2221cbccaed8ef0ed238cde77a9acb730"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "2f5c13c523455a221bd11a5e6e98feae05add4b0408164f0dec7a579098b8974"
+
+[dump.icedragon_p]
+wram = "2e1bc1ebc77b251b71ce03b37b1dad8b304c687beef77cfd96d847753712666b"
+vram = "69cf78e13622fddc7b2d6cfd1b0667d517c7947d38ef31d41d24d1a0223b3500"
+cgram = "3a9ac483c8b02908193d4016bb82706e0cff7fea347a82b9819f442d8ce0ef30"
+oam = "5685592a6d4ba43b6c1062ac39a11ac7b7de525b3fd0f4251a807f55b6988f40"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "3a1cafe4d4bbb8b796f473b27d21d03efe989f3024308d05a444783fdc2cfe99"
+
+[dump.icedragon_pre]
+wram = "d8815d497f4d305e391beff2ee211c831f1b9671eaed17d8fb1b9ea927c31f11"
+vram = "9833cc897303a9033f0048634c2ba8e057d8c32d8e76d985498156322f30a83b"
+cgram = "ef9429237157b3b63246e02b816909c62cdee1130ffb52b9231580a421077d2e"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "0347f38556195f8a49df4af5ebe9e9605aed1f5095a2529694443977ea189d38"
+
+[dump.icedragon_start]
+wram = "21e2d2039788fbecb35d5707e346369f92f3e9a9e140e8107f83bb646a6b6da9"
+vram = "4769b7e696db7278129d0c2284a148937d05afbcc78195e7eed4ba429eaedf29"
+cgram = "19326a36daf89d21a3b9b93a4ea40189f1b0d44d91f6dc9a412f93f359a01dce"
+oam = "9676328b3c77ef91cc49e37609e73a1bb560a700587361b9938057b1a17a39cf"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "ccf2a219ee85431b3cc6ee2bea6b8a8d098f20270873653fac29444a0a90c8ce"
+
+[dump.icedragon_victory]
+wram = "d8815d497f4d305e391beff2ee211c831f1b9671eaed17d8fb1b9ea927c31f11"
+vram = "9833cc897303a9033f0048634c2ba8e057d8c32d8e76d985498156322f30a83b"
+cgram = "ef9429237157b3b63246e02b816909c62cdee1130ffb52b9231580a421077d2e"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "0347f38556195f8a49df4af5ebe9e9605aed1f5095a2529694443977ea189d38"
+
+[dump.ifrit_after]
+wram = "7ba9cf1c5318cb7c6f4006f91254115f289594de1bfb23a702a7126db4ba12fd"
+vram = "a3b19d1bd9b7001e3981cbf948b5d37ae6f64368eedc99ee0e0ed82af2e8e635"
+cgram = "99db1176aace726e7c8c763300c734b2221cbccaed8ef0ed238cde77a9acb730"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "2f5c13c523455a221bd11a5e6e98feae05add4b0408164f0dec7a579098b8974"
+
+[dump.ifrit_p]
+wram = "3151f0c0bf99c8e5d9949dde062781786d2c3bc435beddc49b0c4ad273876151"
+vram = "186729dd08a31118aa88897c9acd887ef4dfe0f616281dc1635d2462f02f863a"
+cgram = "46b5572950a8b335eec72a7c75e5b6e86b1403216de6c595c46e85548f0f141f"
+oam = "c3041a09861d04b88626c92d83d243899d7ab758814af05b07a6641f77352de8"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "fe8069c8bb355070ad5425b6f25cafc7ddf86f872f4b8869ab7b444b4d87eb5e"
+
+[dump.ifrit_pre]
+wram = "3f7ab19c7cef557d0fad5cabd7e5a3303906f3455830acb22e9811b47d248f6d"
+vram = "1fa5e2da978b115d04aa78bd231222c125cbaf59c9abe21281e8a8bfb4f6b364"
+cgram = "d96090fa5aadbafb607f92c679747b67ea4f307bb96e822b571bae0a10dae760"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "caf28263ad79ee145dcfffd5986495d6d4bd04ef168f1f4905d988a496929daa"
+
+[dump.ifrit_start]
+wram = "f0bbe15ad0229fb6e315794ddc5760a6372b1e0dad646aaf3cff56aaf19713c3"
+vram = "a2b7089456b5756cd5c91b2b118dfd407b5318e773ae8b3b2803ad0738bc5588"
+cgram = "434c05686c35d9cfb2ab31fd16f38fe2bfafc11ad026fd00e7714c7ca179217e"
+oam = "3fb138d8c5eade486bc216aa884a8578df5a6178406e7f4dadd10e5ca1d10f7c"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "09e7ecd427c9b003fa44f2e03f40c2927d9cd6de8a2af1a0cf9aaf0349995da5"
+
+[dump.ifrit_victory]
+wram = "3f7ab19c7cef557d0fad5cabd7e5a3303906f3455830acb22e9811b47d248f6d"
+vram = "1fa5e2da978b115d04aa78bd231222c125cbaf59c9abe21281e8a8bfb4f6b364"
+cgram = "d96090fa5aadbafb607f92c679747b67ea4f307bb96e822b571bae0a10dae760"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "caf28263ad79ee145dcfffd5986495d6d4bd04ef168f1f4905d988a496929daa"

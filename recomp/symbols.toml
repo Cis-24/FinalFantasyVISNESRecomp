@@ -9780,7 +9780,10 @@ emit = false
 name = "SelectMonsterDown"
 addr = "7292"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Next monster down in the battle target cursor, called from C17405 (TargetSelectDown) with the caller's M1X0; without an entry the call's exit is unproven and TargetSelectDown stays LLE (r40)"
 
 [[func]]
 name = "SelectMonsterLeft"
@@ -9804,7 +9807,10 @@ note = "Battle target cursor, reached from C17554 in r23 (call_gap miss)"
 name = "SelectCharDown"
 addr = "7344"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Next character down in the battle target cursor, reached from C173DD (TargetSelectDown) in r40 (call_gap miss)"
 
 [[func]]
 name = "SelectCharUp"
@@ -9831,7 +9837,10 @@ emit = false
 name = "TargetSelectDown"
 addr = "73d6"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Battle target cursor moved down, reached from C16EEB in r40 (call_gap miss: Revivify moved from Terra to Wedge)"
 
 [[func]]
 name = "CharTargetSelectRight_Normal"

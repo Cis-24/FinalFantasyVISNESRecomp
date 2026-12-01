@@ -1,0 +1,656 @@
+# r40: the single entries left in the battle dispatch coverage that some code path of the game reaches (PLAN phase
+# 8). Four battles, entered through the battle event at $7E:1FF7 like r16 to r39. A scan of the battle text, the
+# battle menu text templates, the AI scripts, the battle event scripts and the esper bonuses (docs/
+# battle_dispatch_coverage.md, the update after r40) found nine such targets; everything else left is used by nothing.
+# Battle 1, the guards with a party of four: record 1 carries Vicks' record with Locke's actor and graphics in battle
+# slot 4 of party 1 ($1851 and its copy in the field object $0890), so the battle menus draw the fourth slot
+# (DrawCharSlot4Info). Terra holds a shield in the right hand and her Dirk in the left, Wedge his MithrilBlade in the
+# left hand with the right hand empty, Vicks a shield in each hand: the weapon hand values 2, 18 and 0 of
+# UpdateEquip_C20E77 (battle/equip.asm). Wedge gets the zombie status by poke and Terra's Revivify removes it
+# (REMOVE_STATUS ZOMBIE); then her Slot is held at 7, 7, 7 (reel positions $04, as r32 holds the airships), which
+# gives Joker Doom on the monsters (attack name type 7). Terra's ATB is forced full for each of her two menus and
+# held at 0 once a menu is open, the others are held at 0; after the dead status poke on the guards the fourth
+# member's Fight ends the battle (with Terra's Fight the co-sim split at the victory song transfer, docs/STATUS.md),
+# and the fourth member leaves the party afterwards.
+# Battles 2 to 4 force the formation through pokefor 11E0 as in r27 and r37; the party's ATB is full until the first
+# menu opens and then held at 0, A is pressed once a second, party HP and status are refreshed with each press, and
+# a dead status poke on all monster slots ends the battle. Ice Dragon (366): its first turn draws N.Cross, which
+# freezes the characters it hits (SET_STATUS FROZEN). Ifrit (439) with battle variable 3 at 5: his first turn hides
+# him without allowing the battle to end (MONSTER_ENTRY_EXIT $04) and brings Shiva in. Chadarnook (456), last because
+# the girl's ATB is held by a forcepoke: the first Fight hits her before her first turn, and with the RNG index $BE
+# held at $19 her counter draws Phantasm (TARGET_EFFECT $3E) on the party; the battle ends after the dead status
+# poke only when Phantasm has hit. A wait of 40 frames precedes each monster battle.
+# Generated with work/routes/r40_gen.py (not versioned).
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+until 106A == 21 60
+# Battle 1: the guards with a party of four. Record 1 is filled from Vicks' record with Locke's actor and graphics and
+# put into battle slot 4 of party 1 ($1851 = $59), so the battle menus draw the fourth slot's name, HP and gauge
+# (DrawCharSlot4Info). Equipment: Terra a shield in the right hand and her Dirk in the left, Wedge his MithrilBlade in
+# the left hand and the right hand empty, Vicks a shield in each hand (UpdateEquip: weapon hands 1, 9 and 0). Terra
+# has Fight, Slot and Item; Wedge gets the zombie status once the battle runs, and Terra's Revivify removes it; then
+# her Slot is held at 7, 7, 7 (Joker Doom on the monsters). After the dead status poke on the guards the fourth
+# member's Fight ends the battle.
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+poke 1614 0000000F01FF
+poke 181A 000000FFFFFF
+poke 183F 000000FFFFFF
+poke 161F 5A01
+poke 1825 FF0A
+poke 184A 5A5A
+poke 1625 01019588828A92FF01E703E703E703E703000000000000FFFFFF29242D1CFF0A5A6984FFFF
+poke 1851 59
+poke 0890 59
+poke 1869 F1
+poke 1969 09
+forcepoke 3218 FFFF000000000000
+wait 30
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE EE
+# Terra's menu is open: hold her; the guards are held at ATB 0 with HP 65535; Wedge becomes a zombie
+forcepoke 3218 0000000000000000
+poke 3C00 FFFFFFFF
+poke 3C28 FFFFFFFF
+forcepoke 3224 00000000
+poke 3328 3F
+poke 332A 3F
+poke 3EE6 02
+dump b1_start
+# Terra: Item (row 2), Revivify (the first list entry), the target cursor moved down to Wedge
+until 62CA == 00 60
+press down 2
+until 890F == 01 60
+press down 2
+until 890F == 02 60
+press a 2
+until 7BC2 == 0A 300
+wait 8
+press a 2
+until 7B02 == 01 60
+press a 2
+until 7BC2 == 38 300
+wait 8
+press down 2
+wait 8
+press a 2
+until 7BCB == 00 3000
+wait 200
+dump b1_revivify
+# Terra again: Slot (row 1), the reels held at 7, 7, 7 ($x4 above the stop at $00 of each reel table)
+forcepoke 3218 FFFF
+until 7BC2 == 05 3000
+forcepoke 3218 0000
+until 62CA == 00 60
+wait 20
+press down 2
+until 890F == 01 60
+press a 2
+until 7BC2 == 08 300
+wait 20
+press a 2
+poke 6179 00
+pokefor 7B8C 040404 30
+press a 2
+pokefor 7B8C 040404 30
+press a 2
+pokefor 7B8C 040404 30
+press a 2
+pokefor 7B8C 040404 30
+dump b1_reels
+until 7BCB == 00 3000
+wait 400
+dump b1_joker
+# the guards get the dead status by poke; the next Fight (the fourth member) ends the battle
+poke 3EF0 80008000
+forcepoke 321E FFFF
+until 7BC2 == 05 3000
+forcepoke 321E 0000
+until 62CA == 03 60
+wait 20
+press a 2
+until 7BC2 == 38 300
+press a 2
+until 628D == 01 3000
+dump b1_victory
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == 0182 1200
+until 0082 == 13 3000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+# the fourth member leaves party 1 again (party byte and its copy in the field object, $0867 + $29 * 1)
+poke 1851 00
+poke 0890 00
+dump b1_after
+# Battle icedragon: formation 366. Ice Dragon (formation 366, monster 329 in slot 5) at 30000 HP: its first turn draws
+# N.Cross in two of three (AI command $F0 $EE $C5 $C5), which sets the frozen status on the characters it hits
+# (SET_STATUS FROZEN, the freeze counter)
+wait 40
+forcepoke 3218 FFFFFFFFFFFFFFFF
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E0 6E01 90
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+forcepoke 3218 0000000000000000
+poke 3C04 3075
+poke 3C2C 3075
+poke 3C1C 0F270F270F27
+dump icedragon_start
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+dump icedragon_p
+poke 3EF4 8000
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump icedragon_pre
+until 628D == 01 6000
+dump icedragon_victory
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == 0182 1200
+until 0082 == 13 3000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump icedragon_after
+# Battle ifrit: formation 439. Ifrit (formation 439, monster 265 in slot 1; Shiva and a second pair hidden in slots 2
+# to 4) with battle variable 3 ($3EB3) at 5: his first turn hides himself without allowing the battle to end (AI
+# command $F5 $0A $04 $01, MONSTER_ENTRY_EXIT $04) and brings Shiva in
+wait 40
+forcepoke 3218 FFFFFFFFFFFFFFFF
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E0 B701 90
+poke 021B 00030A00
+until 7BCB == 00 3000
+poke 3EB3 05
+until 7BC2 == 05 3000
+forcepoke 3218 0000000000000000
+poke 3BFC 204E
+poke 3C24 204E
+poke 3C1C 0F270F270F27
+dump ifrit_start
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+dump ifrit_p
+poke 3EEC 8000
+poke 3EEE 8000
+poke 3EF0 8000
+poke 3EF2 8000
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump ifrit_pre
+until 628D == 01 6000
+dump ifrit_victory
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == 0182 1200
+until 0082 == 13 3000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump ifrit_after
+# Battle chad: formation 456. Chadarnook (formation 456): the girl (monster 286) at 20000 HP with her monster switch 0
+# set (no dialog) and her ATB held at 0 (a forcepoke, so this battle comes last). The Fight of the first open menu
+# hits her; her counter to a hit (AI condition $05) draws one of nothing, Fight and Phantasm (AI command $F0 $FE $EE
+# $E1, AIRand3: RandA(3) on RNGTbl). The RNG index $BE is held at $19 for 300 frames from the confirm: RNGTbl[$1A] to
+# RNGTbl[$1F] are all at least $AB, so the draw is Phantasm, whose target effect sets the phantasm flag on each
+# character (TARGET_EFFECT $3E); its sap damage then ends the battle after the dead status poke
+wait 40
+forcepoke 3218 FFFFFFFFFFFFFFFF
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E0 C801 90
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+forcepoke 3218 0000000000000000
+poke 3BFC 204E
+poke 3C24 204E
+poke 3BFE 204E
+poke 3C26 204E
+poke 3DB4 01
+forcepoke 3220 0000
+poke 3C1C 0F270F270F27
+dump chad_start
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+pokefor 00BE 19 300
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+press a 2
+wait 58
+dump chad_p
+poke 3EEC 8000
+poke 3EEE 8000
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+dump chad_pre
+until 628D == 01 6000
+dump chad_victory
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == 0182 1200
+until 0082 == 13 3000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump chad_after
+quit

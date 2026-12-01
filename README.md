@@ -60,11 +60,15 @@ Work in progress; not yet playable from start to finish.
   - the rest of the monster AI that any script uses: the previous
     attacker and monsters with Reflect as targets, invincibility, the
     Piranhas hiding and coming back, and Vargas becoming a target once
-    both Ipooh are down.
-- What is left in battle is mostly code that nothing in the game uses:
-  animation script commands and entries that no attack uses, and AI
-  targets, conditions and effects that no monster script uses. The text
-  and window commands are still to be checked the same way.
+    both Ipooh are down;
+  - a party of four, a weapon in the left hand and two shields, Revivify
+    on a zombie, Joker Doom from the Slot, N.Cross freezing the party,
+    Ifrit leaving for Shiva, and Chadarnook's Phantasm.
+- Every dispatch target in the battle code that the game can reach has
+  run in a route. What is left is code that nothing in the game uses:
+  animation script commands and entries that no attack uses, AI
+  targets, conditions and effects that no monster script uses, and text,
+  menu and graphics commands that no text, template or script contains.
 
 Validated routes (`validation/routes`): boot to title, new game to Narshe,
 field walk, menu tour, first battle, battle commands (two routes), field
@@ -76,7 +80,8 @@ battle backgrounds, monster attack animations, block animations and
 weapon hits, Slot and battle equip window, final battle and formation
 changes, battle events, Gau on the Veldt, Banon's death, the remaining
 monster AI, ShadowFang in a back attack, Runic and a dance that
-stumbles. Each route replays fixed input and compares memory, video
+stumbles, the last single entries (a party of four, Joker Doom,
+Phantasm). Each route replays fixed input and compares memory, video
 memory and the frame buffer at checkpoints. Known and explained differences from the reference are
 masked in `validation/masks.toml`, each with a reason.
 
