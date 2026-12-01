@@ -1,0 +1,98 @@
+# Erwartung fuer Route r39_battle_runic_dance (tools/ff6/regress.sh, regress_check.py --update).
+# Hashes: SHA-256 der Dumps, maskierte Bytes (validation/masks.toml) auf 0.
+# Aenderung nur mit begruendetem Eintrag in validation/CHANGELOG.md.
+events = [
+  "f=3442 until 00019 ok after 3442 frames",
+  "f=6542 until 00082 ok after 3037 frames",
+  "f=8554 until 000D3 ok after 2012 frames",
+  "f=8664 until 000D3 ok after 107 frames",
+  "f=8926 until 000D3 ok after 259 frames",
+  "f=9208 until 000D3 ok after 279 frames",
+  "f=9295 until 000D3 ok after 84 frames",
+  "f=9546 until 000D3 ok after 248 frames",
+  "f=9808 until 000D3 ok after 259 frames",
+  "f=10930 until 00019 ok after 1119 frames",
+  "f=11085 until 00082 ok after 32 frames",
+  "f=11482 until 000D3 ok after 397 frames",
+  "f=11623 until 000E5 ok after 138 frames",
+  "f=11623 until 000E7 ok after 0 frames",
+  "f=11702 until 0106A ok after 19 frames",
+  "f=11804 until 07BCB ok after 34 frames",
+  "f=11954 until 07BC2 ok after 150 frames",
+  "f=11968 dump b1_start ok",
+  "f=11968 until 062CA ok after 0 frames",
+  "f=11991 until 07BC2 ok after 0 frames",
+  "f=12008 until 07BCB ok after 12 frames",
+  "f=12153 until 07BC2 ok after 23 frames",
+  "f=12155 until 062CA ok after 0 frames",
+  "f=12189 until 07BC2 ok after 11 frames",
+  "f=12208 until 07BC2 ok after 16 frames",
+  "f=12246 until 07BCB ok after 33 frames",
+  "f=12846 dump b1_absorbed ok",
+  "f=12870 until 07BC2 ok after 22 frames",
+  "f=12872 until 062CA ok after 0 frames",
+  "f=12936 until 07BC2 ok after 0 frames",
+  "f=13182 until 07BCB ok after 0 frames",
+  "f=13422 dump b1_stumbled ok",
+  "f=13449 until 07BC2 ok after 23 frames",
+  "f=13451 until 062CA ok after 0 frames",
+  "f=13485 until 07BC2 ok after 11 frames",
+  "f=13504 until 07BC2 ok after 16 frames",
+  "f=13542 until 07BCB ok after 33 frames",
+  "f=14002 until 0628D ok after 460 frames",
+  "f=14002 dump b1_victory ok",
+  "f=14518 until 01501 ok after 0 frames",
+  "f=14518 until 00082 ok after 0 frames",
+  "f=14518 until 000E5 ok after 0 frames",
+  "f=14518 until 000E7 ok after 0 frames",
+  "f=14951 until 0106A ok after 373 frames",
+  "f=14951 dump b1_after ok",
+  "f=14951 quit",
+]
+
+[miss]  # nur gemeldet, nicht entscheidend
+discoveries = 265
+rom = 0
+allowlist = 4
+wram = 261
+interpreted = 150817453
+
+[dump.b1_absorbed]
+wram = "24b96494cdb05db38bbcbce03ba2b9298897a4f141dad6d0af5632f81c6fd53e"
+vram = "2ed8290876d3ce3c4da6c59ea2913e92a45e710446c79ff53733fad8554a45aa"
+cgram = "a44134edade8271cb6c2aded561c354d646ceda38336008d334a443c18927208"
+oam = "356cd99f4874074db7c288b3b660262262d97d4b51c501b599babc836a1582bb"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "feb741ebb348ec7704706fcade04fbaeb24b55b8ec661019fafbcf7bd24ac382"
+
+[dump.b1_after]
+wram = "4eac21c6e7bd92368406eca372f0fc087baaa44d59cda1c597915fcfc0dc17cc"
+vram = "57636bdca856f5903c02f3597a482f6e225af8a29697438c0ff0d74e46a8b339"
+cgram = "89ad89382fa37e65640043b1642cf76f3b2e8037451ec5947313e85ebb169df6"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "0d94dcf5d173dc1045dbf390bb0cbe35b78c0542badf457987da0ca2c560fb84"
+
+[dump.b1_start]
+wram = "f1f55b79a96873c7ad69b8f882a10a480ffe8c0c8ed6493c8203452bed4a9a1c"
+vram = "8d5032f06ef83dc4d588412545809769151d3fefb93cc36ec316d3e107ba64eb"
+cgram = "78fc93f0494cfcd45fef74b5353d288032ef12b3d684057a72298d5cbf1fa531"
+oam = "d4559307dfb5c6c0d2abfa2527423f337cf9ebedc73b5bd6b8dab1c8473dfc35"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "371422a3aef4f9376f0905431d882fb59d28140f6c2d9f325d0202293ab364f7"
+
+[dump.b1_stumbled]
+wram = "1c87267e0b39de6273d95bb726808e3c76c7258de958c296891496c4e202b426"
+vram = "ab2377289275eff0869da7bdb648e092824f702a0b73f9161590c9ab07d898d2"
+cgram = "acb704f058c2f4bfc676d0e95fc49db70ee78198123813255fedcfe0cac7e0ec"
+oam = "a9e025a5d2732a856470dc5941faa37be7e1fa63dbdbfc39800ad0d1e981b82d"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "feb741ebb348ec7704706fcade04fbaeb24b55b8ec661019fafbcf7bd24ac382"
+
+[dump.b1_victory]
+wram = "3195e9087bd2ec8f3ab8bea10b8d062c30b57f52076f5c0c4f032b27abafd9eb"
+vram = "33858e36ba55db46bbe645760ac1aa7b4d192d01e646645b9b5c832ab9d26528"
+cgram = "26389865546e370f0f9d557852d74a718fa8b1fd31e887ed015691e47c61cb29"
+oam = "93272b38d82fa0aea6b52e6b546267b60d98cc5ced6d5e25161b283ebb12c83f"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "be27aace45c8467d33fc70615bcb19b1797d298b20b4ba853363b5bc1de5a4ed"

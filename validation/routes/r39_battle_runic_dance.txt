@@ -1,0 +1,173 @@
+# r39: Runic absorbing a spell and a dance that stumbles (PLAN phase 8, the last two entries of the attack command
+# animation table at C1B76F). The battle program queues the attack command animation $25 when Runic absorbs a spell
+# (battle/attack.asm, after RunicEffect: once per attack, through zb2 bit 6) and $20 when a dance does not match the
+# battle background and the roll in RandCarry fails (battle/battle_cmd.asm, command $13: carry clear, the dancer
+# stumbles and loses the dance status). One battle against the two Narshe guards, entered through the battle event at
+# $7E:1FF7 like r16 to r38, on the map default background NARSHE_EXT (its dance is Love Sonata). Commands: Terra Magic
+# (all spells known, the list starts with Cure), Wedge Runic (his MithrilBlade has the Runic flag), Vicks Dance (all
+# dances known). The ATB timers ($3218 + 2 * slot) are forced so that the menus open in a fixed order: $FFFF overflows
+# at the next tick and opens the member's menu, $0000 (high byte 0, battle/atb.asm) counts as a full gauge that never
+# overflows again. Wedge comes first (Runic), then Terra (Cure on herself, absorbed by Wedge), then Vicks (Wind Song)
+# once the Cure and absorb animations have ended (about 470 frames; his action waits for them). A press in the first
+# frames of a menu that is not the first of the battle is ignored, so each menu waits 20 frames before its first
+# press. The RNG index $BE is held at $27 while the dance runs: RNGTbl[$28] to RNGTbl[$2E] (C0/FD00) are all even, so
+# RandCarry returns carry clear on any of the first seven Rand calls of a frame (held at $49, where the next seven are
+# odd, Vicks does not stumble). The guards are held at ATB 0 and immune to the dead and petrify status; the battle
+# ends with the dead status poked on them, seen by CheckBattleEnd after Terra's next Cure. A wait of 30 frames
+# precedes the battle start (see docs/STATUS.md, "r17 battle start phase").
+# Generated with work/routes/r39_gen.py (not versioned).
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+until 106A == 21 60
+# Party: HP/MP 999; Terra: Magic, all spells known; Wedge: Runic; Vicks: Dance, all dances known
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+poke 1614 000002FFFFFF
+poke 181A 00000BFFFFFF
+poke 183F 000013FFFFFF
+poke 1A6E FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+poke 1A7E FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+poke 1A8E FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+poke 1A9E FFFFFFFFFFFF
+poke 1D4C FF
+# Battle 1: Wedge's menu opens first, Terra and Vicks are held
+forcepoke 3218 0000FFFF0000
+wait 30
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE EE
+# Wedge's menu is open: hold him (his Runic stance lasts until his next turn)
+forcepoke 321A 0000
+poke 3C00 FFFFFFFF
+poke 3C28 FFFFFFFF
+forcepoke 3224 00000000
+poke 3328 3F
+poke 332A 3F
+dump b1_start
+# Wedge: Runic (target: himself). A press in the first frames of a menu that is not the first of the battle is
+# ignored, so every menu waits 20 frames before its first press
+until 62CA == 01 60
+wait 20
+press a 2
+until 7BC2 == 38 300
+poke 00BE 19
+press a 2
+until 7BCB == 00 3000
+wait 120
+# Terra: Magic, Cure on herself; Wedge's Runic absorbs it
+forcepoke 3218 FFFF
+until 7BC2 == 05 3000
+forcepoke 3218 0000
+until 62CA == 00 60
+wait 20
+press a 2
+until 7BC2 == 0E 300
+press a 2
+until 7BC2 == 38 300
+poke 00BE 29
+press a 2
+until 7BCB == 00 3000
+# the Cure and absorb animations run for about 470 frames; Vicks's action waits until they end
+wait 600
+dump b1_absorbed
+# Vicks: Dance, Wind Song (list cursor column $8939, row $893B + 2, read each frame while the list is open)
+forcepoke 321C FFFF
+until 7BC2 == 05 3000
+forcepoke 321C 0000
+until 62CA == 02 60
+wait 20
+press a 2
+wait 30
+poke 8939 00
+poke 893D 00
+wait 4
+press a 2
+until 7BC2 == 38 300
+poke 00BE 39
+press a 2
+# the RNG index is held while the dance runs: the roll in RandCarry returns carry clear and Vicks stumbles
+pokefor 00BE 27 240
+until 7BCB == 00 3000
+wait 240
+dump b1_stumbled
+# the guards get the dead status by poke; Terra's next Cure ends the battle
+poke 3EF0 80008000
+forcepoke 3218 FFFF
+until 7BC2 == 05 3000
+forcepoke 3218 0000
+until 62CA == 00 60
+wait 20
+press a 2
+until 7BC2 == 0E 300
+press a 2
+until 7BC2 == 38 300
+poke 00BE 49
+press a 2
+until 7BCB == 00 3000
+until 628D == 01 3000
+dump b1_victory
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == 0182 1200
+until 0082 == 13 3000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump b1_after
+quit
