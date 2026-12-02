@@ -160,7 +160,9 @@ than mis-executing ten frames in.
   suite; `--full` runs every validated route. Reference runs live outside the
   repository; without them the reference comparison is skipped.
 - `python tools/ff6/miss_report.py <run>` lists code a run reached that has no
-  native translation yet. These misses are resolved before anything new.
+  native translation yet. These misses are resolved before anything new. It
+  reads the coverage captures in the run directory; for an interactive session
+  pass `--capture-dir "$LOCALAPPDATA/snesrecomp-coverage/finalfantasyvi"`.
 - `recomp/symbols.toml` names routines and decides which ones become native
   code; `tools/regen.sh` syncs it into the bank configs. The file itself is
   generated: `python tools/ff6/symbols_sync.py` merges

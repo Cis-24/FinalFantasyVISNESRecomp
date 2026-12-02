@@ -3,9 +3,13 @@
 
 Aufruf: python tools/ff6/miss_report.py work/run/<r> [--top N] [--capture-dir DIR]
 
-Liest die Coverage-Captures (*.json/*.jsonl) aus dem Laufverzeichnis. Fehlen sie,
-wird die neueste Session aus %LOCALAPPDATA%/snesrecomp-coverage/finalfantasyvi
-(oder --capture-dir) dorthin kopiert. Ausgabe: Top-N ROM-Misses (Adresse, Symbol,
+Reads the coverage captures (*.json/*.jsonl) from the run directory. Without captures there
+it fails, unless --capture-dir names where to take the newest session from; that session is
+then copied into the run directory. Interactive sessions write to
+%LOCALAPPDATA%/snesrecomp-coverage/finalfantasyvi. There is no implicit fallback: a run that
+wrote no capture must not get the report of another session.
+
+Ausgabe: Top-N ROM-Misses (Adresse, Symbol,
 M/X, Grund, Treffer) und eine Zusammenfassung. Ziele in WRAM (7E/7F) gehoeren zur
 Allowlist (RAM-Code laeuft im Interpreter) und werden nur gezaehlt. ROM-Misses aus
 validation/miss_allowlist.toml (Ziel + M/X, je mit Begruendung) werden getrennt gelistet.
@@ -62,11 +66,13 @@ def ensure_captures(run_dir, capture_dir):
     found = sorted(glob.glob(os.path.join(run_dir, "*_s[0-9]*.json")))
     if found:
         return [os.path.basename(p) for p in found]
-    cap = capture_dir or os.path.join(
-        os.environ.get("LOCALAPPDATA", ""), "snesrecomp-coverage", "finalfantasyvi")
+    if not capture_dir:
+        sys.exit(f"miss_report: no captures in {run_dir}. To report another session, pass "
+                 "--capture-dir (interactive sessions: %LOCALAPPDATA%/snesrecomp-coverage/finalfantasyvi).")
+    cap = capture_dir
     jsons = sorted(glob.glob(os.path.join(cap, "*.json")), key=os.path.getmtime)
     if not jsons:
-        sys.exit(f"miss_report: keine Captures in {run_dir} oder {cap}")
+        sys.exit(f"miss_report: no captures in {run_dir} or {cap}")
     newest = jsons[-1]
     for p in (newest, newest[:-5] + ".jsonl"):
         if os.path.exists(p):
@@ -78,7 +84,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir")
     ap.add_argument("--top", type=int, default=25)
-    ap.add_argument("--capture-dir")
+    ap.add_argument("--capture-dir", help="take the newest session from here when the run "
+                                          "directory has no captures")
     ap.add_argument("--log", help="stderr log of the run: list skipped dispatches")
     a = ap.parse_args()
     run_dir = os.path.abspath(a.run_dir)

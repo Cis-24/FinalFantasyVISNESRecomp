@@ -1,9 +1,14 @@
-"""Tests for the comparison helpers: HDMAEN collapsing (compare_ppuw) and rect masks (compare_dumps)."""
+"""Tests for the comparison helpers: HDMAEN collapsing (compare_ppuw), rect masks (compare_dumps),
+and how both tools treat a file that only one side has."""
+import struct
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+TOOLS = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOLS))
 import compare_dumps as cd
 import compare_ppuw as cp
 
@@ -40,6 +45,85 @@ class RectMaskTest(unittest.TestCase):
     def test_tags_filter(self):
         self.assertEqual(cd.mask_ranges(self.MASKS, "fb", "b"), [(5, 6)])
         self.assertEqual(cd.mask_ranges(self.MASKS, "wram", "a"), [(0x10, 0x11)])
+
+
+def bmp(w=2, h=2):
+    """A black 24-bit BMP without compression, as the dumps write it."""
+    stride = (w * 3 + 3) & ~3
+    px = bytes(stride * h)
+    return (b"BM" + struct.pack("<IHHI", 54 + len(px), 0, 0, 54)
+            + struct.pack("<IiiHHIIiiII", 40, w, h, 1, 24, 0, len(px), 0, 0, 0, 0) + px)
+
+
+class MissingFileTest(unittest.TestCase):
+    """A file the reference has and the run lacks fails; one the reference lacks is skipped."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        root = Path(self._tmp.name)
+        self.ref, self.run = root / "ref", root / "run"
+        self.ref.mkdir(); self.run.mkdir()
+        self.no_masks = str(root / "no_masks.toml")
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def put(self, side, name, data):
+        (side / name).write_bytes(data)
+
+    def dumps(self):
+        r = subprocess.run([sys.executable, "-I", str(TOOLS / "compare_dumps.py"), str(self.ref),
+                            str(self.run), "t", "--masks", self.no_masks],
+                           capture_output=True, text=True)
+        return r.returncode, r.stdout
+
+    def ppuw(self):
+        r = subprocess.run([sys.executable, "-I", str(TOOLS / "compare_ppuw.py"), str(self.ref),
+                            str(self.run), "t"], capture_output=True, text=True)
+        return r.returncode, r.stdout
+
+    def test_equal_dumps_pass_with_an_fb_line(self):
+        for side in (self.ref, self.run):
+            self.put(side, "t.wram.bin", b"\1\2"); self.put(side, "t.fb.bmp", bmp())
+        rc, out = self.dumps()
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"(?m)^fb: 0 ")
+
+    def test_memory_kind_missing_in_the_run_fails(self):
+        for side in (self.ref, self.run):
+            self.put(side, "t.wram.bin", b"\1\2")
+        self.put(self.ref, "t.vram.bin", b"\3")
+        rc, out = self.dumps()
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"(?m)^vram: ")
+
+    def test_framebuffer_missing_in_the_run_fails(self):
+        for side in (self.ref, self.run):
+            self.put(side, "t.wram.bin", b"\1\2")
+        self.put(self.ref, "t.fb.bmp", bmp())
+        rc, out = self.dumps()
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"(?m)^fb: ")
+
+    def test_files_missing_in_the_reference_are_skipped(self):
+        self.put(self.ref, "t.wram.bin", b"\1\2")
+        self.put(self.run, "t.wram.bin", b"\1\2")
+        self.put(self.run, "t.vram.bin", b"\3")
+        self.put(self.run, "t.fb.bmp", bmp())
+        rc, out = self.dumps()
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"(?m)^vram: ")
+        self.assertRegex(out, r"(?m)^fb: ")
+
+    def test_ppu_writes_missing_in_the_run_fail(self):
+        self.put(self.ref, "t.ppuw.tsv", b"")
+        rc, out = self.ppuw()
+        self.assertEqual(rc, 1, out)
+
+    def test_ppu_writes_missing_in_the_reference_are_skipped(self):
+        self.put(self.run, "t.ppuw.tsv", b"")
+        rc, out = self.ppuw()
+        self.assertEqual(rc, 0, out)
 
 
 if __name__ == "__main__":

@@ -140,9 +140,14 @@ def main():
     a = ap.parse_args()
     pr = os.path.join(a.ref_dir, a.tag + ".ppuw.tsv")
     pu = os.path.join(a.run_dir, a.tag + ".ppuw.tsv")
-    if not (os.path.exists(pr) and os.path.exists(pu)):
-        print(f"{a.tag}: uebersprungen (fehlt: {'ref' if not os.path.exists(pr) else 'run'})")
+    # A stream the reference has and the run lacks is a failure: the comparison must not stop
+    # silently when the runtime stops writing it. Without a reference stream there is nothing to check.
+    if not os.path.exists(pr):
+        print(f"{a.tag}: skipped (not in the reference)")
         return 0
+    if not os.path.exists(pu):
+        print(f"{a.tag}: missing in the run, the reference has {os.path.basename(pr)}")
+        return 1
     r_hdma, r_cpu = load_ref(pr)
     u_hdma, u_cpu, u_replay = load_run(pu)
     bad = 0

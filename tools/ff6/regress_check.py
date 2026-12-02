@@ -32,12 +32,15 @@ def row(route, check, ok, detail=""):
 
 
 def events(log):
-    out = []
-    for line in open(log, encoding="utf-8", errors="replace"):
-        line = line.strip()
-        if line.startswith("script f=") and line[7:] not in out:
-            out.append(line[7:])
-    return out
+    """Every `script f=` line of the run, in order and with repeats.
+
+    The text of an `until` event holds the frame, the address and the wait, not the operator or
+    the value. Two conditions on one address in the same frame print the same text (r04 after the
+    console reset, r12), and each is an event of its own: dropping repeats would let one of them
+    disappear unnoticed. The logs print each event once, so there is nothing to collapse.
+    """
+    with open(log, encoding="utf-8", errors="replace") as f:
+        return [s[7:] for s in map(str.strip, f) if s.startswith("script f=")]
 
 
 def dump_hashes(run_dir, masks):

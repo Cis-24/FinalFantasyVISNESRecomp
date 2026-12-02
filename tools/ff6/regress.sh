@@ -15,7 +15,8 @@
 #   --full      alle Routen in validation/routes
 #   --no-regen  src/gen nicht neu erzeugen
 #   --no-build  nicht bauen
-#   --update    Erwartungen neu schreiben (braucht Eintrag in validation/CHANGELOG.md)
+#   --update    Erwartungen neu schreiben (braucht Eintrag in validation/CHANGELOG.md);
+#               only for routes whose tripwire and miss rows passed, the others are compared
 set -uo pipefail
 
 GR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -89,19 +90,35 @@ for r in "${ROUTES[@]}"; do
   else
     row "$r" Lauf FAIL "rc=$rc, Log work/logs/regress_$r.log"; continue
   fi
+  # ok: the tripwire and miss rows of this route passed. Only then may --update rewrite its
+  # expectation; a red run must not leave new hashes behind that look like a normal update.
+  ok=1
   # dispatch-oob: a dispatch value missing from a generated switch (always on since
   # snesrecomp patch 0015); unresolved-abandon: an unresolved transfer whose handler
   # was skipped. Both print one line per site on its first hit.
   trip=$(grep -ciE 'tripwire|stack_drift|offrails|off-rails|\[dispatch-oob\]|\[unresolved-abandon\]' "$LOG")
-  [ "$trip" = 0 ] && row "$r" Tripwires PASS "0 Meldungen" || row "$r" Tripwires FAIL "$trip Meldungen im Log"
+  [ "$trip" = 0 ] && row "$r" Tripwires PASS "0 Meldungen" || { row "$r" Tripwires FAIL "$trip Meldungen im Log"; ok=0; }
 
-  cp "$R"/finalfantasyvi/*.json* "$R"/ 2>/dev/null
-  python tools/ff6/miss_report.py "$R" --top 10 --log "$LOG" > "$MISS" 2>&1
-  mrc=$?
-  [ $mrc = 0 ] && row "$r" Miss-Report PASS "$(grep -o 'ROM-Misses [0-9]*' "$MISS")" \
-               || row "$r" Miss-Report FAIL "rc=$mrc, work/logs/regress_${r}_miss.txt"
+  # The run writes its coverage capture to $R/finalfantasyvi (SNESRECOMP_COVERAGE_DIR). Without
+  # one the row fails: the miss report must never describe another session.
+  caps=("$R"/finalfantasyvi/*_s[0-9]*.json)
+  if [ -f "${caps[0]}" ]; then
+    cp "$R"/finalfantasyvi/*.json* "$R"/
+    python tools/ff6/miss_report.py "$R" --top 10 --log "$LOG" > "$MISS" 2>&1
+    mrc=$?
+    [ $mrc = 0 ] && row "$r" Miss-Report PASS "$(grep -o 'ROM-Misses [0-9]*' "$MISS")" \
+                 || { row "$r" Miss-Report FAIL "rc=$mrc, work/logs/regress_${r}_miss.txt"; ok=0; }
+  else
+    echo "regress.sh: the run wrote no coverage capture to $R/finalfantasyvi" > "$MISS"
+    row "$r" Miss-Report FAIL "no coverage capture written by the run"; ok=0
+  fi
 
-  python tools/ff6/regress_check.py "$r" "$R" "$LOG" "$MISS" "${UPDATE[@]}" > "$LOGS/regress_${r}_check.txt"
+  upd=()
+  if [ ${#UPDATE[@]} -gt 0 ]; then
+    if [ $ok = 1 ]; then upd=("${UPDATE[@]}")
+    else row "$r" Erwartung SKIP "not rewritten: tripwire or miss row failed, compared instead"; fi
+  fi
+  python tools/ff6/regress_check.py "$r" "$R" "$LOG" "$MISS" "${upd[@]}" > "$LOGS/regress_${r}_check.txt"
   crc=$?
   cat "$LOGS/regress_${r}_check.txt"; [ $crc = 0 ] || FAIL=1
 

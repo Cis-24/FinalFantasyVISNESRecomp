@@ -4,9 +4,12 @@
 Aufruf: python tools/ff6/compare_dumps.py work/ref/r01 work/run/r01 title
         [--masks validation/masks.toml] [--fb-tol N]
 
-Verglichen werden WRAM, VRAM, CGRAM, OAM (nur wenn beide Seiten die Datei haben) und
-der Framebuffer (24-bit BMP, Kanalabweichung > --fb-tol zaehlt). Maskierte Bereiche
-stehen mit Begruendung in validation/masks.toml. Exit 1 bei unmaskierten Abweichungen.
+Verglichen werden WRAM, VRAM, CGRAM, OAM und der Framebuffer (24-bit BMP, Kanalabweichung
+> --fb-tol zaehlt). Maskierte Bereiche stehen mit Begruendung in validation/masks.toml.
+Exit 1 bei unmaskierten Abweichungen.
+
+A file the reference has and the run lacks is a failure (a dump the runtime stopped writing
+must not pass). A file the reference lacks is skipped. Every kind prints one line either way.
 
 Renderer-Rundung: Meldet die Referenz `fb_core_pixel_format = RGB565` (Stock-snes9x),
 wird der Framebuffer im nativen 5-Bit-SNES-Farbraum verglichen (je Kanal >> 3). Die
@@ -119,10 +122,21 @@ def main():
             cache[kind] = mask_ranges(masks, kind, a.tag)
         return any(s <= i <= e for s, e in cache[kind])
 
+    def present(kind, pa, pb):
+        """True when both sides have the file; prints the line and counts the failure otherwise."""
+        nonlocal bad
+        if not os.path.exists(pa):
+            print(f"{kind}: skipped (not in the reference)")
+            return False
+        if not os.path.exists(pb):
+            print(f"{kind}: missing in the run, the reference has {os.path.basename(pa)}")
+            bad += 1
+            return False
+        return True
+
     for kind in ("wram", "vram", "cgram", "oam"):
         pa, pb = (os.path.join(d, f"{a.tag}.{kind}.bin") for d in (a.ref, a.run))
-        if not (os.path.exists(pa) and os.path.exists(pb)):
-            print(f"{kind}: uebersprungen (fehlt: {'ref' if not os.path.exists(pa) else 'run'})")
+        if not present(kind, pa, pb):
             continue
         ra, rb = open(pa, "rb").read(), open(pb, "rb").read()
         n = min(len(ra), len(rb))
@@ -138,7 +152,7 @@ def main():
             print(f"   {s:#06x}-{e:#06x} ref={ra[s:e+1][:8].hex()} run={rb[s:e+1][:8].hex()}")
         bad += bool(diff)
     fa, fb = (os.path.join(d, f"{a.tag}.fb.bmp") for d in (a.ref, a.run))
-    if os.path.exists(fa) and os.path.exists(fb):
+    if present("fb", fa, fb):
         (wa, ha, pa_), (wb, hb, pb_) = read_bmp(fa), read_bmp(fb)
         if (wa, ha) != (wb, hb):
             print(f"fb: Groesse {(wa, ha)} != {(wb, hb)}"); bad += 1
