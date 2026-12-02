@@ -19,14 +19,24 @@ PY=${PYTHON:-python}
 
 for f in "$DBG" "$IMG" "$ROM"; do [ -f "$f" ] || { echo "authority.sh: missing $f" >&2; exit 1; }; done
 mkdir -p "$OUT" "$WS/work/logs"
-# Reused output dirs are refused by the framework; they live under work/ only.
-rm -rf "$OVERLAY" "$EMIT" "$AUDIT_GEN" "$OUT/audit.json" "$OUT/ff6-en.authority.json"
+# Reused output dirs are refused by the framework; they live under work/ only. The old
+# export outputs go too, so a failed run cannot leave the numbers of an earlier one.
+rm -rf "$OVERLAY" "$EMIT" "$AUDIT_GEN" "$OUT/audit.json" "$OUT/ff6-en.authority.json" \
+  "$OUT/export_report.txt" "$OUT/symbols.merged.toml"
 
 echo "== 1/4 export =="
+# Exit 3 means conflicts, which the report lists; any other non-zero status is a failure.
+rc=0
 "$PY" -I tools/ff6/export_ca65_authority.py --dbg "$DBG" --source-root "$FF6" --rom "$ROM" --assembled-rom "$IMG" \
   --out-authority "$OUT/ff6-en.authority.json" --out-symbols tools/ff6/symbols_import.toml \
   --out-report "$OUT/export_report.txt" --sites tools/ff6/dispatch_sites.toml \
-  --overrides tools/ff6/symbols_overrides.toml --out-merged "$OUT/symbols.merged.toml" || true
+  --overrides tools/ff6/symbols_overrides.toml --out-merged "$OUT/symbols.merged.toml" || rc=$?
+case $rc in
+  0) ;;
+  3) echo "export: conflicts (see $OUT/export_report.txt)" ;;
+  *) echo "authority.sh: export failed with exit $rc" >&2; exit 1 ;;
+esac
+[ -f "$OUT/export_report.txt" ] || { echo "authority.sh: export wrote no report" >&2; exit 1; }
 
 echo "== 2/4 ingest =="
 "$PY" "$SNES/ingest_disassembly_authority.py" --rom "$ROM" --authority "$OUT/ff6-en.authority.json" \

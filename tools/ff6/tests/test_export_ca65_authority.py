@@ -1,9 +1,12 @@
 """Tests for export_ca65_authority against a tiny synthetic ca65 build."""
 import json
+import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import export_ca65_authority as ex
@@ -57,14 +60,27 @@ class ExportTest(unittest.TestCase):
         (self.tmp / "t.dbg").write_text(DBG)
         (self.tmp / "t.sfc").write_bytes(ROM)
 
-    def run_export(self, assembled=None):
+    def run_export(self, assembled=None, **kw):
         out = self.tmp / "out"
         asm = self.tmp / "t.sfc"
         if assembled is not None:
             asm = self.tmp / "other.sfc"
             asm.write_bytes(assembled)
         return ex.export(self.tmp / "t.dbg", self.tmp, self.tmp / "t.sfc", asm, out / "a.json",
-                         out / "s.toml", out / "r.txt")
+                         out / "s.toml", out / "r.txt", **kw)
+
+    def write_overrides(self, text):
+        p = self.tmp / "overrides.toml"
+        p.write_text(text)
+        return p
+
+    def cli(self, *extra):
+        out = self.tmp / "out"
+        args = ["--dbg", self.tmp / "t.dbg", "--source-root", self.tmp, "--rom", self.tmp / "t.sfc",
+                "--assembled-rom", self.tmp / "t.sfc", "--out-authority", out / "a.json",
+                "--out-symbols", out / "s.toml", "--out-report", out / "r.txt", *extra]
+        return subprocess.run([sys.executable, "-I", ex.__file__, *map(str, args)],
+                              capture_output=True, text=True)
 
     def test_classification(self):
         auth, rep = self.run_export()
@@ -93,6 +109,60 @@ class ExportTest(unittest.TestCase):
         (self.tmp / "t.dbg").write_text(DBG.replace("span\tid=0,seg=1,start=0,size=2", "span\tid=0,seg=1,start=0,size=4"))
         _, rep = self.run_export()
         self.assertTrue(any("length 4" in c for c in rep["conflicts"]))
+
+    def test_overrides_stay_out_of_import(self):
+        # --out-symbols is the tracked import file: overrides must not leak into it, or
+        # removing an override would no longer remove the entry from recomp/symbols.toml.
+        ov = self.write_overrides('[[func]]\nname = "StartRenamed"\naddr = "0000"\nbank = 0xc0\n'
+                                  'emit = true\nentry_m = 1\nentry_x = 0\nnote = "hand entry"\n\n'
+                                  '[[func]]\nname = "Sub_C01234"\naddr = "1234"\nbank = 0xc0\nemit = false\n')
+        out = self.tmp / "out"
+        self.run_export(overrides=ov, out_merged=out / "m.toml")
+        imp = tomllib.loads((out / "s.toml").read_text())["func"]
+        self.assertEqual(imp, [dict(name="Start", addr="0000", bank=0xC0, emit=False)])
+        merged = {(f["bank"], f["addr"]): f for f in tomllib.loads((out / "m.toml").read_text())["func"]}
+        self.assertEqual(merged[(0xC0, "0000")], dict(name="StartRenamed", addr="0000", bank=0xC0, emit=True,
+                                                      entry_m=1, entry_x=0, note="hand entry"))
+        self.assertEqual(merged[(0xC0, "1234")]["name"], "Sub_C01234")
+        self.assertEqual(len(merged), 2)
+
+    def test_merged_takes_override_without_emit(self):
+        ov = self.write_overrides('[[func]]\nname = "Sub_C01234"\naddr = "1234"\nbank = 0xc0\nnote = "x"\n')
+        out = self.tmp / "out"
+        self.run_export(overrides=ov, out_merged=out / "m.toml")
+        merged = tomllib.loads((out / "m.toml").read_text())["func"]
+        self.assertEqual(merged[1], dict(name="Sub_C01234", addr="1234", bank=0xC0, note="x"))
+        self.assertEqual([f["name"] for f in tomllib.loads((out / "s.toml").read_text())["func"]], ["Start"])
+
+    def test_symbol_files_use_lf(self):
+        ov = self.write_overrides('[[func]]\nname = "Sub_C01234"\naddr = "1234"\nbank = 0xc0\nemit = false\n')
+        out = self.tmp / "out"
+        self.run_export(overrides=ov, out_merged=out / "m.toml")
+        for name in ("s.toml", "m.toml"):
+            self.assertNotIn(b"\r\n", (out / name).read_bytes(), name)
+
+    def test_failed_export_writes_nothing(self):
+        # A failure while the outputs are built must not leave a fresh authority next to
+        # an old report: nothing is written until every output exists in memory.
+        with mock.patch.object(ex, "toml_funcs", side_effect=RuntimeError("boom")):
+            with self.assertRaises(RuntimeError):
+                self.run_export()
+        self.assertFalse((self.tmp / "out/a.json").exists())
+        self.assertFalse((self.tmp / "out/r.txt").exists())
+
+    def test_exit_codes(self):
+        # 0 clean, CONFLICT_EXIT for conflicts; a crash exits 1 and must not look like either.
+        self.assertEqual(self.cli().returncode, 0)
+        (self.tmp / "t.dbg").write_text(DBG.replace("span\tid=0,seg=1,start=0,size=2", "span\tid=0,seg=1,start=0,size=4"))
+        self.assertEqual(ex.CONFLICT_EXIT, 3)
+        self.assertEqual(self.cli().returncode, ex.CONFLICT_EXIT)
+        (self.tmp / "t.dbg").write_text(DBG)
+        for p in (self.tmp / "out").iterdir():
+            p.unlink()
+        bad = self.write_overrides('[[func]]\nname = "NoBank"\naddr = "1234"\n')
+        r = self.cli("--overrides", bad)
+        self.assertNotIn(r.returncode, (0, ex.CONFLICT_EXIT), r.stderr)
+        self.assertEqual(list((self.tmp / "out").iterdir()), [])
 
     def test_macro_aliases(self):
         # The bitmask and position macros of the ff6 sources: a wrapper takes the operation as

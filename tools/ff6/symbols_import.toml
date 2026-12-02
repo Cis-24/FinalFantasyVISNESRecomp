@@ -4705,13 +4705,13 @@ bank = 0xc0
 emit = false
 
 [[func]]
-name = "I_RESET"
+name = "JmpReset"
 addr = "ff00"
 bank = 0xc0
 emit = false
 
 [[func]]
-name = "I_NMI"
+name = "JmpNMI"
 addr = "ff10"
 bank = 0xc0
 emit = false
@@ -10789,6 +10789,12 @@ bank = 0xc2
 emit = false
 
 [[func]]
+name = "ValidateControl"
+addr = "07ad"
+bank = 0xc2
+emit = false
+
+[[func]]
 name = "RemoveLoveToken"
 addr = "082d"
 bank = 0xc2
@@ -16663,6 +16669,12 @@ bank = 0xc3
 emit = false
 
 [[func]]
+name = "DrawNameChangeName"
+addr = "675b"
+bank = 0xc3
+emit = false
+
+[[func]]
 name = "LoadNameChangePortraitGfx"
 addr = "6771"
 bank = 0xc3
@@ -18219,6 +18231,12 @@ emit = false
 [[func]]
 name = "MakeFinalOrderCharList"
 addr = "ab4d"
+bank = 0xc3
+emit = false
+
+[[func]]
+name = "DrawFinalOrderListLeft"
+addr = "ab89"
 bank = 0xc3
 emit = false
 
