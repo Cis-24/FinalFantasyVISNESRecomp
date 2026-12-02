@@ -1,0 +1,197 @@
+# r41: summon effects against the snes9x reference (PLAN phase 8: effects with HDMA, Mode 7 and color math). One
+# battle against the two Narshe guards, entered like r21 (event at $7E:1FF7). Terra summons Crusader, Bismark and
+# Terrato the r21 way (Magic, up opens the esper window, A, target select, A); the first esper is equipped via $161E,
+# each further one is written into the battle state. The guards' HP is restored after each summon, Wedge and Vicks
+# pass once after the first one. With the guards at 1 HP, Terra's Fight and then Wedge's end the battle (ended by
+# Terra's Fight, the co-sim splits at the victory song transfer, docs/STATUS.md); the guards drop two Tonics.
+# The effect dumps are keyed on the effect state, not on frames: the reference has more lag frames while an effect
+# runs (Crusader's circle grows from size $14 to $4A in 31 frames here and in 45 in the reference). Crusader: circle
+# size $7E:9613 at $14 and $4A (window HDMA), Mode 7 matrix $7E:E9C4 at $00A8 and $0028. Bismark: BG2 wave phase
+# $7E:609D at $40 and $E0 (BG2 scroll HDMA). Terrato: its circle while the animation thread counter $7E:74AB is at $6B
+# (window HDMA, BG2 scroll from animation command $D6), then its wave phase $609D at $40.
+# Against work/ref/r41 the framebuffer and the HDMA write stream of every effect dump are equal; the masks in
+# validation/masks.toml cover the lag classes of the battle routes and the buffers A has already rewritten for the
+# next frame (docs/STATUS.md, "Summon effects against the reference").
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+until 106A == 21 60
+poke 1609 E703E703E703E703
+poke 1614 000000020101
+poke 180F E703E703E703E703
+poke 181A 000000010101
+poke 1834 E703E703E703E703
+poke 183F 000000010101
+poke 1A6E FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+poke 1A7E FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+poke 1A8E FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+poke 1A9E FFFFFFFFFFFF
+poke 161E 0F
+wait 30
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 8233 == 3F 300
+forcepoke 201F 00
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE EE
+poke 3C00 FFFFFFFF
+poke 3C28 FFFFFFFF
+forcepoke 3224 00000000
+forcepoke 321A 00000000
+forcepoke 3C08 E703
+forcepoke 3BF4 E703
+dump fx_start
+press down 2
+until 890F == 01 60
+press a 2
+until 7BC2 == 0E 300
+press up 2
+until 7BC2 == 16 300
+press a 2
+until 7BC2 == 38 300
+poke 00BE 19
+press a 2
+until 9613 == 14 900
+dump cr_circ1
+until 9613 == 4A 900
+dump cr_circ2
+until16 E9C4 == 00A8 900
+dump cr_m7a
+until16 E9C4 == 0028 900
+dump cr_m7b
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE 11
+poke 3C00 FFFFFFFF
+press a 2
+until 7BC2 == 38 300
+poke 00BE 29
+press a 2
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE 21
+press a 2
+until 7BC2 == 38 300
+poke 00BE 39
+press a 2
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE 31
+wait 400
+poke 3344 076E
+poke 208E 077F6E32
+poke 3F2E 00
+press down 2
+until 890F == 01 60
+press a 2
+until 7BC2 == 0E 300
+press up 2
+until 7BC2 == 16 300
+press a 2
+until 7BC2 == 38 300
+poke 00BE 49
+press a 2
+until 609D == 40 900
+dump bi_wave1
+until 609D == E0 900
+dump bi_wave2
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE 41
+poke 3C00 FFFFFFFF
+wait 400
+poke 3344 046E
+poke 208E 047F6E28
+poke 3F2E 00
+press down 2
+until 890F == 01 60
+press a 2
+until 7BC2 == 0E 300
+press up 2
+until 7BC2 == 16 300
+press a 2
+until 7BC2 == 38 300
+poke 00BE 59
+press a 2
+until 74AB == 6B 900
+dump te_circ1
+until 609D == 40 900
+dump te_wave
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE 51
+poke 3C00 FFFFFFFF
+wait 400
+poke 3C00 01000100
+press a 2
+until 7BC2 == 38 300
+poke 00BE 69
+press a 2
+until 7BCB == 00 3000
+forcepoke 321A FFFF
+until 7BC2 == 05 3000
+forcepoke 321A 0000
+until 62CA == 01 60
+wait 20
+press a 2
+until 7BC2 == 38 300
+poke 00BE 79
+press a 2
+until 628D == 01 3000
+dump fx_victory
+until E9F5 != 00 600
+wait 8
+dump fx_msg1
+press a 2
+until E9F5 == 00 600
+until E9F5 != 00 600
+wait 8
+dump fx_msg2
+press a 2
+until E9F5 == 00 600
+until E9F5 != 00 600
+wait 8
+dump fx_msg3
+press a 2
+until E9F5 == 00 600
+until E9F5 != 00 600
+wait 8
+dump fx_msg4
+press a 2
+until16 1501 == 0182 1200
+until 0082 == 13 3000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 60
+dump fx_after
+quit
