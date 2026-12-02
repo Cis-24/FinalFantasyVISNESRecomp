@@ -7,8 +7,8 @@ America as Final Fantasy III), built on
 The game's 65816 code is translated ahead of time into C and compiled into a
 native executable. Code that cannot be proven statically still runs in the
 framework's interpreter, so the port stays correct while more of it moves to
-native code. Progress is checked against a reference emulator with scripted
-input routes.
+native code. Progress is checked with scripted input routes; some of them
+are also compared with a reference emulator.
 
 > **You must legally own a copy of the game.** No ROM data is distributed with
 > this project, in the repository or in any release. The recompiled C is
@@ -82,12 +82,21 @@ changes, battle events, Gau on the Veldt, Banon's death, the remaining
 monster AI, ShadowFang in a back attack, Runic and a dance that
 stumbles, the last single entries (a party of four, Joker Doom,
 Phantasm), and summon effects against the reference (Crusader's circle
-and Mode 7 rotation, Bismark's wave, Terrato's circle and wave). Each route replays fixed input and compares memory, video
-memory and the frame buffer at checkpoints. Known and explained differences from the reference are
-masked in `validation/masks.toml`, each with a reason.
+and Mode 7 rotation, Bismark's wave, Terrato's circle and wave).
 
-Battles depend on lag frames (ATB and random numbers), so they are compared
-against the reference per scene, with the timing dependent values masked. The summon effects that use
+Each route replays fixed input and records memory, video memory and the
+frame buffer at checkpoints; every later run is checked against these
+stored results. Twelve routes are also compared with the reference
+emulator at their checkpoints: boot to title, new game, field walk, menu
+tour, field modes, doors, menu scrolling, the first battle, both battle
+command routes, battle types and the summon effects. The other battle
+routes have no reference comparison yet. Known and explained differences
+from the reference are masked in `validation/masks.toml`, each with a
+reason.
+
+Battles depend on lag frames (ATB and random numbers), so the battle
+routes with a reference are compared with it per scene, with the timing
+dependent values masked. The summon effects that use
 HDMA and Mode 7 are compared at dumps keyed on the effect state: the
 frame buffer and every per line register write equal the reference.
 Exact equality in battle comes from a co-simulation: it runs the
@@ -97,7 +106,10 @@ memory after every frame. For this the generated code charges every memory
 access at the speed of its address, as the interpreter does, so both sides
 keep the same CPU timing. The battle routes and the menu tour (up to its
 console reset, which the interpreter side cannot replay) run through it
-without a lasting difference.
+without a lasting difference. Both sides share the framework's emulation
+of the video, sound and DMA hardware, so the co-simulation shows that the
+translated code behaves like the interpreter; it cannot see an error in
+that shared emulation.
 
 ## ROM identity
 
@@ -125,7 +137,17 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
 ```
 
-Development happens on Windows in an MSYS2 MINGW64 shell (GCC, CMake, Ninja).
+Development happens on Windows in an MSYS2 MINGW64 shell. The build needs:
+
+- GCC, CMake and Ninja;
+- Rust through rustup: on its first run `tools/regen.sh` builds the
+  framework's analyzer with Cargo, on the toolchain pinned in
+  `snesrecomp/recompiler-rs/rust-toolchain.toml`;
+- Python 3.11 or newer (the project's tools read TOML with `tomllib`);
+- ccache, only for the co-simulation build.
+
+Only this build (Windows, GCC) runs the validation routes; builds with
+other compilers or on other platforms are not validated yet.
 
 The ROM does not have to live in the repository. Keeping it on your own
 drive is the better habit, and `SNESRECOMP_ROM` sets the path once for a
