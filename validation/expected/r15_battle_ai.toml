@@ -87,24 +87,24 @@ events = [
   "f=15011 until 07BCB ok after 13 frames",
   "f=15345 until 07BC2 ok after 334 frames",
   "f=15350 until 07BC2 ok after 0 frames",
-  "f=15365 until 07BCB ok after 12 frames",
-  "f=15501 until 07BC2 ok after 136 frames",
-  "f=15504 until 07BC2 ok after 0 frames",
-  "f=15519 until 07BCB ok after 12 frames",
-  "f=15581 until 07BC2 ok after 62 frames",
-  "f=15581 dump tekarmor_mid ok",
-  "f=15586 until 07BC2 ok after 0 frames",
-  "f=15726 until 0628D ok after 137 frames",
-  "f=15726 dump tekarmor_victory ok",
-  "f=15802 until 0E9F5 ok after 76 frames",
-  "f=15810 dump tekarmor_msg1 ok",
-  "f=15836 until 01501 ok after 23 frames",
-  "f=15836 until 00082 ok after 0 frames",
-  "f=15876 until 000E5 ok after 40 frames",
-  "f=15876 until 000E7 ok after 0 frames",
-  "f=15940 until 0106A ok after 4 frames",
-  "f=15940 dump tekarmor_after ok",
-  "f=15940 quit",
+  "f=15367 until 07BCB ok after 12 frames",
+  "f=15501 until 07BC2 ok after 134 frames",
+  "f=15506 until 07BC2 ok after 0 frames",
+  "f=15524 until 07BCB ok after 13 frames",
+  "f=15581 until 07BC2 ok after 57 frames",
+  "f=15583 dump tekarmor_mid ok",
+  "f=15588 until 07BC2 ok after 0 frames",
+  "f=15727 until 0628D ok after 134 frames",
+  "f=15727 dump tekarmor_victory ok",
+  "f=15803 until 0E9F5 ok after 76 frames",
+  "f=15811 dump tekarmor_msg1 ok",
+  "f=15837 until 01501 ok after 23 frames",
+  "f=15837 until 00082 ok after 0 frames",
+  "f=15877 until 000E5 ok after 40 frames",
+  "f=15877 until 000E7 ok after 0 frames",
+  "f=15941 until 0106A ok after 4 frames",
+  "f=15941 dump tekarmor_after ok",
+  "f=15941 quit",
 ]
 
 [miss]  # nur gemeldet, nicht entscheidend
@@ -112,7 +112,7 @@ discoveries = 265
 rom = 0
 allowlist = 4
 wram = 261
-interpreted = 156200329
+interpreted = 156211772
 
 [dump.guards_after]
 wram = "26747b7e5b811138bddac7787d7a7ccc1acfdeea9785ccf9366f3cc0b88f1124"
@@ -171,7 +171,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "7b58b03e66f5bf0b2eb5c0fca287d2fcc440b26bcffc4c7b38c0db38ead24e6d"
 
 [dump.tekarmor_after]
-wram = "0ed100fa95e2c81a5c5c8f5f01a12bd7bffc89ac7c82c78ea590987959efe3d2"
+wram = "9df53cf877aa32b91e35b45c7561d30169dd886a326203926ee67b3ec32f8661"
 vram = "b9ac2781ea36d8e98373024d43b57059f234fa794ae93794888b6b22846fa339"
 cgram = "8d89ace6a6d415a90be8dbb250cc98bef41328dcd5d164570c4fe5bcfc5423a3"
 oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
@@ -179,20 +179,20 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "e10b0b48c6f1536bc54ea50c5f573bcd3fb7bee17a9893f1c998d00ccd4d0c29"
 
 [dump.tekarmor_mid]
-wram = "d93b9ae7abca809a59b2198b56c6741cca60421f7ad76725b7d4721e1935743c"
-vram = "cca8253fe88d6ac4ed15b0d624cfb10f1f9b5c9de0f05ba8c5d3f64c1c095947"
+wram = "9bb2e21e45b9c45dabea33dfc7af017e48fb12b4b97f3281b4a041f1dcd15f98"
+vram = "7bf484975a446725ec37e770b3f6b4aec0e9e9135b2d6b0a882fff8da60edf9b"
 cgram = "5989ffd265a952ec7eaeb3f27b4d1d3173152bcfde10fc4c63df610ea7cd0106"
-oam = "36eba3a466c757c87344b3174305f6dce996b2dccc04d5e01d212381f8f655c8"
+oam = "096f85df14553999b08226976eebb6bfef8bf8952ae2ba00869d7c7dd3a6752a"
 sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
-fb = "c7a03ca2b3b3c8701c97ee1c8174814220410f5784c3cf237aa5c084436fb58b"
+fb = "e37af5df0a5d6e14443a89fec4d6c747ef9a780835df7023e8acd6ab151f42aa"
 
 [dump.tekarmor_msg1]
-wram = "bdb1c339e3a5189769f55901b1692c8f405d597bfdf43a8eb09f84ef16330206"
-vram = "210b036a4a560a1a73745edad8a1d5bbc8e088f0d4ebe2bcc8da99a036249528"
+wram = "0f689765ee6f94cbbaf00918ef6249593e875ab5fc2d34ed40e981a92729fba7"
+vram = "8143285bae8ba1f93eebdc6a54b6478969fd3a074c890dc41686fe768f437385"
 cgram = "0650dfd8c8e8318f8791315e28a4b541929f3f352b66cd651fecb8d14a159308"
 oam = "183241dba95843e0c8b09cc842ec81cefce4255118981a640c0bf56bf66eb0e2"
 sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
-fb = "12081ffccbcb498d83ebc67ad930bbfba6b60a5cc34acacf0982f4c55f21d0b4"
+fb = "ede039122682fb44dc0d9f9257c8ce6e9c4a265272479d63101500ee34d04201"
 
 [dump.tekarmor_start]
 wram = "f35788ec9165a3415ad9588cdc6374daaf862078498bdee323a0e4703b65c99b"
@@ -203,8 +203,8 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "c380b636011529e103bb15b5c162c627b383056cba1935cbc38c21b4774a9065"
 
 [dump.tekarmor_victory]
-wram = "b738d2cdc045d5ac5e6611d432172cc1560f97e9c7c1d4c61d795897736264dc"
-vram = "0f92accf7d9899d30f322999055851ea5de111ea7114c20b7d087dc890dc17df"
+wram = "e36db12c69973d81640bc46b1a8a8ba871fe16aeb65001c5eccc1db7c7b50782"
+vram = "ce90ba9e10f388032b0813d88b91b501e14b68e758f5e66c19dc0e8ff9c9e81d"
 cgram = "0650dfd8c8e8318f8791315e28a4b541929f3f352b66cd651fecb8d14a159308"
 oam = "3665a155a66ffe5ce894cd0120f3d074eda8e02c6a7c7560e8859c02430e8f36"
 sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"

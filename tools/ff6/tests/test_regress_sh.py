@@ -15,6 +15,9 @@ TOOLS = Path(__file__).resolve().parents[1]
 
 GAME = """#!/usr/bin/env bash
 [ "${FAKE_TRIP:-0}" = 1 ] && echo '[dispatch-oob] first hit site=$C00000 value=$000000 frame=1'
+[ "${FAKE_SCRIPT_MSG:-0}" = 1 ] && echo "script: unknown command 'pres'"
+echo "script: loaded 1 entries from 'route.txt'"
+echo ran >> "$FAKE_CALLS.game"
 if [ "${FAKE_CAPTURE:-1}" = 1 ]; then
   mkdir -p "$SNESRECOMP_COVERAGE_DIR/finalfantasyvi"
   echo '{}' > "$SNESRECOMP_COVERAGE_DIR/finalfantasyvi/route_s1.json"
@@ -50,6 +53,7 @@ class RegressShTest(unittest.TestCase):
         (self.gr / "build").mkdir()
         (self.gr / "validation" / "routes").mkdir(parents=True)
         shutil.copy(TOOLS / "regress.sh", self.gr / "tools" / "ff6" / "regress.sh")
+        shutil.copy(TOOLS / "route_check.py", self.gr / "tools" / "ff6" / "route_check.py")
         (self.gr / "tools" / "ff6" / "miss_report.py").write_text(MISS)
         (self.gr / "tools" / "ff6" / "regress_check.py").write_text(CHECK)
         game = self.gr / "build" / "FinalFantasyViSNESRecomp.exe"
@@ -68,6 +72,9 @@ class RegressShTest(unittest.TestCase):
                             "--update"], cwd=self.gr, env=env, capture_output=True, text=True)
         calls = self.calls.read_text().splitlines() if self.calls.exists() else []
         return r.returncode, r.stdout, calls
+
+    def game_ran(self):
+        return Path(str(self.calls) + ".game").exists()
 
     def test_green_route_is_updated(self):
         rc, out, calls = self.run_suite()
@@ -91,6 +98,29 @@ class RegressShTest(unittest.TestCase):
         rc, out, calls = self.run_suite(FAKE_MISS_RC=1)
         self.assertEqual(rc, 1, out)
         self.assertRegex(out, r"Miss-Report\s+FAIL\s+rc=1")
+        self.assertNotIn("--update", calls[0])
+
+    def test_bad_route_line_fails_before_the_run(self):
+        # Issue #25: the host skipped `poke 00BE 109` without a message and the route stayed
+        # green. The route is checked first and not run at all.
+        (self.gr / "validation" / "routes" / "r01_test.txt").write_text("poke 00BE 109\nquit\n")
+        rc, out, calls = self.run_suite()
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"Skript\s+FAIL\s+route_check: 1 file\(s\), 1 finding\(s\)")
+        self.assertFalse(self.game_ran(), out)
+        self.assertEqual(calls, [])
+
+    def test_clean_route_passes_the_check(self):
+        rc, out, _ = self.run_suite()
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"Skript\s+PASS")
+        self.assertTrue(self.game_ran())
+
+    def test_host_script_message_is_a_tripwire(self):
+        # The host prints `script: unknown command` and goes on without the line.
+        rc, out, calls = self.run_suite(FAKE_SCRIPT_MSG=1)
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"Tripwires\s+FAIL\s+1 Meldungen")
         self.assertNotIn("--update", calls[0])
 
 

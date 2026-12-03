@@ -206,23 +206,23 @@ until 7BC2 == 05 3000
 poke 00BE F1
 press a 2
 until 7BC2 == 38 300
-poke 00BE 109
+poke 00BE 09
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 101
+poke 00BE 01
 press a 2
 until 7BC2 == 38 300
-poke 00BE 119
+poke 00BE 19
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 111
+poke 00BE 11
 dump tekarmor_mid
 poke 3C04 0100
 press a 2
 until 7BC2 == 38 300
-poke 00BE 129
+poke 00BE 29
 press a 2
 until 628D == 01 3000
 dump tekarmor_victory

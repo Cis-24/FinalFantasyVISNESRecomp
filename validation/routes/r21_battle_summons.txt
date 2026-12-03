@@ -345,7 +345,7 @@ poke 00BE 09
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 101
+poke 00BE 01
 poke 3C00 FFFFFFFF
 wait 400
 dump b2_e13
@@ -364,7 +364,7 @@ poke 00BE 19
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 111
+poke 00BE 11
 poke 3C00 FFFFFFFF
 wait 400
 poke 3344 0F04
@@ -382,7 +382,7 @@ poke 00BE 29
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 121
+poke 00BE 21
 poke 3C00 FFFFFFFF
 wait 400
 poke 3344 112E
@@ -400,7 +400,7 @@ poke 00BE 39
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 131
+poke 00BE 31
 poke 3C00 FFFFFFFF
 wait 400
 dump b2_e17
@@ -419,7 +419,7 @@ poke 00BE 49
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 141
+poke 00BE 41
 poke 3C00 FFFFFFFF
 wait 400
 poke 3344 0B6E
@@ -480,7 +480,7 @@ poke 00BE 69
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 161
+poke 00BE 61
 poke 3C00 FFFFFFFF
 press a 2
 until 7BC2 == 38 300
@@ -488,14 +488,14 @@ poke 00BE 79
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 171
+poke 00BE 71
 press a 2
 until 7BC2 == 38 300
 poke 00BE 89
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 181
+poke 00BE 81
 wait 400
 poke 3344 142E
 poke 208E 147F2E26
@@ -512,7 +512,7 @@ poke 00BE 99
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 191
+poke 00BE 91
 poke 3C00 FFFFFFFF
 wait 400
 poke 3344 152E
@@ -530,7 +530,7 @@ poke 00BE A9
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 1A1
+poke 00BE A1
 poke 3C00 FFFFFFFF
 wait 400
 dump b3_e21
@@ -549,7 +549,7 @@ poke 00BE B9
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 1B1
+poke 00BE B1
 poke 3C00 FFFFFFFF
 wait 400
 poke 3344 172E
@@ -567,7 +567,7 @@ poke 00BE C9
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 1C1
+poke 00BE C1
 poke 3C00 FFFFFFFF
 wait 400
 poke 3344 182E
@@ -585,7 +585,7 @@ poke 00BE D9
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 1D1
+poke 00BE D1
 poke 3C00 FFFFFFFF
 wait 400
 dump b3_e24
@@ -604,7 +604,7 @@ poke 00BE E9
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 1E1
+poke 00BE E1
 poke 3C00 FFFFFFFF
 wait 400
 poke 3344 1A2E
@@ -622,7 +622,7 @@ poke 00BE F9
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 1F1
+poke 00BE F1
 poke 3C00 FFFFFFFF
 wait 400
 poke 3344 1043
@@ -640,7 +640,7 @@ poke 00BE 09
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 201
+poke 00BE 01
 poke 3C00 FFFF
 wait 400
 dump b3_e16
@@ -659,7 +659,7 @@ poke 00BE 19
 press a 2
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-poke 00BE 211
+poke 00BE 11
 poke 3C00 FFFF
 wait 400
 dump b3_e12

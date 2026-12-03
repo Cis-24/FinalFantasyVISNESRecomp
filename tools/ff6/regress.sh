@@ -8,6 +8,8 @@
 # gegen validation/expected/<route>.toml (tools/ff6/regress_check.py), Vergleich gegen
 # die Referenz-Dumps WS/work/ref/<rNN> (compare_dumps.py, PPU-Writes: compare_ppuw.py; nur wenn
 # vorhanden), Miss-Report.
+# Before each run tools/ff6/route_check.py checks the route script against the rules of the host
+# and the reference oracle; a route with a bad line fails and is not run.
 # Ausgabe: PASS/FAIL-Tabelle. Logs: WS/work/logs/regress_*, Dumps: WS/work/regress/<rNN>.
 # Exit 0 nur, wenn alles gruen ist (Regel: kein Commit auf main bei roter Schnell-Suite).
 #
@@ -76,6 +78,13 @@ for r in "${ROUTES[@]}"; do
   [ $PRE = 0 ] || break
   short=${r%%_*}; R="$RUNS/$short"; LOG="$LOGS/regress_$r.log"; MISS="$LOGS/regress_${r}_miss.txt"
   rm -rf "$R"; mkdir -p "$R"
+  # The host skips a bad script line, often without a message, and the run stays green while
+  # the route does less than it says (issue #25). Such a route is not run at all.
+  if python tools/ff6/route_check.py "validation/routes/$r.txt" > "$LOGS/regress_${r}_route.txt" 2>&1; then
+    row "$r" Skript PASS "route_check clean"
+  else
+    row "$r" Skript FAIL "$(tail -1 "$LOGS/regress_${r}_route.txt"), work/logs/regress_${r}_route.txt"; continue
+  fi
   T1=$SECONDS
   # cwd = Laufverzeichnis: saves/save.srm liegt relativ zur cwd. Jede Route startet so mit
   # leerem SRAM; ein neues Spiel schreibt dort hinein und wuerde sonst die naechste Route aendern.
@@ -95,8 +104,10 @@ for r in "${ROUTES[@]}"; do
   ok=1
   # dispatch-oob: a dispatch value missing from a generated switch (always on since
   # snesrecomp patch 0015); unresolved-abandon: an unresolved transfer whose handler
-  # was skipped. Both print one line per site on its first hit.
-  trip=$(grep -ciE 'tripwire|stack_drift|offrails|off-rails|\[dispatch-oob\]|\[unresolved-abandon\]' "$LOG")
+  # was skipped. Both print one line per site on its first hit. `script: ` lines other than
+  # `script: loaded` are the host's messages for a script line it did not run as written
+  # (unknown command or button, bad until or turbo line, missing file).
+  trip=$(grep -ciE 'tripwire|stack_drift|offrails|off-rails|\[dispatch-oob\]|\[unresolved-abandon\]|script: (unknown|bad |expected|cannot)' "$LOG")
   [ "$trip" = 0 ] && row "$r" Tripwires PASS "0 Meldungen" || { row "$r" Tripwires FAIL "$trip Meldungen im Log"; ok=0; }
 
   # The run writes its coverage capture to $R/finalfantasyvi (SNESRECOMP_COVERAGE_DIR). Without

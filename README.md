@@ -181,6 +181,10 @@ than mis-executing ten frames in.
 - `bash tools/ff6/regress.sh --quick` regenerates, builds and runs the quick
   suite; `--full` runs every validated route. Reference runs live outside the
   repository; without them the reference comparison is skipped.
+- `python tools/ff6/route_check.py validation/routes/<route>.txt` checks a
+  route script against the rules of both script parsers (the game host and
+  the reference oracle). The host skips a bad line, often without a message,
+  so the suite runs this check first and fails a route that does not pass.
 - `python tools/ff6/miss_report.py <run>` lists code a run reached that has no
   native translation yet. These misses are resolved before anything new. It
   reads the coverage captures in the run directory; for an interactive session
