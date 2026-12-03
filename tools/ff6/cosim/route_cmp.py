@@ -84,11 +84,18 @@ def main():
                     help="comma list of WRAM offsets printed for A and B at every checkpoint "
                     "of --watch-range, with both CPUs (diagnostics)")
     ap.add_argument("--watch-range", default="", help="LO-HI checkpoints for --watch")
+    ap.add_argument("--subs", default="",
+                    help="comma list of sub-hash keys (apu, spc, dsp, sio, ppu, dma, pace, cpu) "
+                    "to report: each change between equal and different on A and B is logged "
+                    "(first 40 per key); diagnostic only, the halt still follows WRAM")
     ap.add_argument("--side-logs", default="",
                     help="directory for the stdout/stderr of A and B (stderr_A.txt, "
                     "stderr_B.txt) instead of this process's output")
     args = ap.parse_args()
     watch = [int(x, 0) for x in args.watch.split(",") if x]
+    subs = [k for k in args.subs.split(",") if k]
+    sub_since = {k: None for k in subs}   # checkpoint since which the key differs
+    sub_changes = {k: 0 for k in subs}
     w_lo, w_hi = (int(x) for x in args.watch_range.split("-")) if args.watch_range else (0, -1)
 
     sys.path.insert(0, args.cosim_dir)
@@ -156,6 +163,20 @@ def main():
         if "ram" not in sa or "ram" not in sb:
             sc.die(f"sub without ram: A={sa} B={sb}")
         live = False
+        for k in subs:
+            if k not in sa or k not in sb:
+                sc.die(f"sub without {k}: A={sa} B={sb}")
+            differs = sa[k] != sb[k]
+            if differs == (sub_since[k] is not None):
+                continue
+            sub_changes[k] += 1
+            if sub_changes[k] <= 40:
+                if differs:
+                    print(f"  SUB {k} differs from cp {cp}", flush=True)
+                else:
+                    print(f"  SUB {k} equal again at cp {cp} "
+                          f"({cp - sub_since[k]} checkpoint(s))", flush=True)
+            sub_since[k] = cp if differs else None
         if args.cyc_step:
             try:
                 d = int(sa["cyc"]) - int(sb["cyc"])
@@ -197,6 +218,10 @@ def main():
                     print(f"  B cpu: {cpu['B']}")
                     print(f"  A sub: cyc={sa.get('cyc')} mcyc={sa.get('mcyc')}")
                     print(f"  B sub: cyc={sb.get('cyc')} mcyc={sb.get('mcyc')}")
+                    for k in subs:
+                        print(f"  SUB {k}: {sub_changes[k]} change(s), "
+                              + (f"differs since cp {sub_since[k]}" if sub_since[k] is not None
+                                 else "equal"))
                     print(f"\nhalted at cp {cp} after {time.time() - t0:.0f}s; {tally()}")
                     a.close()
                     b.close()
