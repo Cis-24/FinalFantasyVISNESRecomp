@@ -4,8 +4,10 @@
 # with the guards at 1 HP and two Fights. Battle 2 casts 43 to 50, 52, 53 and Berserk (42) last: it lands on Terra, who
 # then has no menu and attacks the guards (at 1 HP) on her own, which ends the battle. Battle 3 casts Warp (51), which
 # leaves the battle for the field. Victory messages and the return to the field follow (3 and 1 messages).
-# A wait of 30 frames precedes each battle start: without it the co-sim A vs B diverges for good at the start of the
-# second battle (docs/STATUS.md, "r17 battle start phase").
+# A wait of 30 frames precedes battles 1 and 2 and one of 50 frames battle 3: without the first two the co-sim A vs B
+# diverges for good at the start of the second battle (docs/STATUS.md, "r17 battle start phase"); with 30 or 40 before
+# battle 3 it does at the start of that battle, in the transfer of the battle song, after one side's sound driver lost
+# a timer tick earlier in the route (docs/STATUS.md, "Victory song split: the SPC clock offset (12-03, 12-07)").
 # Generated with work/routes/r16v2_gen.py (not versioned).
 until 0019 == 09 6000
 wait 60
@@ -1497,7 +1499,7 @@ until 00E7 == CA 100
 wait 60
 until 106A == 21 60
 dump b4_after
-wait 30
+wait 50
 poke 1FF7 4D013F96FE
 poke 05F4 F71F7E
 poke 0594 0000CA

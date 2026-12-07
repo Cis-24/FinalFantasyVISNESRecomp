@@ -7,6 +7,9 @@
 # and the return to the field. Casting the remaining spells (28 to 53) is not done: after spell 42 Terra's ATB gauge
 # stays nearly empty and no menu opens in 6000 frames (cause not examined), and a third battle did not finish.
 # Reaches the spell animation and effect handlers that r05 to r15 never run (docs/battle_dispatch_coverage.md).
+# Spell 27, the last of battle 2, follows a wait of 410 frames instead of 400: with 400 the co-sim A vs B splits
+# for good at the victory song, where one side's sound driver has lost a timer tick earlier in the route
+# (docs/STATUS.md, "Victory song split: the SPC clock offset (12-03, 12-07)").
 # Generated with work/routes/r16v2_gen.py (not versioned).
 until 0019 == 09 6000
 wait 60
@@ -845,7 +848,7 @@ until 7BCB == 00 3000
 until 7BC2 == 05 3000
 poke 00BE F1
 poke 3C00 FFFFFFFF
-wait 400
+wait 410
 press down 2
 until 890F == 01 60
 press a 2

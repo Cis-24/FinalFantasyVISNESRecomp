@@ -192,17 +192,17 @@ events = [
   "f=55331 until 000E7 ok after 0 frames",
   "f=55395 until 0106A ok after 4 frames",
   "f=55395 dump b4_after ok",
-  "f=55437 until 08233 ok after 2 frames",
-  "f=55471 until 07BCB ok after 30 frames",
-  "f=55748 until 07BC2 ok after 277 frames",
-  "f=55762 dump b5_start ok",
-  "f=55765 until 0890F ok after 0 frames",
-  "f=55779 until 07BC2 ok after 11 frames",
-  "f=56136 until 07BC2 ok after 16 frames",
-  "f=56647 until 00082 ok after 506 frames",
-  "f=56751 until 0106A ok after 104 frames",
-  "f=56751 dump b5_after ok",
-  "f=56751 quit",
+  "f=55457 until 08233 ok after 2 frames",
+  "f=55491 until 07BCB ok after 30 frames",
+  "f=55768 until 07BC2 ok after 277 frames",
+  "f=55782 dump b5_start ok",
+  "f=55785 until 0890F ok after 0 frames",
+  "f=55799 until 07BC2 ok after 11 frames",
+  "f=56156 until 07BC2 ok after 16 frames",
+  "f=56667 until 00082 ok after 506 frames",
+  "f=56771 until 0106A ok after 104 frames",
+  "f=56771 dump b5_after ok",
+  "f=56771 quit",
 ]
 
 [miss]  # nur gemeldet, nicht entscheidend
@@ -210,7 +210,7 @@ discoveries = 265
 rom = 0
 allowlist = 4
 wram = 261
-interpreted = 516282554
+interpreted = 516548884
 
 [dump.b3_after]
 wram = "1949873b41dc35a1790f29e8d6119f372d07a7496a5c63024693c66b0fdf6b51"
@@ -309,7 +309,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "1a068621a8357126d8cbd54634c338bb93146fa1f7a5c6be23ffb0f021b82989"
 
 [dump.b5_after]
-wram = "57812eea1191c7aa58932f71210fa67762f4cb54130f1aa35e9e4bb123a30654"
+wram = "d63c76b04048b34846c4a421f92df53cc76b6aec0a61ab1a29c14815421e071d"
 vram = "a3b19d1bd9b7001e3981cbf948b5d37ae6f64368eedc99ee0e0ed82af2e8e635"
 cgram = "8d89ace6a6d415a90be8dbb250cc98bef41328dcd5d164570c4fe5bcfc5423a3"
 oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
@@ -317,7 +317,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "e10b0b48c6f1536bc54ea50c5f573bcd3fb7bee17a9893f1c998d00ccd4d0c29"
 
 [dump.b5_start]
-wram = "b8fbcebfa1ebfcd81c0660f1f1c82afdc7aab4b446fcf45eecc5115bb3dca272"
+wram = "003f51eaa630ca9913286531c96b2016f78e0ade95c2dd2985e0bb3402a226f9"
 vram = "dc6c4caf009aa7b2d25995669f27150f7504024870d918a8525d7f4c103d9927"
 cgram = "78fc93f0494cfcd45fef74b5353d288032ef12b3d684057a72298d5cbf1fa531"
 oam = "c63effd8ebcc9d13b6ca24b7babfd27844ee1d70b901d738c3263567622e8b66"
