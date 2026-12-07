@@ -1,0 +1,378 @@
+# r42: the monster side of the Mode 7 attacks against the snes9x reference (PLAN phase 8, effects with HDMA, Mode 7
+# and color math; the esper side is r41). Three battles. Each pokes $E9F0 to 0 at its start; LoadMode7AnimGfx
+# (btlgfx/anim_init.asm) sets it to $FF once the attack's Mode 7 graphics are loaded, and the dumps are keyed on the
+# Mode 7 state after that.
+# Battle 1: H-Bomb through Terra's Slot against the Narshe guards (entered and played as in r32). Keys on the x zoom
+# $E9C4 while the bomb grows (hb_z1 to hb_z3).
+# Battle 2: Doom Dragon (formation 300), S. Cross. Its AI picks one of S. Cross, Battle, Battle with RandA (AIRand3),
+# so the RNG index $BE is held at $7F around its turn: the next eight RNGTbl values are below $56, the first pick.
+# Keys on $E9C4 in the three zoom cycles of the cross (sc_c1a, sc_c1b, sc_c2; sc_c3 once the x position $E9CC is
+# $0020; sc_end).
+# Battle 3: Goddess (formation 469), Overcast with battle variable 3 above 8 (as in r24). Animation command $80/$5E
+# (magic_init_94) rotates the Mode 7 plane by -2 * $0E, the battle frame counter, which counts main loop frames and
+# so differs between the two sides by their lag history: $0E is poked to 0 at the first rotation step ($E9F0 = $F9).
+# Keys on the amplitude $E9F0 (oc_1 to oc_4). The RNG index is held at $7F around her turn as well.
+# Battles 2 and 3 are entered like r30 (event at $7E:1FF7, formation forced through `pokefor 11E0`). The monster in
+# slot 0 is held at ATB 0 by forcepoke ($3220) and gets exactly one turn: its gauge forced to $FFFF overflows once,
+# then it is forced back to 0. The party's battle HP is 9999. Each battle ends with the dead status poked on the
+# monsters and A presses (the open menus fight). The last dump, m7_after, is the field after battle 3; it has a tag of
+# its own because validation/masks.toml keys masks by tag, and b3_after is a dump of other routes.
+# Generated with work/routes/r42_gen.py and work/routes/r42_keys.json (not versioned).
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+until 106A == 21 60
+# Party: HP/MP 999. Terra: Fight, Slot, Item; Wedge and Vicks: Fight
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+poke 1614 0000000F01FF
+poke 181A 000000FFFFFF
+poke 183F 000000FFFFFF
+# Battle 1: the guards. H-Bomb through the Slot (reels held as in r32)
+forcepoke 3218 FFFF
+wait 30
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE EE
+forcepoke 3218 0000
+poke 3C00 FFFFFFFF
+poke 3C28 FFFFFFFF
+forcepoke 3224 00000000
+poke 3328 3F
+poke 332A 3F
+poke E9F0 00
+until 62CA == 00 60
+# Slot (row 1): three airships give H-Bomb (r32)
+press down 2
+until 890F == 01 60
+press a 2
+until 7BC2 == 08 300
+wait 20
+press a 2
+poke 6179 00
+pokefor 7B8C 344424 30
+press a 2
+pokefor 7B8C 344424 30
+press a 2
+pokefor 7B8C 344424 30
+press a 2
+pokefor 7B8C 344424 30
+until E9F0 == FF 1500
+until16 E9C4 == 0040 900
+dump hb_z1
+until16 E9C4 == 00C0 900
+dump hb_z2
+until16 E9C4 == 0140 900
+dump hb_z3
+until 7BCB == 00 3000
+wait 200
+poke 3EF0 80008000
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+press a 2
+wait 28
+until 628D == 01 3000
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == 0182 1200
+until 0082 == 13 3000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+# Battle 2: formation 300. Doom Dragon: S. Cross as the first of three picks, the RNG index held at $7F
+wait 30
+forcepoke 3218 FFFFFFFFFFFFFFFF0000
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E0 2C01 90
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+forcepoke 3218 00000000000000000000
+poke 3BFC 204E
+poke 3C24 204E
+poke 3C1C 0F270F270F27
+poke 3BF4 0F270F270F27
+poke E9F0 00
+pokefor 00BE 7F 30
+forcepoke 3220 FFFF
+pokefor 00BE 7F 8
+forcepoke 3220 0000
+until E9F0 == FF 1500
+until16 E9C4 == 00C8 900
+dump sc_c1a
+until16 E9C4 == 0048 900
+dump sc_c1b
+until16 E9C4 == 0090 900
+dump sc_c2
+until16 E9CC == 0020 900
+until16 E9C4 == 0078 900
+dump sc_c3
+until16 E9C4 == 0000 900
+dump sc_end
+until 7BCB == 00 3000
+wait 120
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+poke 3EEC 8000
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+until 628D == 01 6000
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == 0182 1200
+until 0082 == 13 3000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+# Battle 3: formation 469. Goddess: battle var 3 above 8, Overcast; the RNG index held at $7F for its hit rolls
+wait 30
+forcepoke 3218 FFFFFFFFFFFFFFFF0000
+poke 1609 E703E703E703E703
+poke 180F E703E703E703E703
+poke 1834 E703E703E703E703
+forcepoke 201F 00
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+pokefor 11E0 D501 90
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+forcepoke 3218 00000000000000000000
+poke 3BFC 204E
+poke 3C24 204E
+poke 3C1C 0F270F270F27
+poke 3BF4 0F270F270F27
+poke 3EB3 09
+poke E9F0 00
+pokefor 00BE 7F 30
+forcepoke 3220 FFFF
+pokefor 00BE 7F 8
+forcepoke 3220 0000
+until E9F0 == FF 1500
+until E9F0 == F9 300
+poke 000E 00
+until E9F0 == D9 900
+dump oc_1
+until E9F0 == 99 900
+dump oc_2
+until E9F0 == 41 900
+dump oc_3
+until E9F0 == 09 900
+dump oc_4
+until 7BCB == 00 3000
+wait 120
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+poke 3EEC 8000
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+poke 3BF4 0F270F270F27
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+until 628D == 01 6000
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == 0182 1200
+until 0082 == 13 3000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump m7_after
+quit

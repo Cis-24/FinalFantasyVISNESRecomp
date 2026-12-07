@@ -21,6 +21,11 @@ erweiterten Bit (g5 >= 16 setzt es). Bei ungerader Summe liegt die Referenz dann
 dem 5-Bit-Ergebnis. Tags in [[fb_green]] (validation/masks.toml) dulden genau das: nur Gruen,
 Referenz genau +1.
 
+Gradient phase: tags in [[fb_step]] (validation/masks.toml, with channel, lines = [first, last] and tags)
+tolerate a pixel in those lines whose named channel differs by exactly one 5-bit step while the other two
+channels are equal: a fixed-colour HDMA gradient that the reference shows one step out of phase. Like
+[[fb_green]] it applies only to the 5-bit comparison against an RGB565 reference.
+
 CGRAM hat 15 Bit. Der Recomp speichert Bit 15 so, wie der Gast es schreibt, snes9x loescht es;
 verglichen werden deshalb nur die 15 Bit.
 
@@ -53,6 +58,33 @@ def green_tags(path=MASKS):
         if not e.get("reason"):
             sys.exit(f"compare_dumps: fb_green ohne Begruendung: {e}")
     return {t for e in entries for t in e["tags"]}
+
+
+CHANNELS = {"r": 0, "g": 1, "b": 2}
+
+
+def fb_steps(tag, path=MASKS):
+    """[[fb_step]] entries for a dump tag as (channel index, first line, last line)."""
+    if not os.path.exists(path):
+        return []
+    with open(path, "rb") as f:
+        entries = tomllib.load(f).get("fb_step", [])
+    out = []
+    for e in entries:
+        if not e.get("reason"):
+            sys.exit(f"compare_dumps: fb_step without a reason: {e}")
+        lines = e.get("lines", [])
+        if e.get("channel") not in CHANNELS or not e.get("tags") or len(lines) != 2 or lines[0] > lines[1]:
+            sys.exit(f"compare_dumps: fb_step needs channel (r, g or b), lines = [first, last] and tags: {e}")
+        if tag in e["tags"]:
+            out.append((CHANNELS[e["channel"]], lines[0], lines[1]))
+    return out
+
+
+def one_step(p, q, y, steps):
+    """True when pixel p (line y) differs from q only by one step in a channel an fb_step entry names."""
+    d = [abs(u - v) for u, v in zip(p, q)]
+    return any(first <= y <= last and d[c] == 1 and sum(d) == 1 for c, first, last in steps)
 
 
 FB_W = 256   # Framebuffer-Breite der Dumps (FF6 nutzt kein Hires)
@@ -171,9 +203,17 @@ def main():
                 keep = [i for i in dp if not only_green(i)]
                 green = len(dp) - len(keep)
                 dp = keep
+            step = 0
+            steps = fb_steps(a.tag, a.masks) if sh else []
+            if steps:
+                keep = [i for i in dp if not one_step([c >> sh for c in pa_[i]], [c >> sh for c in pb_[i]],
+                                                       i // wa, steps)]
+                step = len(dp) - len(keep)
+                dp = keep
             print(f"fb: {len(dp)} Pixel abweichend (Toleranz {a.fb_tol}, "
                   f"{'5-Bit, Ref RGB565' if sh else '8-Bit'})"
-                  + (f", {green} geduldet (Gruen +1, Farbmathe)" if green else ""))
+                  + (f", {green} geduldet (Gruen +1, Farbmathe)" if green else "")
+                  + (f", {step} tolerated (one step, fb_step)" if step else ""))
             if dp:
                 ys = [i // wa for i in dp]; xs = [i % wa for i in dp]
                 print(f"   Bereich x {min(xs)}-{max(xs)}, y {min(ys)}-{max(ys)}")

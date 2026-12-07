@@ -81,24 +81,29 @@ weapon hits, Slot and battle equip window, final battle and formation
 changes, battle events, Gau on the Veldt, Banon's death, the remaining
 monster AI, ShadowFang in a back attack, Runic and a dance that
 stumbles, the last single entries (a party of four, Joker Doom,
-Phantasm), and summon effects against the reference (Crusader's circle
-and Mode 7 rotation, Bismark's wave, Terrato's circle and wave).
+Phantasm), summon effects against the reference (Crusader's circle
+and Mode 7 rotation, Bismark's wave, Terrato's circle and wave), and the
+monster Mode 7 attacks against the reference (H-Bomb, S. Cross,
+Overcast).
 
 Each route replays fixed input and records memory, video memory and the
 frame buffer at checkpoints; every later run is checked against these
-stored results. Twelve routes are also compared with the reference
+stored results. Thirteen routes are also compared with the reference
 emulator at their checkpoints: boot to title, new game, field walk, menu
 tour, field modes, doors, menu scrolling, the first battle, both battle
-command routes, battle types and the summon effects. The other battle
+command routes, battle types, the summon effects and the monster Mode 7
+attacks. The other battle
 routes have no reference comparison yet. Known and explained differences
 from the reference are masked in `validation/masks.toml`, each with a
 reason.
 
 Battles depend on lag frames (ATB and random numbers), so the battle
 routes with a reference are compared with it per scene, with the timing
-dependent values masked. The summon effects that use
-HDMA and Mode 7 are compared at dumps keyed on the effect state: the
-frame buffer and every per line register write equal the reference.
+dependent values masked. The summon effects and the monster attacks
+that use HDMA and Mode 7 are compared at dumps keyed on the effect state:
+the frame buffer and every per line register write equal the reference,
+except the colour gradient behind S. Cross, which the reference draws
+one step later in the frame (one blue step, masked with its reason).
 Exact equality in battle comes from a co-simulation: it runs the
 recompiled build and the framework's reference interpreter side by side
 with the same input and the same route script writes, and compares their

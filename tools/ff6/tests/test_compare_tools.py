@@ -126,5 +126,76 @@ class MissingFileTest(unittest.TestCase):
         self.assertEqual(rc, 0, out)
 
 
+def bmp_px(rows):
+    """A 24-bit BMP from rows of (r, g, b) pixels, top row first (stored bottom-up like the dumps)."""
+    w, h = len(rows[0]), len(rows)
+    stride = (w * 3 + 3) & ~3
+    px = b"".join(bytes(c for r, g, b in row for c in (b, g, r)).ljust(stride, b"\0") for row in reversed(rows))
+    return (b"BM" + struct.pack("<IHHI", 54 + len(px), 0, 0, 54)
+            + struct.pack("<IiiHHIIiiII", 40, w, h, 1, 24, 0, len(px), 0, 0, 0, 0) + px)
+
+
+class FbStepTest(unittest.TestCase):
+    """[[fb_step]]: one 5-bit step in the named channel, in the named lines, for the named tags only."""
+    BASE = (64, 64, 64)
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        root = Path(self._tmp.name)
+        self.ref, self.run = root / "ref", root / "run"
+        self.ref.mkdir(); self.run.mkdir()
+        self.masks = root / "masks.toml"
+        (self.ref / "t.info.json").write_text('{"fb_core_pixel_format": "RGB565"}')
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def compare(self, run_px, line=1, entry=None):
+        rows = [[self.BASE, self.BASE] for _ in range(3)]
+        (self.ref / "t.fb.bmp").write_bytes(bmp_px(rows))
+        rows[line][0] = run_px
+        (self.run / "t.fb.bmp").write_bytes(bmp_px(rows))
+        self.masks.write_text(entry if entry is not None else
+                              '[[fb_step]]\nchannel = "b"\nlines = [1, 1]\ntags = ["t"]\nreason = "x"\n')
+        r = subprocess.run([sys.executable, "-I", str(TOOLS / "compare_dumps.py"), str(self.ref), str(self.run),
+                            "t", "--masks", str(self.masks)], capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    def test_one_step_in_the_channel_is_tolerated(self):
+        for b in (56, 72):   # one 5-bit step down and up
+            rc, out = self.compare((64, 64, b))
+            self.assertEqual(rc, 0, out)
+            self.assertIn("1 tolerated (one step, fb_step)", out)
+
+    def test_two_steps_fail(self):
+        rc, out = self.compare((64, 64, 80))
+        self.assertEqual(rc, 1, out)
+
+    def test_another_channel_fails(self):
+        rc, out = self.compare((64, 72, 64))
+        self.assertEqual(rc, 1, out)
+
+    def test_a_second_channel_fails(self):
+        rc, out = self.compare((72, 64, 72))
+        self.assertEqual(rc, 1, out)
+
+    def test_outside_the_lines_fails(self):
+        rc, out = self.compare((64, 64, 72), line=2)
+        self.assertEqual(rc, 1, out)
+
+    def test_other_tags_fail(self):
+        rc, out = self.compare((64, 64, 72), entry='[[fb_step]]\nchannel = "b"\nlines = [1, 1]\n'
+                                                  'tags = ["u"]\nreason = "x"\n')
+        self.assertEqual(rc, 1, out)
+
+    def test_an_entry_without_reason_or_tags_stops(self):
+        for e in ('[[fb_step]]\nchannel = "b"\nlines = [1, 1]\ntags = ["t"]\n',
+                  '[[fb_step]]\nchannel = "b"\nlines = [1, 1]\nreason = "x"\n',
+                  '[[fb_step]]\nchannel = "x"\nlines = [1, 1]\ntags = ["t"]\nreason = "x"\n'):
+            rc, out = self.compare((64, 64, 72), entry=e)
+            self.assertEqual(rc, 1, out)
+            self.assertIn("fb_step", out)
+
+
 if __name__ == "__main__":
     unittest.main()
