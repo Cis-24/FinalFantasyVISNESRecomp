@@ -33,6 +33,7 @@
 # the course of the regression route.
 # MAX defaults to the frame of the script's quit in pass 1 minus 2 (A exits at quit); in a route
 # with a reset, to the frame of the last script step before the first reset (B has no reset).
+# An until that times out in pass 1 fails the route (exit 1) before pass 2.
 # COSIM_A_ENV and COSIM_B_ENV apply to pass 2, ROUTE_CMP_ARGS="..." adds route_cmp.py options
 # (e.g. "--watch 0x131E,0x47 --watch-range 3640-3700"), ROUTE_REUSE_INPUT=1 skips pass 1 when
 # its input log and log file exist. Logs: cosim_route1_<r>.txt and cosim_route_<r>.txt in
@@ -139,6 +140,11 @@ if [ "$mode" = route ]; then
   echo "pass 1 (A vs A2): ${END:-no script end} | $(grep -c . "$IN" 2>/dev/null) input changes" \
        "| $(grep -c . "$PK" 2>/dev/null) poke runs | log=work/logs/cosim_route1_$r.txt"
   summary "$LOG1" | grep -v FATAL
+  # An until that timed out ends the host with exit code 3: the route broke there, and a
+  # comparison up to that frame would pass a part of the route as the whole.
+  if grep -q -E 'script f=[0-9]+ until [0-9A-F]+ timed out' "$LOG1"; then
+    echo "route $r: pass 1 FAIL (an until timed out, the route did not reach its quit)"; exit 1
+  fi
   if grep -q 'FIRST DIVERGENCE' "$LOG1" || [ -z "$QF" ] || [ ! -s "$IN" ] || [ ! -f "$PK" ]; then
     echo "route $r: pass 1 FAIL"; exit 1
   fi
