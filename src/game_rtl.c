@@ -73,12 +73,15 @@ static void GameInitialize(void)
 #include "cpu_state.h"
 #include "snes/snes.h"
 #include "snes/apu.h"
+#include "cosim_apu_state.h"
 /* Co-sim diagnostics only (build-cosim, tools/ff6/cosim/cosim.sh): with FF6_COSIM_APU_LOG
  * set, print the SPC cycle counter at every frame cut. Logged at the start of the next
  * frame, i.e. after the frame-boundary APU sync, which is the state the co-sim checkpoint
  * sees. The reference prints the same line (ref_driver_ff6.patch, FF6_REF_APU_LOG). A also
  * prints the offset of its guest-to-SPC mapping (portTargetAnchor - portGuestAnchor): it
- * changes when a port write rebases the mapping because the SPC already ran past it. */
+ * changes when a port write rebases the mapping because the SPC already ran past it. Both
+ * sides append the SPC state of cosim_apu_state.h; FF6_COSIM_APU_DUMP="LO-HI:DIR" (reference:
+ * FF6_REF_APU_DUMP) also writes it as a binary dump for the cuts LO to HI. */
 static void CosimApuLog(void)
 {
     static int on = -1;
@@ -87,12 +90,15 @@ static void CosimApuLog(void)
     if (!on || !g_snes || !g_snes->apu) return;
     if (frame) {
         const Apu *apu = g_snes->apu;
-        fprintf(stderr, "[apulog] cut=%llu master=%llu spc=%llu anchor=%lld\n", frame,
+        fprintf(stderr, "[apulog] cut=%llu master=%llu spc=%llu anchor=%lld", frame,
                 (unsigned long long)g_cpu.master_cycles,
                 (unsigned long long)apu->portClock,
                 apu->portTimeValid
                     ? (long long)(apu->portTargetAnchor - apu->portGuestAnchor) : 0LL);
+        ff6_apu_state_fields(apu, stderr);
+        fputc('\n', stderr);
         fflush(stderr);   /* the coordinator terminates A without a flush */
+        ff6_apu_state_dump(apu, frame, "FF6_COSIM_APU_DUMP");
     }
     frame++;
 }
