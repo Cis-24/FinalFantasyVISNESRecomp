@@ -1,0 +1,489 @@
+# r43: color math HDMA (animation command $D4 and $80/$37) and mosaic ($BE) against the snes9x reference (PLAN phase
+# 8, effects with HDMA, Mode 7 and color math; r41 and r42 cover the circles, waves and Mode 7). Two battles against
+# the Narshe guards, entered and set up as in r16 and r17: Terra knows every spell, HP and MP are kept up, Wedge and
+# Vicks are held at ATB 0 after their one queued Fight, the guards at ATB 0. The magic list is in the default order
+# (healing, attack, effect); entry n is n / 2 downs and n % 2 rights.
+# The dumps are keyed on the script pointer of the effect's animation thread (wAnimThread::ScriptPtr, $6A31 + 16 i,
+# btlgfx/btlgfx_ram.inc) at values right after a `frame` command, where the thread waits, or on the mosaic value. A
+# runs the effects some frames ahead of the reference (lag), so fixed waits would compare different animation frames.
+# Where the reference has a lag frame at the key, it shows the palette or HDMA step the main loop has just written one
+# frame later than A (CGRAM and the WRAM tables are equal at the key): those dumps wait one frame after the key
+# (`wait 1`). Where the step changes every frame (the Slow 2 BG3 scroll, the Bserk rainbow), the thread is held at the
+# key by poking its frame counter (wAnimThread::AnimFrameCounter, $6A35 + 16 i, which the interpreter counts down once
+# a frame; btlgfx/anim_cmd.asm) to wait + 3, and the dump waits two frames.
+# Battle 1: Fire 3 (entry 18, thread 56: color math off through $D4 00 00 00 during the explosion, then back on;
+# f3_a to f3_d), Ice 3 (19, thread 56: subscreen add on BG1 with sprites only, $D4 02 01 10; i3_a to i3_d), Bio (17,
+# threads 56 and 57: color math off under the BG1 wave; bio_a to bio_d), Slow 2 (49, BG3 thread 81: color math on BG3
+# with the subscreen BG2 and sprites, $D4 02 04 12; s2_a to s2_c), then Bserk (42), which lands on Terra (thread 0:
+# fixed color add on BG1, $D4 00 01 00, with the rainbow gradient of $80/$33 in the fixed color HDMA table, cleared
+# by $80/$37 at the end; bz_a to bz_end). The guards are then set to 1 HP and Terra's own attack ends the battle;
+# cm_after is the field after it. Bserk follows a wait of 390 frames, not 400 as the other spells: with 400, 410 or
+# 420 the co-sim A vs B diverges for good three frames before the victory, in the transfer of the victory song
+# (docs/STATUS.md, "Victory song split: the SPC clock offset (12-03, 12-07)").
+# Battle 2: Warp (51) sets the mosaic for BG1 and BG2 in 14 steps (HDMA channel 3 writes $2106 from w7e8970 in the
+# battlefield region) and leaves the battle; keyed on the mosaic value (wp_3, wp_7, wp_12, wp_14 by size - 1);
+# mo_after is the field after it.
+# Generated with work/routes/r43_gen.py and work/routes/r43_keys.json (not versioned).
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+until 106A == 21 60
+poke 1609 E703E703E703E703
+poke 1614 000000020101
+poke 161E 00
+poke 180F E703E703E703E703
+poke 181A 000000010101
+poke 1834 E703E703E703E703
+poke 183F 000000010101
+poke 1A6E FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+poke 1A7E FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+poke 1A8E FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+poke 1A9E FFFFFFFFFFFF
+# Battle 1: color math. Spells 18,19,17,49, then Bserk on Terra ends it
+wait 30
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 8233 == 3F 300
+forcepoke 201F 00
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE EE
+poke 3C00 FFFFFFFF
+poke 3C28 FFFFFFFF
+forcepoke 3224 00000000
+forcepoke 321A 00000000
+forcepoke 3C08 E703
+forcepoke 3BF4 E703
+press down 2
+until 890F == 01 60
+press a 2
+until 7BC2 == 0E 300
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press a 2
+until 7BC2 == 38 300
+poke 00BE 19
+press a 2
+until16 6DB1 == 1A09 900
+wait 1
+dump f3_a
+until16 6DB1 == 1A0B 900
+dump f3_b
+until16 6DB1 == 1A0D 900
+dump f3_c
+until16 6DB1 == 1A1F 900
+dump f3_d
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE 11
+poke 3C00 FFFFFFFF
+press a 2
+until 7BC2 == 38 300
+poke 00BE 29
+press a 2
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE 21
+press a 2
+until 7BC2 == 38 300
+poke 00BE 39
+press a 2
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE 31
+wait 400
+press down 2
+until 890F == 01 60
+press a 2
+until 7BC2 == 0E 300
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press right 2
+wait 10
+press a 2
+until 7BC2 == 38 300
+poke 00BE 49
+press a 2
+until16 6DB1 == 1971 900
+dump i3_a
+until16 6DB1 == 197E 900
+dump i3_b
+until16 6DB1 == 19B5 900
+wait 1
+dump i3_c
+until16 6DB1 == 19C1 900
+wait 1
+dump i3_d
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE 41
+poke 3C00 FFFFFFFF
+wait 400
+press down 2
+until 890F == 01 60
+press a 2
+until 7BC2 == 0E 300
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press right 2
+wait 10
+press a 2
+until 7BC2 == 38 300
+poke 00BE 59
+press a 2
+until16 6DB1 == 183F 900
+dump bio_a
+until16 6DC1 == 185F 900
+dump bio_b
+until16 6DC1 == 186D 900
+wait 1
+dump bio_c
+until 6DBE == 00 900
+wait 1
+dump bio_d
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE 51
+poke 3C00 FFFFFFFF
+wait 400
+press down 2
+until 890F == 01 60
+press a 2
+until 7BC2 == 0E 300
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press right 2
+wait 10
+press a 2
+until 7BC2 == 38 300
+poke 00BE 69
+press a 2
+until16 6F41 == 122C 900
+poke 6F45 05
+wait 2
+dump s2_a
+until16 6F41 == 1234 900
+poke 6F45 05
+wait 2
+dump s2_b
+until16 6F41 == 123E 900
+poke 6F45 05
+wait 2
+dump s2_c
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE 61
+poke 3C00 FFFFFFFF
+wait 390
+press down 2
+until 890F == 01 60
+press a 2
+until 7BC2 == 0E 300
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press a 2
+until 7BC2 == 38 300
+poke 00BE 79
+press a 2
+until16 6A31 == 1829 900
+wait 1
+dump bz_a
+until16 6A31 == 1807 900
+poke 6A35 05
+wait 2
+dump bz_b
+until16 6A31 == 1829 900
+poke 6A35 05
+wait 2
+dump bz_c
+until 6A2E == 00 900
+wait 1
+dump bz_end
+poke 3C00 01000100
+until 628D == 01 6000
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == 0182 1200
+until 0082 == 13 3000
+until16 00E5 == 0000 600
+until 00E7 == CA 100
+wait 60
+until 106A == 21 900
+dump cm_after
+# Battle 2: mosaic. Warp leaves the battle
+wait 30
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 8233 == 3F 300
+forcepoke 201F 00
+poke 021B 00030A00
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+poke 00BE EE
+poke 3C00 FFFFFFFF
+poke 3C28 FFFFFFFF
+forcepoke 3224 00000000
+forcepoke 321A 00000000
+forcepoke 3C08 E703
+forcepoke 3BF4 E703
+press down 2
+until 890F == 01 60
+press a 2
+until 7BC2 == 0E 300
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press down 2
+wait 10
+press right 2
+wait 10
+press a 2
+until 7BC2 == 38 300
+poke 00BE 89
+press a 2
+until 8970 == 33 900
+wait 1
+dump wp_3
+until 8970 == 73 900
+wait 1
+dump wp_7
+until 8970 == C3 900
+wait 1
+dump wp_12
+until 8970 == E3 900
+wait 1
+dump wp_14
+until 0082 == 13 3000
+until 106A == 21 3000
+dump mo_after
+quit

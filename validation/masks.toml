@@ -29,35 +29,35 @@ file   = "wram"
 start  = 0x0045
 end    = 0x0046
 reason = """Frame- und VBlank-Zaehler, laufen seit Reset (ff6 notes/field-ram.txt:26-27). Spiegeln nur den Frame-Versatz der Ladephasen."""
-tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "pincer_after", "side_after", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after"]
+tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "pincer_after", "side_after", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after", "cm_after", "mo_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x1245
 end    = 0x1246
 reason = """Kopie von $45/$46 in der gesicherten Direct Page $1200-$12FF (notes/field-ram.txt:843)."""
-tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
 start  = 0x021b
 end    = 0x021e
 reason = """Spielzeit (field/init.asm:264-265, menu/field_menu.asm), zaehlt Frames seit Spielstart."""
-tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_msg2", "back_msg3", "back_osmose", "pincer_after", "pincer_start", "side_msg2", "side_msg3", "side_start", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_msg2", "back_msg3", "back_osmose", "pincer_after", "pincer_start", "side_msg2", "side_msg3", "side_start", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
 start  = 0x0630
 end    = 0x0632
 reason = """Per SLHV gelatchte Beam-Position im Hauptloop, Messwert fuer die CPU-Last (field/reset.asm:155-168, notes/field-ram.txt:435-437). Haengt am Zeitmodell, kein Spielzustand; nur die Debug-Anzeige liest ihn."""
-tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
 start  = 0xf230
 end    = 0xf232
 reason = """Schnappschuss von $0630-$0632 (Werte passen zu $0632 in der Klippenszene, Kopierstelle nicht lokalisiert), taucht nur nach dem Marsch auf."""
-tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_osmose", "back_start", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_osmose", "back_start", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
@@ -71,7 +71,7 @@ file   = "wram"
 start  = 0x1508
 end    = 0x15fd
 reason = """Toter CPU-Stack unter dem Field-Hauptloop: S=$15FF ab field/reset.asm:17, beim Warten auf VBlank liegt nur die Ruecksprungadresse ($15FE-$15FF, geprueft) oben. Darunter steht, was NMI und Hauptloop zuletzt abgelegt haben; das haengt an der Dump-Phase."""
-tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "pincer_after", "side_after", "m7_after"]
+tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "pincer_after", "side_after", "m7_after", "mo_after"]
 
 [[mask]]
 file   = "wram"
@@ -106,7 +106,7 @@ file   = "wram"
 start  = 0x0028
 end    = 0x0028
 reason = """DP-Scratch ohne Bestand ueber den Frame hinaus; weicht nur hier ab (Hauptloop-Phase)."""
-tags   = ["back_south"]
+tags   = ["back_south", "f3_a", "i3_c"]
 
 [[mask]]
 file   = "fb"
@@ -212,7 +212,7 @@ reg    = [0x210D, 0x210E, 0x210F, 0x2110, 0x2111, 0x2112]
 first  = 1
 last   = 7
 reason = """Wie der BG3-Streifen oben: Die Kanaele lesen in den Zeilen 1-7 aus DP-Scratch, den die CPU mitten im Feld aendert. Nach dem Neuladen der Map trifft das auch BG1/BG2. Die Zeilen liegen im schwarzen Rand, der Framebuffer ist gleich."""
-tags   = ["field_back", "field_shop", "field_shop2", "field_final", "field_colosseum", "field_party", "field_loaded", "b_after", "b_dlg_next", "after", "c_after", "back_after", "pincer_after", "side_after", "fx_after", "m7_after"]
+tags   = ["field_back", "field_shop", "field_shop2", "field_final", "field_colosseum", "field_party", "field_loaded", "b_after", "b_dlg_next", "after", "c_after", "back_after", "pincer_after", "side_after", "fx_after", "m7_after", "cm_after", "mo_after"]
 # r04 (2026-11-01): Menue-Tour. Die Route wartet im Menue auf $CF (Durchlaeufe der Hauptschleife), nicht auf Frames.
 # Was in Frames zaehlt, weicht also um die Lag-Frames ab; $45-$47 setzt die Route vor dem Oeffnen gleich.
 
@@ -256,7 +256,7 @@ file   = "wram"
 start  = 0x0228
 end    = 0x0228
 reason = """Wiederholzaehler der Richtungstasten (notes/menu-ram.txt:274), zaehlt nur in Frames mit Eingabeabfrage, daher derselbe Versatz wie zCF."""
-tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save", "party_equip", "shop", "shop_buy", "shop_qty", "shop_bought", "shop_sell", "shop_sell_qty", "shop_sold", "shop2", "shop2_buy", "shop2_cursor", "final_order", "final_order_sel", "final_order_undo", "colosseum", "colosseum_char", "party", "party_group", "party_sel", "party_status", "party_back", "party_swap", "bi_wave1", "bi_wave2", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c3", "sc_end", "m7_after"]
+tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save", "party_equip", "shop", "shop_buy", "shop_qty", "shop_bought", "shop_sell", "shop_sell_qty", "shop_sold", "shop2", "shop2_buy", "shop2_cursor", "final_order", "final_order_sel", "final_order_undo", "colosseum", "colosseum_char", "party", "party_group", "party_sel", "party_status", "party_back", "party_swap", "bi_wave1", "bi_wave2", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c3", "sc_end", "m7_after", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after"]
 
 [[mask]]
 file   = "wram"
@@ -340,7 +340,7 @@ file   = "wram"
 start  = 0x0019
 end    = 0x001e
 reason = """DMA-2-Parameter des Menues. In der Magie-Liste wechselt die Quelle mit dem untersten Bit der Spielzeit (field_menu.asm:2365); die Spielzeit zaehlt Frames, das Ziel bekommt beide Inhalte im Wechsel."""
-tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "party_equip", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save", "shop", "shop_buy", "shop_qty", "shop_bought", "shop_sell", "shop_sell_qty", "shop_sold", "shop2", "shop2_buy", "shop2_cursor", "final_order", "final_order_sel", "final_order_undo", "colosseum", "colosseum_char", "party", "party_group", "party_sel", "party_status", "party_back", "party_swap"]
+tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "party_equip", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save", "shop", "shop_buy", "shop_qty", "shop_bought", "shop_sell", "shop_sell_qty", "shop_sold", "shop2", "shop2_buy", "shop2_cursor", "final_order", "final_order_sel", "final_order_undo", "colosseum", "colosseum_char", "party", "party_group", "party_sel", "party_status", "party_back", "party_swap", "f3_a", "i3_c"]
 
 [[mask]]
 file   = "wram"
@@ -419,21 +419,21 @@ file   = "wram"
 start  = 0x000e
 end    = 0x0045
 reason = """Grafik-DP des Kampfes: $0E Bildzaehler, $10-$45 Scratch (notes/battle-ram.txt:24-27)."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
 start  = 0x0047
 end    = 0x004c
 reason = """$47 Warten auf VBlank, $48-$4C Zeiger von DrawMenuText (btlgfx/menu.asm:6839): welche Menuezeile zuletzt gezeichnet wurde, haengt an der Frame-Phase."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_osmose", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_osmose", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
 start  = 0x0069
 end    = 0x0070
 reason = """Ergebnis der letzten Hex->Dec-Umwandlung (notes/battle-ram.txt:50), wie oben eine Frage der Zeichenreihenfolge."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "side_start"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "side_start", "bio_a", "bz_b", "bz_c", "f3_a", "f3_d", "i3_a", "s2_c"]
 
 [[mask]]
 file   = "wram"
@@ -447,7 +447,7 @@ file   = "wram"
 start  = 0x0098
 end    = 0x0098
 reason = """Bildzaehler des Grafikmoduls, +1 je Frame (notes/battle-ram.txt:90)."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
@@ -510,7 +510,7 @@ file   = "wram"
 start  = 0x1508
 end    = 0x15e4
 reason = """Toter CPU-Stack unter dem Kampf-Hauptloop; $15E5-$15FF ist gleich und bleibt geprueft."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "f3_a", "f3_b", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7", "cm_after", "mo_after"]
 
 [[mask]]
 file   = "wram"
@@ -531,28 +531,28 @@ file   = "wram"
 start  = 0x3a3e
 end    = 0x3a3f
 reason = """Rundenzaehler (notes/battle-ram.txt:823)."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c"]
 
 [[mask]]
 file   = "wram"
 start  = 0x3a44
 end    = 0x3a44
 reason = """Kampfzaehler, +1 alle 16 Frames (notes/battle-ram.txt:826). Beim Sieg in der Referenz eins hoeher bei gleichem zbe ($14): gleich viele BattleLoop-Durchlaeufe, mehr Frames."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "sc_end", "bio_a", "bio_b", "bz_a", "bz_b"]
 
 [[mask]]
 file   = "wram"
 start  = 0x3a6c
 end    = 0x3a6c
 reason = """Bildzaehler des Vor-Frames (notes/battle-ram.txt:853)."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
 start  = 0x3a91
 end    = 0x3a91
 reason = """Umlaufzaehler der Statuspruefung (notes/battle-ram.txt:896)."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c"]
 
 [[mask]]
 file   = "wram"
@@ -566,14 +566,14 @@ file   = "wram"
 start  = 0x3adc
 end    = 0x3aef
 reason = """Slow/Normal/Haste-Zaehler je Ziel (notes/battle-ram.txt:932)."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg2", "back_msg3", "back_victory", "bi_wave1", "bi_wave2", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "sc_c3"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg2", "back_msg3", "back_victory", "bi_wave1", "bi_wave2", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "sc_c3", "bio_d", "f3_c", "i3_b", "i3_c", "s2_a", "s2_b", "s2_c"]
 
 [[mask]]
 file   = "wram"
 start  = 0x3dc0
 end    = 0x3dd3
 reason = """Lebenszeit je Ziel in Frames (notes/battle-ram.txt:1048)."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "sc_end", "bio_a", "bio_b", "bz_a", "bz_b"]
 
 [[mask]]
 file   = "wram"
@@ -601,7 +601,7 @@ file   = "wram"
 start  = 0x56d5
 end    = 0x5714
 reason = """Textpuffer w7e56d5 (btlgfx/btlgfx_ram.inc, 64 Byte), Vorlage der zuletzt gezeichneten Menuezeile (LoadMenuText, btlgfx/menu.asm:1180)."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
@@ -643,21 +643,21 @@ file   = "wram"
 start  = 0x61c2
 end    = 0x61c2
 reason = """Aktionszaehler der Figurengrafik, +1 je Frame (notes/battle-ram.txt:1468), Figur 0."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
 start  = 0x61e2
 end    = 0x61e2
 reason = """Wie $61C2, Figur 1."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
 start  = 0x6202
 end    = 0x6202
 reason = """Wie $61C2, Figur 2."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_msg1", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_start", "pincer_victory", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_msg1", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_start", "pincer_victory", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
@@ -678,21 +678,21 @@ file   = "wram"
 start  = 0x7b68
 end    = 0x7b68
 reason = """Grafikmodul-Zustand (btlgfx_ram.inc w7e7b68), wechselt zwischen den Dumps auf beiden Seiten."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "f3_a", "f3_b", "f3_c", "f3_d", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
 start  = 0x7b78
 end    = 0x7b78
 reason = """Figur fuer Statuswechsel-Animationen (notes/battle-ram.txt:1843), laeuft als Zaehler (beide Seiten +1 versetzt)."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
 start  = 0x7b99
 end    = 0x7b9d
 reason = """Figur, deren HP/MP-Text als naechstes aktualisiert wird (notes/battle-ram.txt:1868), reihum je Frame."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
@@ -706,14 +706,14 @@ file   = "wram"
 start  = 0x88d9
 end    = 0x88d9
 reason = """Grafikmodul-Zustand (btlgfx_ram.inc w7e88d9), rotiert durch $45/$5D/$75/$8D."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
 start  = 0xe9db
 end    = 0xe9db
 reason = """Zaehler der Condemned-Ziffern (notes/battle-ram.txt:2197); liegt nach dem Kampf in Zeile 0 der Field-BG3-Map, die das Field nicht beschreibt (VRAM gleich)."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "wram"
@@ -734,7 +734,7 @@ file   = "vram"
 start  = 0x4000
 end    = 0x47ff
 reason = """Figuren- und Statuskacheln. Der Kampf-NMI laedt je Frame einen Ausschnitt nach z98: Figur z98 & 3, Status zwei Kacheln nach z98 & 31 (btlgfx/interrupt.asm:960-990, Ziele in btlgfx/interrupt_2.asm:239-262). Die Quellen in Bank 7F sind gleich, nur die Upload-Phase weicht ab."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_msg1", "pincer_start", "pincer_victory", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
 [[mask]]
 file   = "vram"
@@ -754,7 +754,7 @@ tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3", "hb_z1", "hb_z2", "hb_z3"]
 file   = "fb"
 rect   = [186, 40, 233, 131]
 reason = """Die drei Figuren (OAM der Referenz, OBSEL $61): Animationsbild nach der Upload-Phase der Figurenkacheln (siehe VRAM $4000-$47FF)."""
-tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "f3_a", "f3_b", "f3_c", "f3_d"]
 
 [[mask]]
 file   = "fb"
@@ -843,7 +843,7 @@ file   = "wram"
 start  = 0x60b5
 end    = 0x6112
 reason = """Schadensziffern: Grafikpuffer $60B3-$6132 (notes/battle-ram.txt:1309) und Ziffern-Threads $6316-$632D (Bildzaehler $6322-$6325, notes/battle-ram.txt:1632-1640). Ab m10 andere Ziffern (Schadensstreuung), davor nur die Phase der Ziffern-Animation, die beim Dump noch laeuft."""
-tags   = ["m04", "m13", "m14", "victory", "msg1", "msg2", "msg3", "after", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["m04", "m13", "m14", "victory", "msg1", "msg2", "msg3", "after", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bz_a", "bz_b", "bz_c", "bz_end", "s2_a", "s2_b", "s2_c"]
 
 [[mask]]
 file   = "wram"
@@ -948,77 +948,77 @@ file   = "wram"
 start  = 0x619e
 end    = 0x619e
 reason = """ATB-Anzeige je Figur (notes/battle-ram.txt:433), fuellt sich je Frame. Die Referenz hat bei Animationen Lag-Frames (docs/STATUS.md, Route r06), die Leisten stehen beim Dump verschieden weit."""
-tags   = ["m06", "m12", "msg1", "msg3", "victory", "msg2", "back_after", "back_msg1", "pincer_after", "side_msg3", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "m7_after"]
+tags   = ["m06", "m12", "msg1", "msg3", "victory", "msg2", "back_after", "back_msg1", "pincer_after", "side_msg3", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "m7_after", "cm_after", "mo_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x61c3
 end    = 0x61c4
 reason = """Aktuelles und vorheriges Animationsbild je Figur ($61C3/$61C4 + $20 je Figur, notes/battle-ram.txt:1468-1470). Die Siegerpose wechselt im Takt des Bildzaehlers $61C2, der Sieg kommt in der Referenz einige Lag-Frames spaeter. Bleibt nach dem Kampf stehen."""
-tags   = ["m03", "m05", "m08", "msg1", "msg2", "msg3", "after", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after"]
+tags   = ["m03", "m05", "m08", "msg1", "msg2", "msg3", "after", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after", "bz_a", "bz_b", "bz_c", "cm_after", "i3_b", "i3_c", "i3_d", "s2_a", "s2_c", "wp_14", "mo_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x61e3
 end    = 0x61e4
 reason = """Aktuelles und vorheriges Animationsbild je Figur ($61C3/$61C4 + $20 je Figur, notes/battle-ram.txt:1468-1470). Die Siegerpose wechselt im Takt des Bildzaehlers $61C2, der Sieg kommt in der Referenz einige Lag-Frames spaeter. Bleibt nach dem Kampf stehen."""
-tags   = ["msg1", "msg2", "msg3", "after", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after"]
+tags   = ["msg1", "msg2", "msg3", "after", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after", "cm_after", "mo_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x6203
 end    = 0x6204
 reason = """Aktuelles und vorheriges Animationsbild je Figur ($61C3/$61C4 + $20 je Figur, notes/battle-ram.txt:1468-1470). Die Siegerpose wechselt im Takt des Bildzaehlers $61C2, der Sieg kommt in der Referenz einige Lag-Frames spaeter. Bleibt nach dem Kampf stehen."""
-tags   = ["msg2", "msg3", "after", "msg1", "fx_after", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after"]
+tags   = ["msg2", "msg3", "after", "msg1", "fx_after", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after", "cm_after", "mo_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x1a040
 end    = 0x1a07f
 reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
-tags   = ["m03", "m05", "m08", "msg1", "msg2", "msg3", "after", "pincer_after", "side_after", "side_msg1", "side_msg2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after"]
+tags   = ["m03", "m05", "m08", "msg1", "msg2", "msg3", "after", "pincer_after", "side_after", "side_msg1", "side_msg2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after", "bz_a", "bz_b", "bz_c", "cm_after", "i3_b", "i3_c", "i3_d", "s2_a", "s2_c", "wp_14", "mo_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x1a0c8
 end    = 0x1a0ff
 reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
-tags   = ["msg1", "msg2", "msg3", "after", "side_msg1", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after"]
+tags   = ["msg1", "msg2", "msg3", "after", "side_msg1", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after", "cm_after", "mo_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x1a148
 end    = 0x1a17f
 reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
-tags   = ["msg2", "msg3", "after", "msg1", "back_after", "side_after", "fx_after", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after"]
+tags   = ["msg2", "msg3", "after", "msg1", "back_after", "side_after", "fx_after", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after", "cm_after", "mo_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x1a200
 end    = 0x1a27d
 reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
-tags   = ["m03", "msg1", "msg2", "msg3", "after", "pincer_after", "side_after", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after"]
+tags   = ["m03", "msg1", "msg2", "msg3", "after", "pincer_after", "side_after", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after", "cm_after", "mo_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x1a2a0
 end    = 0x1a2fd
 reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
-tags   = ["msg1", "msg2", "msg3", "after", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after"]
+tags   = ["msg1", "msg2", "msg3", "after", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after", "cm_after", "mo_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x1a320
 end    = 0x1a37d
 reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
-tags   = ["msg2", "msg3", "after", "msg1", "back_after", "side_after", "fx_after", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after"]
+tags   = ["msg2", "msg3", "after", "msg1", "back_after", "side_after", "fx_after", "fx_msg2", "fx_msg3", "fx_msg4", "m7_after", "cm_after", "mo_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x0320
 end    = 0x0361
 reason = """Sprite-Puffer $0300-$051F (notes/battle-ram.txt:175) bzw. OAM: Sprites der laufenden Animation (siehe Animationsphase) und der Siegerpose (Figuren wippen, siehe $61C3)."""
-tags   = ["m03", "m12", "msg1", "msg2", "msg3", "back_msg1", "back_msg2", "back_msg3", "pincer_msg1", "side_msg1", "side_msg2", "side_msg3", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4"]
+tags   = ["m03", "m12", "msg1", "msg2", "msg3", "back_msg1", "back_msg2", "back_msg3", "pincer_msg1", "side_msg1", "side_msg2", "side_msg3", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "f3_a"]
 
 [[mask]]
 file   = "wram"
@@ -1179,7 +1179,7 @@ file   = "wram"
 start  = 0x7b0c
 end    = 0x7b1f
 reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). Bereiche (notes/battle-ram.txt): Animations-DP $5B-$78, BG1-Scroll-HDMA $43F5-$4650 (1223), Figuren-Ebenen $61B0-$61D5, Scrollwerte $64B4-$64ED (1648-1673), Animations-Threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 Zahl aktiver Threads), Paletten $7C00-$7FFF (1925-1945), grosse VRAM-DMA $8000-$800A (1947-1952), Positionen $800F-$81A6 (1955-1995), Bildschirmregister je Bereich $896F-$8BED (2089-2112), BG-Kachelpuffer $A97F-$AE3E (2169), Sprite-Animationsbilder $CE3F-$E33E (2172-2173), Animations-Sound $E9E7 (2208), BG-Paletten $EC11-$ECB3 (2242-2246), BG1-Animationskacheln $7F:C400-$7F:E3FF (2283)."""
-tags   = ["m03", "m12", "m08"]
+tags   = ["m03", "m12", "m08", "f3_a"]
 
 [[mask]]
 file   = "wram"
@@ -1375,7 +1375,7 @@ file   = "vram"
 start  = 0x58a2
 end    = 0x58bf
 reason = """VRAM-Kacheln der Schadensziffern, aus $60B3-$6132 hochgeladen ($6316/$6317, notes/battle-ram.txt:1632-1633), siehe dort."""
-tags   = ["m11", "m12", "victory", "msg1", "msg2", "msg3"]
+tags   = ["m11", "m12", "victory", "msg1", "msg2", "msg3", "bz_a", "bz_b", "bz_c", "bz_end", "s2_a", "s2_b", "s2_c"]
 
 [[mask]]
 file   = "vram"
@@ -1551,7 +1551,7 @@ file   = "wram"
 start  = 0x60b5
 end    = 0x60f2
 reason = """Schadensziffern: Grafikpuffer $60B3-$6132 (notes/battle-ram.txt:1309) und Ziffern-Threads $6316-$632D (Bildzaehler $6322-$6325, notes/battle-ram.txt:1632-1640). Ab m10 andere Ziffern (Schadensstreuung), davor nur die Phase der Ziffern-Animation, die beim Dump noch laeuft."""
-tags   = ["c07", "c17", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+tags   = ["c07", "c17", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bz_a", "bz_b", "bz_c", "bz_end", "s2_a", "s2_b", "s2_c"]
 
 [[mask]]
 file   = "wram"
@@ -1572,28 +1572,28 @@ file   = "wram"
 start  = 0x3af0
 end    = 0x3af4
 reason = """Zaehler fuer Schaden ueber Zeit je Ziel (notes/battle-ram.txt:934) und Vergeltungsflags $3E4C,x (notes/battle-ram.txt:1061): laufen frameweise."""
-tags   = ["c08", "c10", "c15", "c16", "c_msg1", "c_msg2", "c12", "c17", "c_msg3", "bi_wave2", "fx_msg3", "fx_victory"]
+tags   = ["c08", "c10", "c15", "c16", "c_msg1", "c_msg2", "c12", "c17", "c_msg3", "bi_wave2", "fx_msg3", "fx_victory", "i3_b"]
 
 [[mask]]
 file   = "wram"
 start  = 0x3afc
 end    = 0x3afe
 reason = """Zaehler fuer Schaden ueber Zeit je Ziel (notes/battle-ram.txt:934) und Vergeltungsflags $3E4C,x (notes/battle-ram.txt:1061): laufen frameweise."""
-tags   = ["c08", "c10", "c12", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c13", "c14", "bi_wave2"]
+tags   = ["c08", "c10", "c12", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c13", "c14", "bi_wave2", "s2_b"]
 
 [[mask]]
 file   = "wram"
 start  = 0x3e4c
 end    = 0x3e50
 reason = """Zaehler fuer Schaden ueber Zeit je Ziel (notes/battle-ram.txt:934) und Vergeltungsflags $3E4C,x (notes/battle-ram.txt:1061): laufen frameweise."""
-tags   = ["c08", "c10", "c15", "c16", "c_msg1", "c_msg2", "c12", "c17", "c_msg3", "back_msg1", "bi_wave2", "fx_msg3", "fx_victory"]
+tags   = ["c08", "c10", "c15", "c16", "c_msg1", "c_msg2", "c12", "c17", "c_msg3", "back_msg1", "bi_wave2", "fx_msg3", "fx_victory", "i3_b"]
 
 [[mask]]
 file   = "wram"
 start  = 0x3e58
 end    = 0x3e5a
 reason = """Zaehler fuer Schaden ueber Zeit je Ziel (notes/battle-ram.txt:934) und Vergeltungsflags $3E4C,x (notes/battle-ram.txt:1061): laufen frameweise."""
-tags   = ["c08", "c10", "c12", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c13", "c14", "bi_wave2"]
+tags   = ["c08", "c10", "c12", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c13", "c14", "bi_wave2", "s2_b"]
 
 [[mask]]
 file   = "wram"
@@ -2419,14 +2419,14 @@ file   = "vram"
 start  = 0x5882
 end    = 0x58bf
 reason = """VRAM-Kacheln der Schadensziffern, aus $60B3-$6132 hochgeladen ($6316/$6317, notes/battle-ram.txt:1632-1633), siehe dort."""
-tags   = ["c07"]
+tags   = ["c07", "bz_a", "bz_b", "bz_c", "bz_end", "s2_a", "s2_b", "s2_c"]
 
 [[mask]]
 file   = "vram"
 start  = 0x5902
 end    = 0x5939
 reason = """VRAM-Kacheln der Schadensziffern, aus $60B3-$6132 hochgeladen ($6316/$6317, notes/battle-ram.txt:1632-1633), siehe dort."""
-tags   = ["c08", "c09", "c10", "c11", "c12"]
+tags   = ["c08", "c09", "c10", "c11", "c12", "bz_a", "bz_b", "bz_c", "bz_end"]
 
 [[mask]]
 file   = "vram"
@@ -2882,7 +2882,7 @@ file   = "wram"
 start  = 0x685f
 end    = 0x6871
 reason = """Animation of the previous action still runs at the dump and stands in another phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06); since the bus-accurate AOT pricing (pin ddf6aebd6dab) at further dumps. Ranges as in the r06 animation masks (notes/battle-ram.txt): animation DP, BG1 scroll HDMA $43F5-$4650, threads $67DE-$7B1F, palettes $7C00-$7FFF, large VRAM DMA $8000-$800A, positions $800F-$81A6, screen registers per area $896F-$8BED, BG tile buffer $A97F-$AE3E, sprite animation frames $CE3F-$E33E, animation sound $E9E7, BG palettes $EC11-$ECB3, BG1 animation tiles $7F:C400-$7F:E3FF."""
-tags   = ["m12", "victory"]
+tags   = ["m12", "victory", "f3_a"]
 
 [[mask]]
 file   = "wram"
@@ -2896,7 +2896,7 @@ file   = "wram"
 start  = 0x6db1
 end    = 0x6dba
 reason = """Animation of the previous action still runs at the dump and stands in another phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06); since the bus-accurate AOT pricing (pin ddf6aebd6dab) at further dumps. Ranges as in the r06 animation masks (notes/battle-ram.txt): animation DP, BG1 scroll HDMA $43F5-$4650, threads $67DE-$7B1F, palettes $7C00-$7FFF, large VRAM DMA $8000-$800A, positions $800F-$81A6, screen registers per area $896F-$8BED, BG tile buffer $A97F-$AE3E, sprite animation frames $CE3F-$E33E, animation sound $E9E7, BG palettes $EC11-$ECB3, BG1 animation tiles $7F:C400-$7F:E3FF."""
-tags   = ["m12"]
+tags   = ["m12", "f3_a"]
 
 [[mask]]
 file   = "wram"
@@ -3036,7 +3036,7 @@ file   = "vram"
 start  = 0x5922
 end    = 0x593f
 reason = """VRAM tiles of the damage digits, uploaded from $60B3-$6132 (notes/battle-ram.txt:1632-1633); other digits from the damage spread (see $3C00)."""
-tags   = ["m13", "m14", "victory", "msg1", "msg2", "msg3"]
+tags   = ["m13", "m14", "victory", "msg1", "msg2", "msg3", "bz_a", "bz_b", "bz_c", "bz_end"]
 
 [[mask]]
 file   = "vram"
@@ -3067,14 +3067,14 @@ file   = "wram"
 start  = 0x04fe
 end    = 0x04ff
 reason = """Sprite buffer $0300-$051F (notes/battle-ram.txt:175) and OAM: sprites of the running animation and of the victory pose."""
-tags   = ["c17", "bi_wave1", "bi_wave2", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave"]
+tags   = ["c17", "bi_wave1", "bi_wave2", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "bio_a", "bio_b", "bio_c", "bio_d", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c"]
 
 [[mask]]
 file   = "wram"
 start  = 0x3c02
 end    = 0x3c02
 reason = """Current HP of the guards (+$3BF4 per target, notes/battle-ram.txt:959): damage spread. calc_dmg.asm rolls Rand at execution time, and the action runs a lag-dependent number of BattleLoop passes after the route's zbe poke."""
-tags   = ["c17", "hb_z1", "hb_z2", "hb_z3"]
+tags   = ["c17", "hb_z1", "hb_z2", "hb_z3", "bz_a", "bz_b", "bz_c", "bz_end", "s2_a", "s2_b", "s2_c"]
 
 [[mask]]
 file   = "wram"
@@ -3102,7 +3102,7 @@ file   = "oam"
 start  = 0x01fe
 end    = 0x01ff
 reason = """Sprite buffer $0300-$051F (notes/battle-ram.txt:175) and OAM: sprites of the running animation and of the victory pose."""
-tags   = ["c17", "bi_wave1", "bi_wave2", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave"]
+tags   = ["c17", "bi_wave1", "bi_wave2", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_victory", "te_circ1", "te_wave", "bio_a", "bio_b", "bio_c", "bio_d", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c"]
 
 [[mask]]
 file   = "vram"
@@ -3201,7 +3201,7 @@ tags   = ["side_msg1"]
 file   = "fb"
 rect   = [201, 80, 214, 100]
 reason = """Party sprite (victory pose) or ATB gauge at a different animation phase: the reference has lag frames during the victory animation, so the pose frame and the gauge fill at the dump differ by a few frames. Same class as the OAM, VRAM and WRAM masks of these tags (OAM and sprite tiles in VRAM differ at the same dumps). The rectangle is the cluster of differing pixels (dilated by at most 3 pixels); the rest of the frame is equal."""
-tags   = ["side_msg3"]
+tags   = ["side_msg3", "f3_a", "f3_b", "f3_c", "f3_d"]
 
 [[mask]]
 file   = "fb"
@@ -3344,3 +3344,90 @@ channel = "b"
 lines   = [1, 150]
 reason  = """The S. Cross gradient one step out of phase (see the [[ppuw]] entry for $2132): the fixed colour is blue, so the backdrop and BG2 pixels of lines 1-150 differ by one 5-bit blue step; red and green and every pixel of the Mode 7 plane and the sprites are equal."""
 tags    = ["sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
+
+# r43 (2026-12-09): color math HDMA and mosaic, keyed on the animation threads and the mosaic value
+# (validation/routes/r43_battle_color_math_mosaic.txt). The battle lag classes apply class by class (tags
+# added above; cm_after and mo_after take every class of fx_after). Here the r43 entries. Generated with
+# work/r43_apply.py from work/ref/r43 and the A run on the regular build.
+
+[[mask]]
+file   = "wram"
+start  = 0x687F
+end    = 0x6882
+reason = """Fire 3's trailing flames, threads 57 to 59 (jump_thread in its sprite script, btlgfx/attack_anim_script.asm FIRAGA_SPRITE): activity flag, sprite and thread position and loop counter (wAnimThread blocks at $64DE, $6A2E and $6F7E + 16 per thread, btlgfx/btlgfx_ram.inc). The key is thread 56's script pointer; thread 56 passes wait_scanline ($F7 A0, magic_code77: waits until the low byte of OPVCT reaches $A0) before its color math command, which costs a frame more where the main loop gets there after line 160, so the flames stand one loop step apart from it on the two sides (the CPU timing class of the S. Cross gradient in r42, docs/STATUS.md). The framebuffer is equal there."""
+tags   = ["f3_a"]
+
+[[mask]]
+file   = "wram"
+start  = 0x688F
+end    = 0x6892
+reason = """Fire 3's trailing flames, threads 57 to 59 (jump_thread in its sprite script, btlgfx/attack_anim_script.asm FIRAGA_SPRITE): activity flag, sprite and thread position and loop counter (wAnimThread blocks at $64DE, $6A2E and $6F7E + 16 per thread, btlgfx/btlgfx_ram.inc). The key is thread 56's script pointer; thread 56 passes wait_scanline ($F7 A0, magic_code77: waits until the low byte of OPVCT reaches $A0) before its color math command, which costs a frame more where the main loop gets there after line 160, so the flames stand one loop step apart from it on the two sides (the CPU timing class of the S. Cross gradient in r42, docs/STATUS.md). The framebuffer is equal there."""
+tags   = ["f3_a"]
+
+[[mask]]
+file   = "wram"
+start  = 0x6DDA
+end    = 0x6DDD
+reason = """Fire 3's trailing flames, threads 57 to 59 (jump_thread in its sprite script, btlgfx/attack_anim_script.asm FIRAGA_SPRITE): activity flag, sprite and thread position and loop counter (wAnimThread blocks at $64DE, $6A2E and $6F7E + 16 per thread, btlgfx/btlgfx_ram.inc). The key is thread 56's script pointer; thread 56 passes wait_scanline ($F7 A0, magic_code77: waits until the low byte of OPVCT reaches $A0) before its color math command, which costs a frame more where the main loop gets there after line 160, so the flames stand one loop step apart from it on the two sides (the CPU timing class of the S. Cross gradient in r42, docs/STATUS.md). The framebuffer is equal there."""
+tags   = ["f3_a"]
+
+[[mask]]
+file   = "wram"
+start  = 0x6DEA
+end    = 0x6DED
+reason = """Fire 3's trailing flames, threads 57 to 59 (jump_thread in its sprite script, btlgfx/attack_anim_script.asm FIRAGA_SPRITE): activity flag, sprite and thread position and loop counter (wAnimThread blocks at $64DE, $6A2E and $6F7E + 16 per thread, btlgfx/btlgfx_ram.inc). The key is thread 56's script pointer; thread 56 passes wait_scanline ($F7 A0, magic_code77: waits until the low byte of OPVCT reaches $A0) before its color math command, which costs a frame more where the main loop gets there after line 160, so the flames stand one loop step apart from it on the two sides (the CPU timing class of the S. Cross gradient in r42, docs/STATUS.md). The framebuffer is equal there."""
+tags   = ["f3_a"]
+
+[[mask]]
+file   = "wram"
+start  = 0x732B
+end    = 0x732B
+reason = """Fire 3's trailing flames, threads 57 to 59 (jump_thread in its sprite script, btlgfx/attack_anim_script.asm FIRAGA_SPRITE): activity flag, sprite and thread position and loop counter (wAnimThread blocks at $64DE, $6A2E and $6F7E + 16 per thread, btlgfx/btlgfx_ram.inc). The key is thread 56's script pointer; thread 56 passes wait_scanline ($F7 A0, magic_code77: waits until the low byte of OPVCT reaches $A0) before its color math command, which costs a frame more where the main loop gets there after line 160, so the flames stand one loop step apart from it on the two sides (the CPU timing class of the S. Cross gradient in r42, docs/STATUS.md). The framebuffer is equal there."""
+tags   = ["f3_a"]
+
+[[mask]]
+file   = "wram"
+start  = 0x733B
+end    = 0x733B
+reason = """Fire 3's trailing flames, threads 57 to 59 (jump_thread in its sprite script, btlgfx/attack_anim_script.asm FIRAGA_SPRITE): activity flag, sprite and thread position and loop counter (wAnimThread blocks at $64DE, $6A2E and $6F7E + 16 per thread, btlgfx/btlgfx_ram.inc). The key is thread 56's script pointer; thread 56 passes wait_scanline ($F7 A0, magic_code77: waits until the low byte of OPVCT reaches $A0) before its color math command, which costs a frame more where the main loop gets there after line 160, so the flames stand one loop step apart from it on the two sides (the CPU timing class of the S. Cross gradient in r42, docs/STATUS.md). The framebuffer is equal there."""
+tags   = ["f3_a"]
+
+[[mask]]
+file   = "wram"
+start  = 0x6DBE
+end    = 0x6DBE
+reason = """Fire 3's trailing flames, threads 57 to 59 (jump_thread in its sprite script, btlgfx/attack_anim_script.asm FIRAGA_SPRITE): activity flag, sprite and thread position and loop counter (wAnimThread blocks at $64DE, $6A2E and $6F7E + 16 per thread, btlgfx/btlgfx_ram.inc). The key is thread 56's script pointer; thread 56 passes wait_scanline ($F7 A0, magic_code77: waits until the low byte of OPVCT reaches $A0) before its color math command, which costs a frame more where the main loop gets there after line 160, so the flames stand one loop step apart from it on the two sides (the CPU timing class of the S. Cross gradient in r42, docs/STATUS.md). The framebuffer is equal there."""
+tags   = ["f3_a"]
+
+[[mask]]
+file   = "wram"
+start  = 0xEC51
+end    = 0xEC70
+reason = """Battle background palette 2 (wBattleBGPal, $EC11 + $20 per palette, btlgfx/btlgfx_ram.inc), which the battle NMI uploads to CGRAM $E0-$FF (btlgfx/interrupt.asm). Fire 3 fades it with mod_pal BG2 (the palette shift counters $6085-$6094, notes/battle-ram.txt:1278), one step per main loop frame. At f3_d CGRAM is equal on both sides and equal to the reference's WRAM copy; A's copy is one fade step further (red -4), which its next NMI uploads: the reference has one lag frame more in the effect."""
+tags   = ["f3_d"]
+
+[[mask]]
+file   = "vram"
+start  = 0x58C0
+end    = 0x58DF
+reason = """VRAM tiles of the damage digits, uploaded from $60B3-$6132 (notes/battle-ram.txt:1632-1633): the tile after the ranges masked for other tags ($5882-$58BF, $5922-$593F). The buffer is masked for these tags in the same class (lag frames of the reference during the effect)."""
+tags   = ["s2_a", "s2_b", "s2_c", "bz_a", "bz_b", "bz_c", "bz_end"]
+
+[[mask]]
+file   = "vram"
+start  = 0x5940
+end    = 0x595F
+reason = """VRAM tiles of the damage digits, uploaded from $60B3-$6132 (notes/battle-ram.txt:1632-1633): the tile after the ranges masked for other tags ($5882-$58BF, $5922-$593F). The buffer is masked for these tags in the same class (lag frames of the reference during the effect)."""
+tags   = ["bz_a", "bz_b", "bz_c", "bz_end"]
+
+[[mask]]
+file   = "fb"
+rect   = [171, 74, 178, 81]
+reason = """Terra's sprite (3 pixels of her head): the animation frame after the upload phase of the character tiles, as for the three characters in [186, 40, 233, 131] (see VRAM $4000-$47FF; the battle NMI uploads them in portions, one per frame, and the reference has lag frames during the effects). OAM is equal at these dumps apart from the high table byte of the hidden sprites 124 to 127 (masked). The rectangle is the cluster of differing pixels dilated by 3."""
+tags   = ["f3_a", "f3_d", "i3_a", "s2_b", "bz_a", "bz_b", "bz_c", "bz_end"]
+
+[[mask]]
+file   = "fb"
+rect   = [8, 4, 14, 150]
+reason = """The leftmost mosaic block of BG1 and BG2 (Warp, mosaic size 13 and 15): A fills its visible part (x 8 to size - 1) with the BG pixel at x = 8, the reference with the pixel at x = 0, the block's start. The battle clips the left 8 pixels with a window, and the framework PPU draws a mosaic layer per window segment, fetching the pixel at the segment start instead of the block start (PpuDrawBackground_4bpp_mosaic in snesrecomp runner/src/snes/ppu.c: `x = sx + hScroll` with sx the segment edge). On hardware the window applies after the mosaic, so the reference is right. Framework bug, fix in a pin session (docs/STATUS.md, "Color math and mosaic against the reference (12-09)"); remove this mask with the fix."""
+tags   = ["wp_12", "wp_14"]
