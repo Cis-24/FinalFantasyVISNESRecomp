@@ -3425,9 +3425,3 @@ file   = "fb"
 rect   = [171, 74, 178, 81]
 reason = """Terra's sprite (3 pixels of her head): the animation frame after the upload phase of the character tiles, as for the three characters in [186, 40, 233, 131] (see VRAM $4000-$47FF; the battle NMI uploads them in portions, one per frame, and the reference has lag frames during the effects). OAM is equal at these dumps apart from the high table byte of the hidden sprites 124 to 127 (masked). The rectangle is the cluster of differing pixels dilated by 3."""
 tags   = ["f3_a", "f3_d", "i3_a", "s2_b", "bz_a", "bz_b", "bz_c", "bz_end"]
-
-[[mask]]
-file   = "fb"
-rect   = [8, 4, 14, 150]
-reason = """The leftmost mosaic block of BG1 and BG2 (Warp, mosaic size 13 and 15): A fills its visible part (x 8 to size - 1) with the BG pixel at x = 8, the reference with the pixel at x = 0, the block's start. The battle clips the left 8 pixels with a window, and the framework PPU draws a mosaic layer per window segment, fetching the pixel at the segment start instead of the block start (PpuDrawBackground_4bpp_mosaic in snesrecomp runner/src/snes/ppu.c: `x = sx + hScroll` with sx the segment edge). On hardware the window applies after the mosaic, so the reference is right. Framework bug, fix in a pin session (docs/STATUS.md, "Color math and mosaic against the reference (12-09)"); remove this mask with the fix."""
-tags   = ["wp_12", "wp_14"]

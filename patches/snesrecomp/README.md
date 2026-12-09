@@ -20,9 +20,10 @@ branch `ff6/patches`. The branch is not in the upstream repository but in the fo
 | `0012-fix-keep-a-jmp-abs-x-dispatch-local-while-its-path-h.patch` | `a77cd7eae8fbb46d2e39f019444cb1ddee777a37` (0011) | `7b570a032de317772c0cf518d305fe27aed3c611` | `91c7d8f498a585e786886ba3ff01d90387773180` |
 | `0013-fix-run-the-spc-from-reset-and-end-the-first-frame-a.patch` | `7b570a032de317772c0cf518d305fe27aed3c611` (0012) | `7cd67ca3f5be61e3c4c846af346fd43ba62325f1` | `e75a4984667ce31d73b04d2292c7f3b00d361ed1` |
 | `0014-fix-price-generated-code-per-bus-transfer-like-the-i.patch` | `7cd67ca3f5be61e3c4c846af346fd43ba62325f1` (0013) | `ddf6aebd6dabd2e79abd74d348e9f32338d0520d` | `cae6778d5c0a2c213477f0b4c25948f90422144c` |
-| `0015-fix-set-i-and-clear-d-on-interrupt-entry-report-disp.patch` | `ddf6aebd6dabd2e79abd74d348e9f32338d0520d` (0014) | `6a4a988fad7dcd046635afd9f28766c635703ccd` (branch `ff6/patches`) | `70cdac16a53def28bbe94a01973004f5a1436ff8` |
+| `0015-fix-set-i-and-clear-d-on-interrupt-entry-report-disp.patch` | `ddf6aebd6dabd2e79abd74d348e9f32338d0520d` (0014) | `6a4a988fad7dcd046635afd9f28766c635703ccd` | `70cdac16a53def28bbe94a01973004f5a1436ff8` |
+| `0016-fix-fetch-a-mosaic-block-s-pixel-at-the-block-start-.patch` | `6a4a988fad7dcd046635afd9f28766c635703ccd` (0015) | `9f724ecfff582587761784acb4973027b8ca07e8` (branch `ff6/patches`) | `50240483f5864bfd725b23a586a35b5c648b0091` |
 
-The pin is the commit of 0015.
+The pin is the commit of 0016.
 
 0001: The DSP register mirror starts with the power-on values of snes9x 1.63
 (`initial_regs`), so that FF6 boots frame-identical to the snes9x reference. Background and
@@ -115,6 +116,13 @@ frames); at 6000 the Windows trace build had a 2.23 GB image and did not start. 
 verification: `docs/STATUS.md`, section "Pin session 11-10 (interrupt flags, dispatch misses,
 trace image)".
 
+0016: The mosaic renderers (4bpp, 2bpp and Mode 7) fetch a block's pixel at the block start also
+when a window edge cuts the block, as the hardware applies the window after the mosaic; before,
+they fetched at the start of the window segment. Without the fix, FF6's battle, which clips x 0-7
+with a window, showed the pixel at x 8 in the leftmost block at Warp's mosaic sizes 13 and 15.
+Background and verification: `docs/STATUS.md`, section "Pin session 12-09 (mosaic behind a window
+edge)".
+
 ## Rebuilding in a fresh clone
 
 Normally `git submodule update --init` is enough, because the fork contains the pin commit.
@@ -123,9 +131,9 @@ patches (cwd = repository root; point the submodule at the upstream repository f
 
 ```bash
 git -C snesrecomp switch -c ff6/patches 147b55e252dcb3e7680a99c7c2f50e7183891844
-git -C snesrecomp am ../patches/snesrecomp/0001-*.patch ../patches/snesrecomp/0002-*.patch ../patches/snesrecomp/0003-*.patch ../patches/snesrecomp/0004-*.patch ../patches/snesrecomp/0005-*.patch ../patches/snesrecomp/0006-*.patch ../patches/snesrecomp/0007-*.patch ../patches/snesrecomp/0008-*.patch ../patches/snesrecomp/0009-*.patch ../patches/snesrecomp/0010-*.patch ../patches/snesrecomp/0011-*.patch ../patches/snesrecomp/0012-*.patch ../patches/snesrecomp/0013-*.patch ../patches/snesrecomp/0014-*.patch ../patches/snesrecomp/0015-*.patch
+git -C snesrecomp am ../patches/snesrecomp/0001-*.patch ../patches/snesrecomp/0002-*.patch ../patches/snesrecomp/0003-*.patch ../patches/snesrecomp/0004-*.patch ../patches/snesrecomp/0005-*.patch ../patches/snesrecomp/0006-*.patch ../patches/snesrecomp/0007-*.patch ../patches/snesrecomp/0008-*.patch ../patches/snesrecomp/0009-*.patch ../patches/snesrecomp/0010-*.patch ../patches/snesrecomp/0011-*.patch ../patches/snesrecomp/0012-*.patch ../patches/snesrecomp/0013-*.patch ../patches/snesrecomp/0014-*.patch ../patches/snesrecomp/0015-*.patch ../patches/snesrecomp/0016-*.patch
 git -C snesrecomp rev-parse HEAD^{tree}
 ```
 
 The commit hashes differ (committer and date); the tree is what counts. It must be
-`70cdac16a53def28bbe94a01973004f5a1436ff8` (intermediate states: see the table).
+`50240483f5864bfd725b23a586a35b5c648b0091` (intermediate states: see the table).
