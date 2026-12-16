@@ -412,6 +412,51 @@ entry_x = 0
 note = "Landing by JMP from the animation move dispatch (C1F39F); function boundary instead of a miss entry (r16)"
 
 [[func]]
+name = "magic_code03"
+addr = "f377"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $83 (move thread), landing by JMP from the animation command dispatch in set_magic_code (C1D9E3), falls through into magic_code03_a; function boundary instead of a miss entry (r16 under the HDMA charge pin)"
+
+[[func]]
+name = "magic_code23"
+addr = "f1e5"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $A3 (cycle palette right), landing by JMP from the animation command dispatch in set_magic_code (C1D9E3); function boundary instead of a miss entry (r17 under the HDMA charge pin)"
+
+[[func]]
+name = "magic_code07"
+addr = "f476"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $87 (move target), landing by JMP from the animation command dispatch in set_magic_code (C1D9E3); function boundary instead of a miss entry (r20 under the HDMA charge pin)"
+
+[[func]]
+name = "magic_code35"
+addr = "ebb2"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $B5 (battle background palette addition, relative), landing by JMP from the animation command dispatch in set_magic_code (C1D9E3); function boundary instead of a miss entry (r34 under the HDMA charge pin)"
+
+[[func]]
+name = "magic_code09"
+addr = "f7bc"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $89 (loop start), landing by JMP from the animation command dispatch in set_magic_code (C1D9E3); function boundary instead of a miss entry (r33 under the HDMA charge pin)"
+
+[[func]]
 name = "BattleEnd_01"
 addr = "4897"
 bank = 0xc2

@@ -44,6 +44,17 @@ resolve = "wie CheckLongEntrance"
 # Framework haelt jmp (AddToSpellListTbl,x) in der Funktion, solange ihr Pfad das php haelt; ValidateSpellList,
 # InitChars und InitBattle sind AOT, ihre Eintraege und die Landungen C25704/C2570E sind entfallen. Battle_ext bleibt
 # LLE-only, weil BattleLoop in seinem Graphen CheckBattleEnd aufruft (Eintrag unten).
+# HDMA charge pin (2026-12-16, r33): the interpreter can still run ValidateSpellList. In r33 the final battle's init
+# resumed InitSpellList in the interpreter at C25688 (frame 13787), which kept InitChars and the ValidateSpellList calls
+# after it in the interpreter, and its jmp (AddToSpellListTbl,x) landed at C25704 without an entry (3 hits). A function
+# boundary at the landing is not a fix: the table targets end with the plp/plx of ValidateSpellList's own php, the
+# framework bug of 2026-11-03 above. Only the observed landing is tolerated.
+
+[[miss]]
+target = 0xC25704
+mx = "M1X0"
+reason = "Landing from jmp (AddToSpellListTbl,x) when ValidateSpellList runs in the interpreter (r33 under the HDMA charge pin, InitSpellList resumed in the interpreter during the final battle's init)"
+resolve = "Tolerate: the AOT variant keeps the jump inside the function since pin 7b570a032de3; a function boundary would split the php/plp pair"
 
 [[miss]]
 target = 0xC20000
