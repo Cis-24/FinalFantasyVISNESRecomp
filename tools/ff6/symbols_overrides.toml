@@ -456,6 +456,1101 @@ entry_m = 1
 entry_x = 0
 note = "Animation command $89 (loop start), landing by JMP from the animation command dispatch in set_magic_code (C1D9E3); function boundary instead of a miss entry (r33 under the HDMA charge pin)"
 
+# Every other target of AnimCmdTbl (animation commands $80 to $FE, dispatched by the jmp (AnimCmdTbl,x) at C1D9E3 at the
+# end of set_magic_code), so that the interpreter finds an entry wherever it executes that jump itself; under the HDMA
+# charge pin each timing change showed another handler (the five entries above). set_magic_code enters with M1X0 and
+# changes neither flag before the jump, so every target is entered M1X0. Target list read from the table at C1D9E6;
+# magic_code47 (C1C873, command $C7) has no name in the disassembly. Owner's decision 2026-12-16.
+
+[[func]]
+name = "magic_code00"
+addr = "c878"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $80"
+
+[[func]]
+name = "magic_code01"
+addr = "f347"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $81 (set attacker graphical action)"
+
+[[func]]
+name = "magic_code02"
+addr = "f33f"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $82 (set target graphical action)"
+
+[[func]]
+name = "magic_code04"
+addr = "f7b3"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $84 (set animation speed)"
+
+[[func]]
+name = "magic_code05"
+addr = "f89d"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $85 (move to attacker position)"
+
+[[func]]
+name = "magic_code06"
+addr = "f491"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $86 (move attacker)"
+
+[[func]]
+name = "magic_code08"
+addr = "f71d"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $88 (move attacker forward (fight))"
+
+[[func]]
+name = "magic_code0a"
+addr = "f82f"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $8A (loop end)"
+
+[[func]]
+name = "magic_code0b"
+addr = "f7e6"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $8B (animated loop start)"
+
+[[func]]
+name = "magic_code0c"
+addr = "f84b"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $8C (animated loop end)"
+
+[[func]]
+name = "magic_code0f"
+addr = "f263"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation commands $8D and $8F (move thread if animation is flipped horizontally)"
+
+[[func]]
+name = "magic_code0e"
+addr = "f27a"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $8E"
+
+[[func]]
+name = "magic_code10"
+addr = "f255"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $90 (set sprite layer priority)"
+
+[[func]]
+name = "magic_code11"
+addr = "f8b4"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $91 (move to weapon attacker position)"
+
+[[func]]
+name = "magic_code12"
+addr = "fadb"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $92 (move thread along vector)"
+
+[[func]]
+name = "magic_code13"
+addr = "fa3d"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $93 (set position on vector)"
+
+[[func]]
+name = "magic_code14"
+addr = "f8e0"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $94 (set vector from attacker to target (random location on target))"
+
+[[func]]
+name = "magic_code15"
+addr = "f9e6"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $95 (set vector from attacker to target)"
+
+[[func]]
+name = "magic_code16"
+addr = "fb63"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $96 (move thread along vector (boomerang))"
+
+[[func]]
+name = "magic_code17"
+addr = "fbd7"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $97 (set vector from attacker to target (boomerang))"
+
+[[func]]
+name = "magic_code18"
+addr = "fba8"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $98 (update frame offset auto-increment)"
+
+[[func]]
+name = "magic_code19"
+addr = "fc37"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $99 (set thread sprite palette)"
+
+[[func]]
+name = "magic_code1a"
+addr = "fc40"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $9A (set thread facing direction to match target)"
+
+[[func]]
+name = "magic_code1b"
+addr = "f31a"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $9B (change thread sprite priority)"
+
+[[func]]
+name = "magic_code1c"
+addr = "f2a2"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $9C (move thread if facing left)"
+
+[[func]]
+name = "magic_code1d"
+addr = "f2f1"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $9D (set sprite frame)"
+
+[[func]]
+name = "magic_code1e"
+addr = "f2b6"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $9E"
+
+[[func]]
+name = "magic_code1f"
+addr = "f7cf"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $9F (animated loop start (loop count = number of active threads))"
+
+[[func]]
+name = "magic_code20"
+addr = "fa4b"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $A0 (jump forward along vector)"
+
+[[func]]
+name = "magic_code21"
+addr = "fa90"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $A1 (jump backward along vector)"
+
+[[func]]
+name = "magic_code22"
+addr = "f2e1"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $A2 (toggle horizontal flip)"
+
+[[func]]
+name = "magic_code24"
+addr = "f21d"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $A4 (cycle palette left)"
+
+[[func]]
+name = "magic_code25"
+addr = "f0ec"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $A5 (set circle parameters)"
+
+[[func]]
+name = "magic_code26"
+addr = "f094"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $A6 (move circle and change size)"
+
+[[func]]
+name = "magic_code27"
+addr = "f088"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $A7 (update circle)"
+
+[[func]]
+name = "magic_code28"
+addr = "f073"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $A8 (move circle to attacker)"
+
+[[func]]
+name = "magic_code29"
+addr = "efc8"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $A9 (move circle)"
+
+[[func]]
+name = "magic_code2a"
+addr = "ec6e"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $AA (set bg3 animation palette subtraction (absolute))"
+
+[[func]]
+name = "magic_code2b"
+addr = "ec58"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $AB (set bg3 animation palette addition (absolute))"
+
+[[func]]
+name = "magic_code2c"
+addr = "ee9c"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $AC (init bg scroll hdma)"
+
+[[func]]
+name = "magic_code2d"
+addr = "efa3"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $AD (set bg hdma scroll type)"
+
+[[func]]
+name = "magic_code2e"
+addr = "ed86"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $AE (update bg scroll hdma)"
+
+[[func]]
+name = "magic_code2f"
+addr = "ebda"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $AF (set battle bg palette subtraction (absolute))"
+
+[[func]]
+name = "magic_code30"
+addr = "ebc4"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $B0 (set battle bg palette addition (absolute))"
+
+[[func]]
+name = "magic_code31"
+addr = "ecac"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $B1 (set sprite animation palette subtraction (absolute))"
+
+[[func]]
+name = "magic_code32"
+addr = "ec96"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $B2 (set sprite animation palette addition (absolute))"
+
+[[func]]
+name = "magic_code33"
+addr = "ec4f"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $B3 (set bg3 animation palette addition (relative))"
+
+[[func]]
+name = "magic_code34"
+addr = "ec46"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $B4 (set bg3 animation palette subtraction (relative))"
+
+[[func]]
+name = "magic_code36"
+addr = "ebbb"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $B6 (set battle bg palette subtraction (relative))"
+
+[[func]]
+name = "magic_code37"
+addr = "ec84"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $B7 (set sprite animation palette addition (relative))"
+
+[[func]]
+name = "magic_code38"
+addr = "ec8d"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $B8 (set sprite animation palette subtraction (relative))"
+
+[[func]]
+name = "magic_code39"
+addr = "ecea"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $B9 (set monster palette subtraction (absolute))"
+
+[[func]]
+name = "magic_code3a"
+addr = "ecd4"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $BA (set monster palette addition (absolute))"
+
+[[func]]
+name = "magic_code3b"
+addr = "eccb"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $BB (set monster palette addition (relative))"
+
+[[func]]
+name = "magic_code3c"
+addr = "ecc2"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $BC (set monster palette subtraction (relative))"
+
+[[func]]
+name = "magic_code3d"
+addr = "eaa1"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $BD (hide/show bg1/bg3 animation thread graphics)"
+
+[[func]]
+name = "magic_code3e"
+addr = "ea98"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $BE (set screen mosaic)"
+
+[[func]]
+name = "magic_code3f"
+addr = "ea85"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $BF (jump to subroutine)"
+
+[[func]]
+name = "magic_code40"
+addr = "ea76"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $C0 (return from subroutine)"
+
+[[func]]
+name = "magic_code41"
+addr = "ea05"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $C1"
+
+[[func]]
+name = "magic_code42"
+addr = "e9eb"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $C2 (unpause animation)"
+
+[[func]]
+name = "magic_code43"
+addr = "f02f"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $C3 (move circle to target)"
+
+[[func]]
+name = "magic_code44"
+addr = "e99f"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $C4 (move bg1/bg3 thread to this thread's position)"
+
+[[func]]
+name = "magic_code45"
+addr = "e8fb"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $C5 (jump based on swdtech hit)"
+
+[[func]]
+name = "magic_code46"
+addr = "e830"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $C6"
+
+[[func]]
+name = "magic_code47"
+addr = "c873"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $C7 (animation commands for battle events)"
+
+[[func]]
+name = "magic_code48"
+addr = "e7b1"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $C8 (set secondary attacker action)"
+
+[[func]]
+name = "magic_code49"
+addr = "dae4"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $C9"
+
+[[func]]
+name = "magic_code4a"
+addr = "e798"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $CA (set character action animation speed)"
+
+[[func]]
+name = "magic_code4b"
+addr = "e779"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $CB (enable/disable echo sprites)"
+
+[[func]]
+name = "magic_code4c"
+addr = "ec24"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $CC (set bg1 animation palette subtraction (absolute))"
+
+[[func]]
+name = "magic_code4d"
+addr = "ec02"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $CD (set bg1 animation palette addition (absolute))"
+
+[[func]]
+name = "magic_code4e"
+addr = "ebf0"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $CE (decrement bg1 animation palette)"
+
+[[func]]
+name = "magic_code4f"
+addr = "ebf9"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $CF (set bg1 animation palette addition (relative))"
+
+[[func]]
+name = "magic_code50"
+addr = "e746"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $D0 (set sprite tile priority for all characters/monsters)"
+
+[[func]]
+name = "magic_code51"
+addr = "e73d"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $D1 (change draw order update frequency)"
+
+[[func]]
+name = "magic_code52"
+addr = "f86d"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $D2 (set target position)"
+
+[[func]]
+name = "magic_code53"
+addr = "f044"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $D3 (move circle to attacking character)"
+
+[[func]]
+name = "magic_code54"
+addr = "e722"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $D4 (set color math HDMA)"
+
+[[func]]
+name = "magic_code55"
+addr = "e707"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $D5 (flip target monster)"
+
+[[func]]
+name = "magic_code56"
+addr = "e6cd"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $D6 (scroll background)"
+
+[[func]]
+name = "magic_code57"
+addr = "e68d"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $D7 (update fire dance sprites)"
+
+[[func]]
+name = "magic_code58"
+addr = "e5f9"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $D8"
+
+[[func]]
+name = "magic_code59"
+addr = "e5f0"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $D9 (set attacker sprite tile priority)"
+
+[[func]]
+name = "magic_code5a"
+addr = "e528"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $DA"
+
+[[func]]
+name = "magic_code5b"
+addr = "e509"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $DB (branch if character needs to step back)"
+
+[[func]]
+name = "magic_code5c"
+addr = "e43a"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $DC (update triangle (2d))"
+
+[[func]]
+name = "magic_code5d"
+addr = "e416"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $DD (init triangle)"
+
+[[func]]
+name = "magic_code5e"
+addr = "e401"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $DE (move triangle to attacker position)"
+
+[[func]]
+name = "magic_code5f"
+addr = "e3ec"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $DF (move triangle to target position)"
+
+[[func]]
+name = "magic_code60"
+addr = "e3a0"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $E0"
+
+[[func]]
+name = "magic_code61"
+addr = "e328"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $E1 (show/hide attacker)"
+
+[[func]]
+name = "magic_code62"
+addr = "dd8d"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $E2 (move monster forward along vector)"
+
+[[func]]
+name = "magic_code63"
+addr = "dd42"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $E3 (move monster back along vector)"
+
+[[func]]
+name = "magic_code64"
+addr = "e286"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $E4 (set vector from attacker to target (jump))"
+
+[[func]]
+name = "magic_code65"
+addr = "e15d"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $E5 (move character forward along vector)"
+
+[[func]]
+name = "magic_code66"
+addr = "e1b3"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $E6 (move character backward along vector)"
+
+[[func]]
+name = "magic_code67"
+addr = "e25a"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $E7 (set vector from attacker to target)"
+
+[[func]]
+name = "magic_code68"
+addr = "dcdf"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $E8 (move in polar coordinates)"
+
+[[func]]
+name = "magic_code69"
+addr = "dc9b"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $E9 (move randomly)"
+
+[[func]]
+name = "magic_code6a"
+addr = "dc81"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $EA (set bg tile data location)"
+
+[[func]]
+name = "magic_code6b"
+addr = "dc66"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $EB (jump based on thread index)"
+
+[[func]]
+name = "magic_code6c"
+addr = "dc55"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $EC (change thread layer)"
+
+[[func]]
+name = "magic_code6d"
+addr = "db8f"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $ED (move along ??? vector)"
+
+[[func]]
+name = "magic_code6e"
+addr = "e5c5"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $EE"
+
+[[func]]
+name = "magic_code6f"
+addr = "dcd9"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $EF (move in flattened polar coordinates)"
+
+[[func]]
+name = "magic_code70"
+addr = "db6c"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $F0 (jump based on target)"
+
+[[func]]
+name = "magic_code71"
+addr = "e2c0"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $F1 (show/hide target)"
+
+[[func]]
+name = "magic_code72"
+addr = "f980"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $F2 (set vector from target to attacker)"
+
+[[func]]
+name = "magic_code73"
+addr = "db64"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $F3 (jump based on attacker)"
+
+[[func]]
+name = "magic_code74"
+addr = "f30f"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $F4 (set sprite layer priority)"
+
+[[func]]
+name = "magic_code75"
+addr = "f7fc"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $F5 (loop end (loop until no sprite/bg1 threads are active))"
+
+[[func]]
+name = "magic_code76"
+addr = "e4a2"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $F6 (update triangle (3d))"
+
+[[func]]
+name = "magic_code77"
+addr = "db50"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $F7 (wait for scanline)"
+
+[[func]]
+name = "magic_code78"
+addr = "db31"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $F8 (jump based on magitek mode)"
+
+[[func]]
+name = "magic_code79"
+addr = "daf9"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $F9 (set magitek armor action)"
+
+[[func]]
+name = "magic_code7a"
+addr = "db23"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $FA (jump)"
+
+[[func]]
+name = "magic_code7b"
+addr = "ed4c"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $FB (set character palette subtraction (absolute))"
+
+[[func]]
+name = "magic_code7c"
+addr = "ed12"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $FC (set character palette addition (absolute))"
+
+[[func]]
+name = "magic_code7d"
+addr = "ed00"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $FD (set character palette addition (relative))"
+
+[[func]]
+name = "magic_code7e"
+addr = "ed09"
+bank = 0xc1
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Animation command $FE (set character palette subtraction (relative))"
+
 [[func]]
 name = "BattleEnd_01"
 addr = "4897"
