@@ -11,7 +11,7 @@
 #     SDL dummy drivers, EnableAudio = 0, deterministic audio consumer SNES_COSIM_AUDIO=1).
 # B = snesrecomp/cosim/ref_driver.c (interp816 over the runner devices) with
 #     tools/ff6/cosim/ref_driver_ff6.patch (frame cut at V=225, bus-weighted master clocks,
-#     refresh, DMA time; see CMakeLists.txt), built into WS/work/cosim/ref-build.
+#     refresh, DMA and HDMA time; see CMakeLists.txt), built into WS/work/cosim/ref-build.
 #     Standalone: ref-build/ff6_cosim_ref.exe <rom> --frames N [--no-render], WRAM at the last
 #     frame cut to the file in FF6_REF_WRAM_OUT.
 # Gates: 1 = A vs A, 2 = B vs B, 3a/3b = one WRAM byte flipped after cp 20 (must halt at cp 21

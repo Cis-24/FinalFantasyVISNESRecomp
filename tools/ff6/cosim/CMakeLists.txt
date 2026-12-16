@@ -14,8 +14,11 @@ set(RUNSNES ${GR}/snesrecomp/runner/src)
 # (snes_cycles.h, MEMSEL from $420D), internal cycles at 6, DRAM refresh 40 per 1364, and the
 # $420B DMA time through snes_set_master_clock_charge_hook, the RDNMI poll window of snesrecomp
 # patch 0003 (a poll parked at the frame start reads the flag before the NMI), APU port
-# accesses at the start of their bus transfer (as snes9x), and the H/V timer IRQ on line VTIME
-# (the driver fired it one line late).
+# accesses at the start of their bus transfer (as snes9x), the H/V timer IRQ on line VTIME
+# (the driver fired it one line late), and HDMA's CPU time: the HDMA init and steps run at
+# snes9x's positions (V=0 H=20, H=1106 of lines 0-224) and the cost each returns (dma.c,
+# snes9x's figure) is added after the opcode whose time met it, as the beam frame driver's
+# catch-up charges it on A (FF6_REF_HDMA_CHARGE=0 turns the charge off).
 # FF6_REF_INPUT_FILE replays the A side's joypad 1 log per frame, FF6_REF_POKE_FILE the WRAM
 # writes of its route script (cosim.sh route).
 set(PATCHED ${CMAKE_BINARY_DIR}/patched)

@@ -1,0 +1,200 @@
+From ed149312c93341ef7d061f390a24141ad7f13cc6 Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Wed, 16 Dec 2026 02:13:43 +0100
+Subject: [PATCH 17/18] fix: carry the spc clock fraction instead of a
+ whole-field minimum
+
+Under a host whose master clock follows the beam (the beam frame driver)
+the APU frame clock credited every iteration at least one field and
+floored each iteration's SPC cycles. Iterations end a few clocks short of
+a field after ones that overshot it, so the SPC drifted ahead of
+master x 17088 / 357368 (16821 cycles by frame 38970 in FF6) and a
+co-simulated SPC on the exact ratio acknowledged sound commands in
+another phase.
+
+rtl_apu_clock_now_carry and rtl_apu_clock_finish_carry keep the clock on
+the exact ratio and carry the fraction of an SPC cycle; only the first
+iteration after reset keeps its floor at the first vblank. common_rtl.c
+uses them when snes_beam_on_master_clock() is set; other hosts keep the
+whole-field minimum. The fraction is host accounting outside the
+rollback residue, so the savestate layout is unchanged.
+---
+ runner/src/apu_frame_clock.h                  | 42 ++++++++++++++++
+ runner/src/common_rtl.c                       | 18 +++++--
+ .../apu_port_guest_time_test.c                | 49 +++++++++++++++++++
+ 3 files changed, 106 insertions(+), 3 deletions(-)
+
+diff --git a/runner/src/apu_frame_clock.h b/runner/src/apu_frame_clock.h
+index 7de57ffa..a8fec91e 100644
+--- a/runner/src/apu_frame_clock.h
++++ b/runner/src/apu_frame_clock.h
+@@ -47,3 +47,45 @@ static inline uint64_t rtl_apu_clock_finish(RtlApuFrameClock *clock,
+    * between the completed game iteration and the next clock_begin. */
+   return end;
+ }
++
++/* The same clock for a host whose master clock follows the beam (the beam
++ * frame driver): every iteration ends at the next V=225 by that clock, parked
++ * and WAI time included, so the elapsed master time is the hardware's and
++ * needs no floor. The whole-field minimum of rtl_apu_clock_finish credited the
++ * SPC a frame's remainder whenever an iteration ended a few clocks short of a
++ * field after one that overshot it, and the floor of each iteration dropped
++ * the fraction of an SPC cycle: FF6's SPC ran 16821 cycles ahead of
++ * master x 17088 / 357368 by frame 38970, and a co-simulated SPC on the exact
++ * ratio acknowledged sound commands in another phase. Here the fraction is
++ * carried in *rem (units of 1/357368 SPC cycle; host accounting, 0 after a
++ * reset or a load) and only the first iteration after reset keeps its floor
++ * at the first vblank. */
++static inline uint64_t rtl_apu_clock_now_carry(const RtlApuFrameClock *clock,
++                                               uint64_t master, uint64_t rem) {
++  uint64_t within = master >= clock->start_master ? master - clock->start_master : 0;
++  return clock->start_guest +
++         (within * RTL_APU_CYCLES_PER_FRAME + rem) / RTL_MASTER_CYCLES_PER_FRAME;
++}
++
++static inline uint64_t rtl_apu_clock_finish_carry(RtlApuFrameClock *clock,
++                                                  uint64_t master, uint64_t *rem) {
++  uint64_t within = master >= clock->start_master ? master - clock->start_master : 0;
++  uint64_t num = within * RTL_APU_CYCLES_PER_FRAME + *rem;
++  uint64_t end = clock->start_guest + num / RTL_MASTER_CYCLES_PER_FRAME;
++  *rem = num % RTL_MASTER_CYCLES_PER_FRAME;
++  if (!clock->last_duration &&
++      end < clock->start_guest + RTL_APU_CYCLES_TO_FIRST_VBLANK) {
++    end = clock->start_guest + RTL_APU_CYCLES_TO_FIRST_VBLANK;
++    *rem = 0;
++  }
++  clock->last_duration = end - clock->start_guest;
++  if (!clock->last_duration)
++    clock->last_duration = 1; /* a frame has finished */
++  clock->next_guest = end;
++  /* *rem now belongs to `end`, so the origin moves there too: a port access
++   * between this and the next clock_begin (a raster IRQ) continues from the
++   * completed frame instead of counting the fraction twice. */
++  clock->start_master = master;
++  clock->start_guest = end;
++  return end;
++}
+diff --git a/runner/src/common_rtl.c b/runner/src/common_rtl.c
+index 4327cf73..d859eebd 100644
+--- a/runner/src/common_rtl.c
++++ b/runner/src/common_rtl.c
+@@ -227,6 +227,10 @@ uint64_t g_apu_last_sync_master = 0;
+  * its total per frame varies with recompilation coverage. */
+ static uint64_t g_apu_frame_start_master;
+ static RtlApuFrameClock g_apu_frame_clock;
++/* The carried fraction of an SPC cycle when the master clock follows the beam
++ * (apu_frame_clock.h rtl_apu_clock_finish_carry). Host accounting: not in the
++ * rollback residue, 0 after a reset or a load (one SPC cycle at most). */
++static uint64_t g_apu_frame_rem;
+ static bool g_extended_frame_timing;
+ static bool g_apu_frame_time_valid;
+ 
+@@ -275,6 +279,9 @@ static int16 g_audio_last_output_r;
+ static void rtl_sync_apu_frame_boundary(void);
+ 
+ static uint64_t rtl_apu_guest_cycle(void) {
++  if (g_extended_frame_timing && snes_beam_on_master_clock())
++    return rtl_apu_clock_now_carry(&g_apu_frame_clock, g_cpu.master_cycles,
++                                   g_apu_frame_rem);
+   if (g_extended_frame_timing)
+     return rtl_apu_clock_now(&g_apu_frame_clock, g_cpu.master_cycles);
+   uint64_t within = g_cpu.master_cycles - g_apu_frame_start_master;
+@@ -502,6 +509,7 @@ void rtl_reset_host_pacing(void) {
+   snes_frame_counter = 0;
+   g_apu_frame_time_valid = false;
+   g_apu_frame_clock = (RtlApuFrameClock){0};
++  g_apu_frame_rem = 0;
+   g_apu_frame_start_master = g_cpu.master_cycles;
+   g_main_cpu_cycles_estimate = 0;
+   g_apu_pace_cycles_estimate = 0;
+@@ -1339,6 +1347,7 @@ static void rtl_rb_residue_apply(const RtlRollbackResidue *r) {
+   dma_hdma_pending_init_set(g_snes->dma, r->hdma_pending_init);
+   ppu_rb_residue_set(g_snes->ppu, &r->ppu_rb);
+   g_apu_frame_clock = r->apu_frame_clock;
++  g_apu_frame_rem = 0;
+ }
+ 
+ static RtlRollbackResidue s_loaded_execution;
+@@ -2228,9 +2237,12 @@ static void rtl_sync_apu_frame_boundary(void) {
+   /* RtlRunFrame has already incremented snes_frame_counter. This is the exact
+    * boundary after the completed frame; adding its stale within-frame master
+    * offset here would count the frame body twice. */
+-  uint64_t boundary = g_extended_frame_timing
+-      ? rtl_apu_clock_finish(&g_apu_frame_clock, g_cpu.master_cycles)
+-      : (uint64_t)snes_frame_counter * RTL_APU_CYCLES_PER_FRAME;
++  uint64_t boundary = !g_extended_frame_timing
++      ? (uint64_t)snes_frame_counter * RTL_APU_CYCLES_PER_FRAME
++      : snes_beam_on_master_clock()
++      ? rtl_apu_clock_finish_carry(&g_apu_frame_clock, g_cpu.master_cycles,
++                                   &g_apu_frame_rem)
++      : rtl_apu_clock_finish(&g_apu_frame_clock, g_cpu.master_cycles);
+   /* An NMI-disabled loader can consume many video periods in one host
+    * iteration (SM's unpause restoration takes 42-44 on the original ROM).
+    * Publishing all of that PCM under one lock overflows the bounded FIFO,
+diff --git a/tests/runtime_dispatch/apu_port_guest_time_test.c b/tests/runtime_dispatch/apu_port_guest_time_test.c
+index 73ec4b68..3e9abb60 100644
+--- a/tests/runtime_dispatch/apu_port_guest_time_test.c
++++ b/tests/runtime_dispatch/apu_port_guest_time_test.c
+@@ -1,3 +1,4 @@
++#include <stdbool.h>
+ #include <stdint.h>
+ #include <stdio.h>
+ #include <string.h>
+@@ -287,6 +288,54 @@ int main(void) {
+   failures += check(end == to_first_vblank,
+                     "a WAI-short first frame still reaches the first vblank");
+ 
++  /* A master clock that follows the beam (beam frame driver): iterations end
++   * a few clocks short of a field after ones that overshot it. The carry
++   * clock keeps the SPC on master x 17088 / 357368 after every iteration; the
++   * whole-field minimum credited each short iteration a full field. */
++  {
++    RtlApuFrameClock carry = {0}, floored = {0};
++    uint64_t rem = 0, master = 1000, total = 0;
++    bool exact = true;
++    rtl_apu_clock_begin(&carry, master);
++    rtl_apu_clock_begin(&floored, master);
++    master += 225ull * 1364ull;   /* reset to the first vblank */
++    total += 225ull * 1364ull;
++    (void)rtl_apu_clock_finish_carry(&carry, master, &rem);
++    (void)rtl_apu_clock_finish(&floored, master);
++    for (unsigned frame = 0; frame < 1000; ++frame) {
++      const uint64_t len = RTL_MASTER_CYCLES_PER_FRAME + ((frame & 1) ? 700u : 0u) -
++                           ((frame & 1) ? 0u : 700u);
++      rtl_apu_clock_begin(&carry, master);
++      rtl_apu_clock_begin(&floored, master);
++      master += len;
++      total += len;
++      end = rtl_apu_clock_finish_carry(&carry, master, &rem);
++      (void)rtl_apu_clock_finish(&floored, master);
++      exact &= end == total * RTL_APU_CYCLES_PER_FRAME / RTL_MASTER_CYCLES_PER_FRAME;
++      exact &= rtl_apu_clock_now_carry(&carry, master, rem) == end;
++    }
++    failures += check(exact, "the carry clock stays on master x 17088 / 357368");
++    failures += check(floored.next_guest > carry.next_guest + 1000,
++                      "the whole-field minimum runs ahead on short iterations");
++    rtl_apu_clock_begin(&carry, master);
++    exact = true;
++    for (uint64_t w = 0; w < 4000u; w += 7u)
++      exact &= rtl_apu_clock_now_carry(&carry, master + w, rem) ==
++               (total + w) * RTL_APU_CYCLES_PER_FRAME / RTL_MASTER_CYCLES_PER_FRAME;
++    failures += check(exact, "within an iteration the carry clock includes the fraction");
++
++    carry = (RtlApuFrameClock){0};
++    rem = 0;
++    rtl_apu_clock_begin(&carry, 0);
++    end = rtl_apu_clock_finish_carry(&carry, 100, &rem);
++    failures += check(end == to_first_vblank && rem == 0 && carry.last_duration == end,
++                      "the carry clock still ends a short first iteration at the first vblank");
++    rtl_apu_clock_begin(&carry, 100);
++    end = rtl_apu_clock_finish_carry(&carry, 100, &rem);
++    failures += check(end == to_first_vblank && carry.last_duration == 1,
++                      "an empty later iteration adds nothing and still counts as finished");
++  }
++
+ #if !SNESRECOMP_SPC_DIAGNOSTICS
+   failures += check(g_spc_pc_histogram[0] == 0 &&
+                     g_spc_pc_max_seen == 0,
+-- 
+2.56.0.windows.3
+
