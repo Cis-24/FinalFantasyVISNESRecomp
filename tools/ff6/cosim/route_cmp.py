@@ -43,6 +43,19 @@ def ranges(offs, gap=4):
     return out
 
 
+def classify(offs, s_a, s_b):
+    """Splits differing WRAM offsets into (dead, beam, live) lists, see the module docstring.
+
+    Dead: in the stack area and at or below the stack pointer of both sides (the lower one counts,
+    and never above $15FF). Beam: the load gauge and its copy. Live: everything else.
+    """
+    top = min(s_a, s_b, STACK_HI)
+    dead = [o for o in offs if STACK_LO <= o <= top]
+    beam = [o for o in offs if o in BEAM]
+    live = [o for o in offs if not STACK_LO <= o <= top and o not in BEAM]
+    return dead, beam, live
+
+
 def diff_offsets(da, db):
     n = min(len(da), len(db))
     offs = []
@@ -194,11 +207,7 @@ def main():
             cpu, da, db = snapshot()
             s_a = int(sc.kv(cpu["A"]).get("S", "0"), 16)
             s_b = int(sc.kv(cpu["B"]).get("S", "0"), 16)
-            top = min(s_a, s_b, STACK_HI)
-            offs = diff_offsets(da, db)
-            dead_offs = [o for o in offs if STACK_LO <= o <= top]
-            beam_offs = [o for o in offs if o in BEAM]
-            live_offs = [o for o in offs if not STACK_LO <= o <= top and o not in BEAM]
+            dead_offs, beam_offs, live_offs = classify(diff_offsets(da, db), s_a, s_b)
             if beam_offs:
                 beam_cps += 1
                 dv = da[0x0631] - db[0x0631]

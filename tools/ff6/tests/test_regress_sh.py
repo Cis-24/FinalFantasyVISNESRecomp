@@ -1,4 +1,5 @@
-"""Tests for regress.sh: the per-route decisions around the miss report and --update.
+"""Tests for regress.sh: the per-route decisions around the miss report and --update, the tool
+tests it runs first (issue #19), and the arguments it gives the comparison tools.
 
 regress.sh runs in a copy of the repository layout where the game, miss_report.py and
 regress_check.py are stand-ins; no ROM, build or reference is needed. Needs bash (MSYS2 or
@@ -41,6 +42,13 @@ with open(os.environ["FAKE_CALLS"] + ".cmp", "a") as f:
     f.write(os.path.basename(sys.argv[0]) + " " + " ".join(sys.argv[3:]) + "\\n")
 print("fb: 0 Pixel abweichend")
 """
+PASSING_TEST = """import unittest
+
+
+class T(unittest.TestCase):
+    def test_ok(self):
+        pass
+"""
 SCOPE = """[routes.r01_test]
 kinds = ["vram", "fb"]
 tags = ["a"]
@@ -76,6 +84,8 @@ class RegressShTest(unittest.TestCase):
         game.write_text(GAME, newline="\n")
         game.chmod(0o755)
         (self.gr / "validation" / "routes" / "r01_test.txt").write_text("quit\n")
+        (self.gr / "tools" / "ff6" / "tests").mkdir()
+        (self.gr / "tools" / "ff6" / "tests" / "test_ok.py").write_text(PASSING_TEST)
         self.calls = ws / "calls.txt"
 
     def tearDown(self):
@@ -113,8 +123,21 @@ class RegressShTest(unittest.TestCase):
     def test_green_route_is_updated(self):
         rc, out, calls = self.run_suite()
         self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"suite\s+Tests\s+PASS")
         self.assertEqual(len(calls), 1, out)
         self.assertTrue(calls[0].endswith("--update"), calls)
+        # Issue #35: regress_check.py reads the counts file of miss_report.py, not its text.
+        self.assertTrue(calls[0].split()[-2].endswith("/r01/miss_counts.json"), calls)
+
+    def test_a_failing_tool_test_fails_the_suite_and_the_routes_still_run(self):
+        (self.gr / "tools" / "ff6" / "tests" / "test_bad.py").write_text(
+            PASSING_TEST.replace("pass", "self.fail('decision changed')"))
+        rc, out, calls = self.run_suite()
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"suite\s+Tests\s+FAIL\s+work/logs/regress_tests.txt")
+        self.assertTrue(self.game_ran(), out)
+        self.assertNotIn("--update", calls[0])
+        self.assertIn("decision changed", (self.gr.parent / "work" / "logs" / "regress_tests.txt").read_text())
 
     def test_run_without_capture_fails_and_is_not_updated(self):
         rc, out, calls = self.run_suite(FAKE_CAPTURE=0)
@@ -162,14 +185,15 @@ class RegressShTest(unittest.TestCase):
         (ref / "a.ppuw.tsv").write_text("")
         rc, out, _ = self.run_suite(FAKE_DUMPS="a b")
         self.assertEqual(rc, 0, out)
-        self.assertEqual(sorted(self.compared()), ["compare_dumps.py a", "compare_dumps.py b", "compare_ppuw.py a"])
+        self.assertEqual(sorted(self.compared()), ["compare_dumps.py a --route r01", "compare_dumps.py b --route r01",
+                                                   "compare_ppuw.py a --route r01"])
 
     def test_scoped_route_compares_only_its_dumps_and_kinds(self):
         ref = self.with_reference(SCOPE)
         (ref / "a.ppuw.tsv").write_text("")
         rc, out, _ = self.run_suite(FAKE_DUMPS="a b")
         self.assertEqual(rc, 0, out)
-        self.assertEqual(self.compared(), ["compare_dumps.py a --kinds vram,fb"])
+        self.assertEqual(self.compared(), ["compare_dumps.py a --route r01 --kinds vram,fb"])
         self.assertRegex(out, r"Referenz\s+SKIP\s+1 dumps outside the reference scope")
 
     def test_scoped_ppu_writes_missing_in_the_reference_fail(self):

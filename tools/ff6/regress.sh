@@ -3,7 +3,7 @@
 #
 #   bash tools/ff6/regress.sh --quick | --full [--no-regen] [--no-build] [--update]
 #
-# Schritte: Regen -> Build -> je Route: Lauf ohne Gamepad und ohne Echtzeitbremse
+# Schritte: tool tests (tools/ff6/tests) -> Regen -> Build -> je Route: Lauf ohne Gamepad und ohne Echtzeitbremse
 # (validation/regress.ini), Tripwire-Suche im Log, Skript-Ereignisse und Dump-Hashes
 # gegen validation/expected/<route>.toml (tools/ff6/regress_check.py), Vergleich gegen
 # die Referenz-Dumps WS/work/ref/<rNN> (compare_dumps.py, PPU-Writes: compare_ppuw.py; nur wenn
@@ -52,27 +52,38 @@ CFG="$GR/validation/regress.ini"
 LOGS="$WS/work/logs"; RUNS="$WS/work/regress"
 mkdir -p "$LOGS" "$RUNS"
 FAIL=0
+PRE=0   # 1 when regen or build failed: then no route runs
 row() { printf '%-16s %-16s %-5s %s\n' "$1" "$2" "$3" "$4"; [ "$3" = FAIL ] && FAIL=1; return 0; }
 gen_hash() { find src/gen -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16; }
 
 T0=$SECONDS
+# The tests of the check and comparison tools (issue #19). A failure makes the suite red and keeps
+# --update from rewriting any expectation; the routes still run, their rows are worth reading.
+# Their output: work/logs/regress_tests.txt.
+TESTS_OK=1
+if [ -d tools/ff6/tests ] && python -I -m unittest discover -s tools/ff6/tests -t tools/ff6/tests \
+     > "$LOGS/regress_tests.txt" 2>&1; then
+  row suite Tests PASS "$((SECONDS - T0)) s, work/logs/regress_tests.txt"
+else
+  row suite Tests FAIL "work/logs/regress_tests.txt"; TESTS_OK=0
+fi
 if [ $REGEN = 1 ]; then
+  T1=$SECONDS
   if bash tools/regen.sh --rom "$SNESRECOMP_ROM" > "$LOGS/regress_regen.log" 2>&1; then
-    row suite Regen PASS "src/gen $(gen_hash), $((SECONDS - T0)) s"
+    row suite Regen PASS "src/gen $(gen_hash), $((SECONDS - T1)) s"
   else
-    row suite Regen FAIL "Log work/logs/regress_regen.log"
+    row suite Regen FAIL "Log work/logs/regress_regen.log"; PRE=1
   fi
 fi
-if [ $BUILD = 1 ] && [ $FAIL = 0 ]; then
+if [ $BUILD = 1 ] && [ $PRE = 0 ]; then
   T1=$SECONDS
   if cmake --build build > "$LOGS/regress_build.log" 2>&1; then
     row suite Build PASS "$((SECONDS - T1)) s"
   else
-    row suite Build FAIL "Log work/logs/regress_build.log"
+    row suite Build FAIL "Log work/logs/regress_build.log"; PRE=1
   fi
 fi
-[ $FAIL = 0 ] && [ ! -x "$EXE" ] && row suite Build FAIL "$EXE fehlt"
-PRE=$FAIL
+[ $PRE = 0 ] && [ ! -x "$EXE" ] && { row suite Build FAIL "$EXE fehlt"; PRE=1; }
 
 for r in "${ROUTES[@]}"; do
   [ $PRE = 0 ] || break
@@ -99,9 +110,9 @@ for r in "${ROUTES[@]}"; do
   else
     row "$r" Lauf FAIL "rc=$rc, Log work/logs/regress_$r.log"; continue
   fi
-  # ok: the tripwire and miss rows of this route passed. Only then may --update rewrite its
-  # expectation; a red run must not leave new hashes behind that look like a normal update.
-  ok=1
+  # ok: the tool tests and the tripwire and miss rows of this route passed. Only then may --update
+  # rewrite its expectation; a red run must not leave new hashes behind that look like a normal update.
+  ok=$TESTS_OK
   # dispatch-oob: a dispatch value missing from a generated switch (always on since
   # snesrecomp patch 0015); unresolved-abandon: an unresolved transfer whose handler
   # was skipped. Both print one line per site on its first hit. `script: ` lines other than
@@ -117,7 +128,8 @@ for r in "${ROUTES[@]}"; do
     cp "$R"/finalfantasyvi/*.json* "$R"/
     python tools/ff6/miss_report.py "$R" --top 10 --log "$LOG" > "$MISS" 2>&1
     mrc=$?
-    [ $mrc = 0 ] && row "$r" Miss-Report PASS "$(grep -o 'ROM-Misses [0-9]*' "$MISS")" \
+    # Exit 0 means no ROM miss and no skipped dispatch; the counts are in $R/miss_counts.json.
+    [ $mrc = 0 ] && row "$r" Miss-Report PASS "no ROM miss, no skipped dispatch" \
                  || { row "$r" Miss-Report FAIL "rc=$mrc, work/logs/regress_${r}_miss.txt"; ok=0; }
   else
     echo "regress.sh: the run wrote no coverage capture to $R/finalfantasyvi" > "$MISS"
@@ -127,9 +139,9 @@ for r in "${ROUTES[@]}"; do
   upd=()
   if [ ${#UPDATE[@]} -gt 0 ]; then
     if [ $ok = 1 ]; then upd=("${UPDATE[@]}")
-    else row "$r" Erwartung SKIP "not rewritten: tripwire or miss row failed, compared instead"; fi
+    else row "$r" Erwartung SKIP "not rewritten: tool tests, tripwire or miss row failed, compared instead"; fi
   fi
-  python tools/ff6/regress_check.py "$r" "$R" "$LOG" "$MISS" "${upd[@]}" > "$LOGS/regress_${r}_check.txt"
+  python tools/ff6/regress_check.py "$r" "$R" "$LOG" "$R/miss_counts.json" "${upd[@]}" > "$LOGS/regress_${r}_check.txt"
   crc=$?
   cat "$LOGS/regress_${r}_check.txt"; [ $crc = 0 ] || FAIL=1
 
@@ -159,7 +171,7 @@ for r in "${ROUTES[@]}"; do
         row "$r" "Referenz $tag" SKIP "keine Referenz-Dumps"; continue
       fi
       out="$LOGS/regress_${r}_ref_$tag.txt"
-      if python tools/ff6/compare_dumps.py "$REF" "$R" "$tag" "${kinds[@]}" > "$out" 2>&1; then
+      if python tools/ff6/compare_dumps.py "$REF" "$R" "$tag" --route "$short" "${kinds[@]}" > "$out" 2>&1; then
         row "$r" "Referenz $tag" PASS "$(grep -E '^(wram|vram|cgram|oam|fb):' "$out" | grep -v 'not compared' | cut -d' ' -f1-2 | tr '\n' ' ')"
       else
         row "$r" "Referenz $tag" FAIL "work/logs/regress_${r}_ref_$tag.txt"
@@ -170,7 +182,7 @@ for r in "${ROUTES[@]}"; do
         continue
       fi
       out="$LOGS/regress_${r}_ppuw_$tag.txt"
-      if python tools/ff6/compare_ppuw.py "$REF" "$R" "$tag" > "$out" 2>&1; then
+      if python tools/ff6/compare_ppuw.py "$REF" "$R" "$tag" --route "$short" > "$out" 2>&1; then
         row "$r" "PPU-Writes $tag" PASS "$(grep -cE 'INFO' "$out") INFO, work/logs/regress_${r}_ppuw_$tag.txt"
       else
         row "$r" "PPU-Writes $tag" FAIL "work/logs/regress_${r}_ppuw_$tag.txt"

@@ -20,6 +20,11 @@ there, one line per site on its first hit: `[dispatch-oob]` (a dispatch value mi
 a generated switch, always on since snesrecomp patch 0015) and `[unresolved-abandon]` (an
 unresolved transfer abandoned without its handler). They are not in the coverage captures,
 because no interpreter transfer happens. Each one also makes the exit code 1.
+
+Writes the counts to miss_counts.json in the run directory (discoveries, rom, allowlist, wram,
+interpreted), which regress_check.py reads (issue #35); the text above is for people. A stale file
+is removed first, so a report that stops early leaves none. A malformed allowlist stops the report
+with a message (issue #20).
 """
 import argparse, glob, json, os, re, shutil, subprocess, sys, tomllib
 
@@ -30,14 +35,36 @@ SYMBOLS = os.path.join(GR, "recomp", "symbols.toml")
 ALLOWLIST = os.path.join(GR, "validation", "miss_allowlist.toml")
 
 
-def load_allowlist():
-    if not os.path.exists(ALLOWLIST):
+COUNTS = "miss_counts.json"
+
+
+def load_allowlist(path=None):
+    """{(target, mx): entry}; stops with a message on a malformed file."""
+    path = path or ALLOWLIST
+    if not os.path.exists(path):
         return {}
-    with open(ALLOWLIST, "rb") as f:
-        entries = tomllib.load(f).get("miss", [])
-    for e in entries:
-        if not e.get("reason") or not e.get("resolve"):
-            sys.exit(f"miss_report: Allowlist-Eintrag {e.get('target', '?'):#x} ohne reason/resolve")
+    name = os.path.relpath(path, GR) if path.startswith(GR) else path
+    try:
+        with open(path, "rb") as f:
+            entries = tomllib.load(f).get("miss", [])
+    except tomllib.TOMLDecodeError as err:
+        sys.exit(f"miss_report: {name}: not valid TOML: {err}")
+    keys = {"target", "mx", "reason", "resolve"}
+    for n, e in enumerate(entries, 1):
+        t = e.get("target")
+        ok_t = isinstance(t, int) and not isinstance(t, bool)
+        problems = []
+        if set(e) - keys:
+            problems.append(f"unknown key(s) {', '.join(sorted(set(e) - keys))}")
+        if not ok_t:
+            problems.append("target must be an integer, the PC24 of the miss")
+        if not isinstance(e.get("mx"), str) or not re.fullmatch(r"M[01]X[01]", e["mx"]):
+            problems.append('mx must be the entry width, such as "M1X0"')
+        if not all(isinstance(e.get(k), str) and e[k].strip() for k in ("reason", "resolve")):
+            problems.append("needs reason and resolve")
+        if problems:
+            where = f"[[miss]] entry {n}" + (f" (target {t:#08x})" if ok_t else "")
+            sys.exit(f"miss_report: {name}: {where}: {'; '.join(problems)}")
     return {(e["target"], e["mx"]): e for e in entries}
 
 
@@ -89,6 +116,10 @@ def main():
     ap.add_argument("--log", help="stderr log of the run: list skipped dispatches")
     a = ap.parse_args()
     run_dir = os.path.abspath(a.run_dir)
+    counts = os.path.join(run_dir, COUNTS)
+    if os.path.exists(counts):
+        os.remove(counts)
+    allow = load_allowlist()
     caps = ensure_captures(run_dir, a.capture_dir)
     # Relativ aufrufen: Windows-Python kann die Pfade sonst nicht immer oeffnen.
     r = subprocess.run([sys.executable, "-I", INGEST, "--json", "--program-manifest",
@@ -101,10 +132,12 @@ def main():
         f.write(r.stdout)
     disc = d["discoveries"]
     ram = [x for x in disc if 0x7E0000 <= int(x["target_pc24"], 16) < 0x800000]
-    allow = load_allowlist()
     allowed = [x for x in disc if x not in ram and (int(x["target_pc24"], 16), x["entry_mx"]) in allow]
     rom = [x for x in disc if x not in ram and x not in allowed]
     rom.sort(key=lambda x: -x["observed_hits"])
+    with open(counts, "w", encoding="utf-8") as f:
+        json.dump({"discoveries": len(disc), "rom": len(rom), "allowlist": len(allowed), "wram": len(ram),
+                   "interpreted": d["interpreted_instructions"]}, f)
     print(f"Captures: {', '.join(caps)}")
     print(f"Interpretiert: {d['interpreted_instructions']} Instr., {d['interpreted_guest_cycles']} Zyklen")
     for w in d["warnings"]:

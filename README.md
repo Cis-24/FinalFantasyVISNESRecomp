@@ -95,7 +95,8 @@ tour, field modes, doors, menu scrolling, the first battle, both battle
 command routes, battle types, the summon effects, the monster Mode 7
 attacks and the color math and mosaic effects. Known and explained
 differences from the reference are masked in `validation/masks.toml`,
-each with a reason.
+each with a reason and the routes it applies to. The stored results are
+compared byte for byte, without masks.
 
 The other 26 battle routes were written for the stored results and the
 co-simulation, with fixed waits, so their memory follows each side's lag
@@ -197,9 +198,11 @@ than mis-executing ten frames in.
 
 ## Development
 
-- `bash tools/ff6/regress.sh --quick` regenerates, builds and runs the quick
-  suite; `--full` runs every validated route. Reference runs live outside the
-  repository; without them the reference comparison is skipped.
+- `bash tools/ff6/regress.sh --quick` runs the tests of the check and
+  comparison tools (`python -m unittest discover -s tools/ff6/tests`), then
+  regenerates, builds and runs the quick suite; `--full` runs every validated
+  route. Reference runs live outside the repository; without them the
+  reference comparison is skipped.
   `validation/reference.toml` names the checkpoints and kinds a route compares
   with its reference (`python tools/ff6/ref_scope.py <route>` prints them and
   fails on an entry that leaves a checkpoint of the route unaccounted for).

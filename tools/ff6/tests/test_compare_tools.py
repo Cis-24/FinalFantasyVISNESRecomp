@@ -1,5 +1,5 @@
 """Tests for the comparison helpers: HDMAEN collapsing (compare_ppuw), rect masks (compare_dumps),
-and how both tools treat a file that only one side has."""
+how both tools treat a file that only one side has, and which masks apply to a dump (issue #10)."""
 import struct
 import subprocess
 import sys
@@ -30,21 +30,27 @@ class CollapseTest(unittest.TestCase):
 
 class RectMaskTest(unittest.TestCase):
     MASKS = [
-        {"file": "fb", "rect": [10, 2, 12, 3], "tags": ["a"], "reason": "x"},
-        {"file": "fb", "start": 5, "end": 6, "reason": "y"},
-        {"file": "wram", "start": 0x10, "end": 0x11, "tags": ["a"], "reason": "z"},
+        {"file": "fb", "rect": [10, 2, 12, 3], "routes": ["r01"], "tags": ["a"], "reason": "x"},
+        {"file": "fb", "start": 5, "end": 6, "routes": ["r01"], "tags": ["a", "b"], "reason": "y"},
+        {"file": "wram", "start": 0x10, "end": 0x11, "routes": ["r01", "r02"], "tags": ["a"], "reason": "z"},
     ]
 
     def test_rect_expands_per_row(self):
-        r = cd.mask_ranges(self.MASKS, "fb", "a")
+        r = cd.mask_ranges(self.MASKS, "fb", "r01", "a")
         self.assertIn((2 * 256 + 10, 2 * 256 + 12), r)
         self.assertIn((3 * 256 + 10, 3 * 256 + 12), r)
         self.assertIn((5, 6), r)
         self.assertEqual(len(r), 3)
 
     def test_tags_filter(self):
-        self.assertEqual(cd.mask_ranges(self.MASKS, "fb", "b"), [(5, 6)])
-        self.assertEqual(cd.mask_ranges(self.MASKS, "wram", "a"), [(0x10, 0x11)])
+        self.assertEqual(cd.mask_ranges(self.MASKS, "fb", "r01", "b"), [(5, 6)])
+        self.assertEqual(cd.mask_ranges(self.MASKS, "wram", "r01", "a"), [(0x10, 0x11)])
+
+    def test_routes_filter(self):
+        # Issue #10: a tag alone is shared by many routes; the route decides as well.
+        self.assertEqual(cd.mask_ranges(self.MASKS, "fb", "r02", "a"), [])
+        self.assertEqual(cd.mask_ranges(self.MASKS, "wram", "r02_other_name", "a"), [(0x10, 0x11)])
+        self.assertEqual(cd.mask_ranges(self.MASKS, "wram", "r03", "a"), [])
 
 
 def bmp(w=2, h=2):
@@ -73,13 +79,14 @@ class MissingFileTest(unittest.TestCase):
 
     def dumps(self, *extra):
         r = subprocess.run([sys.executable, "-I", str(TOOLS / "compare_dumps.py"), str(self.ref),
-                            str(self.run), "t", "--masks", self.no_masks, *extra],
+                            str(self.run), "t", "--route", "r01", "--masks", self.no_masks, *extra],
                            capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
 
     def ppuw(self):
         r = subprocess.run([sys.executable, "-I", str(TOOLS / "compare_ppuw.py"), str(self.ref),
-                            str(self.run), "t"], capture_output=True, text=True)
+                            str(self.run), "t", "--route", "r01", "--masks", self.no_masks],
+                           capture_output=True, text=True)
         return r.returncode, r.stdout
 
     def test_equal_dumps_pass_with_an_fb_line(self):
@@ -169,8 +176,8 @@ def bmp_px(rows):
             + struct.pack("<IiiHHIIiiII", 40, w, h, 1, 24, 0, len(px), 0, 0, 0, 0) + px)
 
 
-class FbStepTest(unittest.TestCase):
-    """[[fb_step]]: one 5-bit step in the named channel, in the named lines, for the named tags only."""
+class FbCase:
+    """Two 2x3 frame buffers against an RGB565 reference that differ in one pixel."""
     BASE = (64, 64, 64)
 
     def setUp(self):
@@ -190,10 +197,15 @@ class FbStepTest(unittest.TestCase):
         rows[line][0] = run_px
         (self.run / "t.fb.bmp").write_bytes(bmp_px(rows))
         self.masks.write_text(entry if entry is not None else
-                              '[[fb_step]]\nchannel = "b"\nlines = [1, 1]\ntags = ["t"]\nreason = "x"\n')
+                              '[[fb_step]]\nchannel = "b"\nlines = [1, 1]\nroutes = ["r01"]\ntags = ["t"]\n'
+                              'reason = "x"\n')
         r = subprocess.run([sys.executable, "-I", str(TOOLS / "compare_dumps.py"), str(self.ref), str(self.run),
-                            "t", "--masks", str(self.masks)], capture_output=True, text=True)
+                            "t", "--route", "r01", "--masks", str(self.masks)], capture_output=True, text=True)
         return r.returncode, r.stdout + r.stderr
+
+
+class FbStepTest(FbCase, unittest.TestCase):
+    """[[fb_step]]: one 5-bit step in the named channel, in the named lines, for the named tags only."""
 
     def test_one_step_in_the_channel_is_tolerated(self):
         for b in (56, 72):   # one 5-bit step down and up
@@ -219,16 +231,118 @@ class FbStepTest(unittest.TestCase):
 
     def test_other_tags_fail(self):
         rc, out = self.compare((64, 64, 72), entry='[[fb_step]]\nchannel = "b"\nlines = [1, 1]\n'
-                                                  'tags = ["u"]\nreason = "x"\n')
+                                                  'routes = ["r01"]\ntags = ["u"]\nreason = "x"\n')
         self.assertEqual(rc, 1, out)
 
-    def test_an_entry_without_reason_or_tags_stops(self):
-        for e in ('[[fb_step]]\nchannel = "b"\nlines = [1, 1]\ntags = ["t"]\n',
-                  '[[fb_step]]\nchannel = "b"\nlines = [1, 1]\nreason = "x"\n',
-                  '[[fb_step]]\nchannel = "x"\nlines = [1, 1]\ntags = ["t"]\nreason = "x"\n'):
+    def test_other_routes_fail(self):
+        rc, out = self.compare((64, 64, 72), entry='[[fb_step]]\nchannel = "b"\nlines = [1, 1]\n'
+                                                  'routes = ["r02"]\ntags = ["t"]\nreason = "x"\n')
+        self.assertEqual(rc, 1, out)
+
+    def test_an_entry_without_reason_tags_or_routes_stops(self):
+        for e in ('[[fb_step]]\nchannel = "b"\nlines = [1, 1]\nroutes = ["r01"]\ntags = ["t"]\n',
+                  '[[fb_step]]\nchannel = "b"\nlines = [1, 1]\nroutes = ["r01"]\nreason = "x"\n',
+                  '[[fb_step]]\nchannel = "b"\nlines = [1, 1]\ntags = ["t"]\nreason = "x"\n',
+                  '[[fb_step]]\nchannel = "x"\nlines = [1, 1]\nroutes = ["r01"]\ntags = ["t"]\nreason = "x"\n'):
             rc, out = self.compare((64, 64, 72), entry=e)
-            self.assertEqual(rc, 1, out)
+            self.assertEqual(rc, 2, out)
             self.assertIn("fb_step", out)
+
+
+class FbGreenTest(FbCase, unittest.TestCase):
+    """[[fb_green]]: green exactly one 5-bit step above in the reference, for the named routes and tags."""
+    BASE = (64, 72, 64)
+
+    def test_green_one_below_is_tolerated_for_the_route(self):
+        rc, out = self.compare((64, 64, 64), entry='[[fb_green]]\nroutes = ["r01"]\ntags = ["t"]\nreason = "x"\n')
+        self.assertEqual(rc, 0, out)
+        self.assertIn("geduldet", out)
+
+    def test_another_route_fails(self):
+        rc, out = self.compare((64, 64, 64), entry='[[fb_green]]\nroutes = ["r02"]\ntags = ["t"]\nreason = "x"\n')
+        self.assertEqual(rc, 1, out)
+
+
+class MemoryMaskTest(unittest.TestCase):
+    """A differing WRAM byte with and without a covering mask, and masks that do not fit the dump."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        root = Path(self._tmp.name)
+        self.ref, self.run = root / "ref", root / "run"
+        self.ref.mkdir(); self.run.mkdir()
+        self.masks = root / "masks.toml"
+        (self.ref / "t.wram.bin").write_bytes(bytes(16))
+        (self.run / "t.wram.bin").write_bytes(bytes(5) + b"\1" + bytes(10))
+
+    def tearDown(self):
+        self._tmp.cleanup()
+
+    def compare(self, masks, route="r01"):
+        self.masks.write_text(masks)
+        r = subprocess.run([sys.executable, "-I", str(TOOLS / "compare_dumps.py"), str(self.ref), str(self.run),
+                            "t", "--route", route, "--masks", str(self.masks)], capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    @staticmethod
+    def mask(start=5, end=5, routes='["r01"]', tags='["t"]', extra=""):
+        return (f'[[mask]]\nfile = "wram"\nstart = {start}\nend = {end}\nroutes = {routes}\ntags = {tags}\n'
+                f'reason = "x"\n{extra}')
+
+    def test_an_unmasked_difference_fails(self):
+        rc, out = self.compare("")
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"(?m)^wram: 1 Bytes")
+
+    def test_a_covering_mask_passes(self):
+        rc, out = self.compare(self.mask())
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"(?m)^wram: 0 Bytes")
+
+    def test_the_route_name_selects_like_its_id(self):
+        rc, out = self.compare(self.mask(), route="r01_boot_title")
+        self.assertEqual(rc, 0, out)
+
+    def test_a_mask_of_another_route_does_not_apply(self):
+        # Issue #10: the mask of another route with the same tag must not hide this difference.
+        rc, out = self.compare(self.mask(routes='["r02"]'))
+        self.assertEqual(rc, 1, out)
+
+    def test_a_mask_of_another_tag_does_not_apply(self):
+        rc, out = self.compare(self.mask(tags='["u"]'))
+        self.assertEqual(rc, 1, out)
+
+    def test_a_mask_beyond_the_dump_stops(self):
+        # Issue #20: a range past the end is a typing error, not a tolerance.
+        rc, out = self.compare(self.mask(start=5, end=16))
+        self.assertEqual(rc, 2, out)
+        self.assertIn("beyond the dump", out)
+
+    def test_a_mask_beyond_the_dump_of_another_route_is_not_checked(self):
+        rc, out = self.compare(self.mask(start=5, end=16, routes='["r02"]'))
+        self.assertEqual(rc, 1, out)
+
+    def test_malformed_files_stop_with_a_message(self):
+        for text, why in ((self.mask(extra='tag = ["t"]\n'), "unknown key"),
+                          (self.mask().replace('routes = ["r01"]\n', ""), "routes"),
+                          (self.mask(start=6, end=5), "start <= end"),
+                          (self.mask() + "[[maks]]\nfile = 1\n", "unknown table"),
+                          ("[[mask]\n", "not valid TOML")):
+            rc, out = self.compare(text)
+            self.assertEqual(rc, 2, (text, out))
+            self.assertIn(why, out)
+            self.assertNotIn("Traceback", out)
+
+
+class PpuwMaskTest(unittest.TestCase):
+    def test_entries_are_selected_by_route_and_tag(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "masks.toml"
+            p.write_text('[[ppuw]]\nreg = [0x2111]\nfirst = 1\nlast = 7\nroutes = ["r01"]\ntags = ["t"]\nreason = "a"\n'
+                         '[[ppuw]]\nreg = [0x2112]\nfirst = 1\nlast = 7\nroutes = ["r02"]\ntags = ["t"]\nreason = "b"\n')
+            self.assertEqual([e["reason"] for e in cp.load_ppuw_masks("r01_x", "t", str(p))], ["a"])
+            self.assertEqual([e["reason"] for e in cp.load_ppuw_masks("r02", "t", str(p))], ["b"])
+            self.assertEqual(cp.load_ppuw_masks("r01", "u", str(p)), [])
 
 
 if __name__ == "__main__":

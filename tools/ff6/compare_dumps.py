@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Vergleicht zwei Dump-Verzeichnisse (Referenz vs. Recomp) fuer ein Tag.
 
-Aufruf: python tools/ff6/compare_dumps.py work/ref/r01 work/run/r01 title
+Aufruf: python tools/ff6/compare_dumps.py work/ref/r01 work/run/r01 title --route r01
         [--masks validation/masks.toml] [--fb-tol N] [--kinds vram,cgram,oam,fb]
 
 Verglichen werden WRAM, VRAM, CGRAM, OAM und der Framebuffer (24-bit BMP, Kanalabweichung
 > --fb-tol zaehlt). Maskierte Bereiche stehen mit Begruendung in validation/masks.toml.
 Exit 1 bei unmaskierten Abweichungen.
+
+--route names the route (r01 or r01_boot_title): a mask applies only to the routes and tags it names
+(tools/ff6/mask_config.py, issue #10). Exit 2 on a malformed masks file or a mask that ends beyond the
+dump it applies to (issue #20).
 
 A file the reference has and the run lacks is a failure (a dump the runtime stopped writing
 must not pass). A file the reference lacks is skipped. Every kind prints one line either way.
@@ -35,55 +39,20 @@ verglichen werden deshalb nur die 15 Bit.
 
 Nur Standardbibliothek (kein PIL), laeuft also auch mit dem MINGW64-Python.
 """
-import argparse, json, os, struct, sys, tomllib
+import argparse, json, os, struct, sys
 
-GR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-MASKS = os.path.join(GR, "validation", "masks.toml")
-ALL_KINDS = ("wram", "vram", "cgram", "oam", "fb")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mask_config  # noqa: E402
+from mask_config import FB_W, MASKS, fail  # noqa: E402
 
-
-def load_masks(path=MASKS):
-    if not os.path.exists(path):
-        return []
-    with open(path, "rb") as f:
-        masks = tomllib.load(f).get("mask", [])
-    for m in masks:
-        if not m.get("reason"):
-            sys.exit(f"compare_dumps: Maske ohne Begruendung: {m}")
-    return masks
-
-
-def green_tags(path=MASKS):
-    """Tags, deren Framebuffer den Gruen-Rest der snes9x-Farbmathe duldet."""
-    if not os.path.exists(path):
-        return set()
-    with open(path, "rb") as f:
-        entries = tomllib.load(f).get("fb_green", [])
-    for e in entries:
-        if not e.get("reason"):
-            sys.exit(f"compare_dumps: fb_green ohne Begruendung: {e}")
-    return {t for e in entries for t in e["tags"]}
-
-
+ALL_KINDS = mask_config.FILES
 CHANNELS = {"r": 0, "g": 1, "b": 2}
 
 
-def fb_steps(tag, path=MASKS):
-    """[[fb_step]] entries for a dump tag as (channel index, first line, last line)."""
-    if not os.path.exists(path):
-        return []
-    with open(path, "rb") as f:
-        entries = tomllib.load(f).get("fb_step", [])
-    out = []
-    for e in entries:
-        if not e.get("reason"):
-            sys.exit(f"compare_dumps: fb_step without a reason: {e}")
-        lines = e.get("lines", [])
-        if e.get("channel") not in CHANNELS or not e.get("tags") or len(lines) != 2 or lines[0] > lines[1]:
-            sys.exit(f"compare_dumps: fb_step needs channel (r, g or b), lines = [first, last] and tags: {e}")
-        if tag in e["tags"]:
-            out.append((CHANNELS[e["channel"]], lines[0], lines[1]))
-    return out
+def fb_steps(cfg, route, tag):
+    """[[fb_step]] entries for a dump as (channel index, first line, last line)."""
+    return [(CHANNELS[e["channel"]], e["lines"][0], e["lines"][1])
+            for e in mask_config.select(cfg["fb_step"], route, tag)]
 
 
 def one_step(p, q, y, steps):
@@ -92,18 +61,15 @@ def one_step(p, q, y, steps):
     return any(first <= y <= last and d[c] == 1 and sum(d) == 1 for c, first, last in steps)
 
 
-FB_W = 256   # Framebuffer-Breite der Dumps (FF6 nutzt kein Hires)
-
-
-def mask_ranges(masks, kind, tag):
-    """(start, end) inklusiv aller Masken fuer Dateiart und Dump-Tag.
+def mask_ranges(masks, kind, route, tag):
+    """(start, end) inklusiv aller Masken fuer Dateiart, Route und Dump-Tag.
 
     fb-Masken duerfen statt start/end ein Rechteck `rect = [x0, y0, x1, y1]` (inklusiv) angeben;
     es wird in einen Bereich je Bildzeile aufgeloest.
     """
     out = []
-    for m in masks:
-        if m["file"] != kind or (m.get("tags") and tag not in m["tags"]):
+    for m in mask_config.select(masks, route, tag):
+        if m["file"] != kind:
             continue
         if "rect" in m:
             x0, y0, x1, y1 = m["rect"]
@@ -145,12 +111,14 @@ def ranges(idx, gap=16):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ref"); ap.add_argument("run"); ap.add_argument("tag")
+    ap.add_argument("--route", required=True, help="route id or name: which masks apply")
     ap.add_argument("--masks", default=MASKS)
     ap.add_argument("--fb-tol", type=int, default=0)
     ap.add_argument("--fb-8bit", action="store_true")
     ap.add_argument("--kinds", help="compare only these kinds (comma separated), see the docstring")
     a = ap.parse_args()
-    masks = load_masks(a.masks)
+    cfg = mask_config.load(a.masks)
+    masks = cfg["mask"]
     bad = 0
     kinds = ALL_KINDS if a.kinds is None else tuple(k for k in a.kinds.split(",") if k)
     if not kinds or set(kinds) - set(ALL_KINDS):
@@ -160,8 +128,16 @@ def main():
 
     def masked(kind, i):
         if kind not in cache:
-            cache[kind] = mask_ranges(masks, kind, a.tag)
+            cache[kind] = mask_ranges(masks, kind, a.route, a.tag)
         return any(s <= i <= e for s, e in cache[kind])
+
+    def in_bounds(kind, size, unit):
+        """Stops when a mask of this dump ends beyond it (issue #20): a mask that covers nothing
+        it names is a typing error, not a tolerance."""
+        for s, e in mask_ranges(masks, kind, a.route, a.tag):
+            if e >= size:
+                fail(f"compare_dumps: a {kind} mask of {a.route} {a.tag} ends at {e:#x}, beyond the "
+                     f"dump ({size} {unit}), validation/masks.toml")
 
     def present(kind, pa, pb):
         """True when both sides have the file; prints the line and counts the failure otherwise."""
@@ -188,6 +164,7 @@ def main():
             continue
         ra, rb = open(pa, "rb").read(), open(pb, "rb").read()
         n = min(len(ra), len(rb))
+        in_bounds(kind, n, "bytes")
         if kind == "cgram":
             ra = bytes(v & 0x7f if i & 1 else v for i, v in enumerate(ra))
             rb = bytes(v & 0x7f if i & 1 else v for i, v in enumerate(rb))
@@ -205,6 +182,9 @@ def main():
         if (wa, ha) != (wb, hb):
             print(f"fb: Groesse {(wa, ha)} != {(wb, hb)}"); bad += 1
         else:
+            if wa != FB_W and mask_ranges(masks, "fb", a.route, a.tag):
+                fail(f"compare_dumps: fb masks assume a width of {FB_W}, the dump of {a.tag} is {wa} wide")
+            in_bounds("fb", wa * ha, "pixels")
             info = os.path.join(a.ref, f"{a.tag}.info.json")
             fmt = json.load(open(info)).get("fb_core_pixel_format") if os.path.exists(info) else None
             sh = 3 if fmt == "RGB565" and not a.fb_8bit else 0
@@ -212,7 +192,7 @@ def main():
                   if max(abs((u >> sh) - (v >> sh)) for u, v in zip(p, q)) > a.fb_tol
                   and not masked("fb", i)]
             green = 0
-            if sh and a.tag in green_tags(a.masks):
+            if sh and mask_config.select(cfg["fb_green"], a.route, a.tag):
                 def only_green(i):
                     (r0, g0, b0), (r1, g1, b1) = ((c >> sh for c in px) for px in (pa_[i], pb_[i]))
                     return r0 == r1 and b0 == b1 and g0 == g1 + 1
@@ -220,7 +200,7 @@ def main():
                 green = len(dp) - len(keep)
                 dp = keep
             step = 0
-            steps = fb_steps(a.tag, a.masks) if sh else []
+            steps = fb_steps(cfg, a.route, a.tag) if sh else []
             if steps:
                 keep = [i for i in dp if not one_step([c >> sh for c in pa_[i]], [c >> sh for c in pb_[i]],
                                                        i // wa, steps)]

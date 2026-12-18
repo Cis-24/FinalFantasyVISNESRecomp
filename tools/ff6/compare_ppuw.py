@@ -43,25 +43,23 @@ INFO statt Abweichung:
 Einzelne HDMA-Werte lassen sich mit [[ppuw]] in validation/masks.toml dulden (reg, first, last, tags,
 reason): Der Recomp liest HDMA-Daten am Feldende, nicht zur Strahlzeit. Aendert die CPU sie mitten im
 Feld, sieht er den neueren Wert. Struktur und Reihenfolge bleiben geprueft.
+
+--route (r01 or r01_boot_title) is required: an entry applies only to the routes and tags it names
+(tools/ff6/mask_config.py, issue #10). Exit 2 on a malformed masks file.
 """
-import argparse, json, os, sys, tomllib
+import argparse, json, os, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mask_config  # noqa: E402
 
 PORTS = {0x2104, 0x2115, 0x2116, 0x2117, 0x2118, 0x2119, 0x2121, 0x2122}
 MODE7_REGS = range(0x211B, 0x2121)
-MASKS = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                     "validation", "masks.toml")
 SPLIT_SLACK = 3
 
 
-def load_ppuw_masks(tag, path=MASKS):
-    if not os.path.exists(path):
-        return []
-    with open(path, "rb") as f:
-        entries = tomllib.load(f).get("ppuw", [])
-    for e in entries:
-        if not e.get("reason"):
-            sys.exit(f"compare_ppuw: Maske ohne Begruendung: {e}")
-    return [e for e in entries if tag in e["tags"]]
+def load_ppuw_masks(route, tag, path=mask_config.MASKS):
+    """The [[ppuw]] entries for a dump of this route with this tag."""
+    return mask_config.select(mask_config.load(path)["ppuw"], route, tag)
 
 
 def display_reg(a):
@@ -136,8 +134,11 @@ def fmt(e):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ref_dir"); ap.add_argument("run_dir"); ap.add_argument("tag")
+    ap.add_argument("--route", required=True, help="route id or name: which [[ppuw]] entries apply")
+    ap.add_argument("--masks", default=mask_config.MASKS)
     ap.add_argument("--show", type=int, default=6)
     a = ap.parse_args()
+    masks = load_ppuw_masks(a.route, a.tag, a.masks)
     pr = os.path.join(a.ref_dir, a.tag + ".ppuw.tsv")
     pu = os.path.join(a.run_dir, a.tag + ".ppuw.tsv")
     # A stream the reference has and the run lacks is a failure: the comparison must not stop
@@ -188,7 +189,6 @@ def main():
     rh = [(x[0] + 1, x[2], x[3]) for x in r_hdma]
     uh = [(x[0] if x[0] > 0 else 1, x[1], x[2]) for x in u_hdma]
     n = min(len(rh), len(uh))
-    masks = load_ppuw_masks(a.tag)
 
     def tolerated(p, q):
         return p[:2] == q[:2] and any(p[1] in m["reg"] and m["first"] <= p[0] <= m["last"] for m in masks)

@@ -1,6 +1,6 @@
-# Erwartung fuer Route r38_battle_shadowfang (tools/ff6/regress.sh, regress_check.py --update).
-# Hashes: SHA-256 der Dumps, maskierte Bytes (validation/masks.toml) auf 0.
-# Aenderung nur mit begruendetem Eintrag in validation/CHANGELOG.md.
+# Expectation for route r38_battle_shadowfang (tools/ff6/regress.sh, regress_check.py --update).
+# Hashes: SHA-256 of the dump files as the run wrote them, no masks.
+# Change only with a justified entry in validation/CHANGELOG.md.
 events = [
   "f=3442 until 00019 ok after 3442 frames",
   "f=6542 until 00082 ok after 3037 frames",
