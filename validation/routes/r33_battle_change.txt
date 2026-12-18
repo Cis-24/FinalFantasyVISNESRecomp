@@ -12,15 +12,24 @@
 # SrBehemoth (452) at 1 HP: the first Fight kills it; its counter hides it, lets the characters run to the left
 # (monster animation 6) and changes the battle to 424 (AI command $F2, the undead SrBehemoth from behind), which ends
 # with the dead status.
-# Chadarnook (456): the girl's monster switch 0 is set (no dialog) and battle variable 3 ($3EB3) to 1, so her first
-# turn shows the demon and removes her with the Chadarnook animation; once only the demon is shown ($201E = $02) he is
-# set to 1 HP, falls to the first Fight and his counter runs the boss death, which ends the battle (no WRAM poke after
-# the press phase, the refresh addresses belong to the field once the battle is over).
+# Chadarnook (456): the girl's monster switch 0 is set (no dialog) and battle variable 3 ($3EB3) to 1, so her third
+# turn shows the demon and removes her with the Chadarnook animation (if_battle_var_greater tests greater or equal, so
+# the variable at 1 takes the branch of three turns: Battle or Charm, then Battle, Special or Lullaby, then Battle or
+# Special); once only the demon is shown ($201E = $02) he is set to 1 HP, falls to the first Fight and his counter
+# runs the boss death, which ends the battle (no WRAM poke after the press phase, the refresh addresses belong to the
+# field once the battle is over).
 # Outside the final battle the party's ATB is held at 0 once the first menu is open, and A is pressed once a second
 # where a Fight or a dialog is needed. Party HP is 9999 and its status is cleared once a second. A wait of 40 frames
 # precedes each battle start. Nerapa follows the final battle: with SrBehemoth in that place the co-sim diverged for
 # good at its start (checkpoint 28443, the battle start phase of r17, docs/STATUS.md), and a wait of 50 frames only
-# moved it to checkpoint 28453.
+# moved it to checkpoint 28453. Chadarnook's wait is 43 frames: with 40, under the timing since the HDMA charge, the
+# girl's second turn drew Lullaby; sleep closes the open menus and clears $3AA0 bit 2 (battle/action_1.asm
+# CancelAction). The menus came back once the status was cleared, but with the ATB held the bit stayed clear, so the
+# Fights entered in them never left the advance wait queue (battle/atb.asm UpdateBattleTime counts the advance wait
+# only with that bit set) and the demon did not fall. A wait of 10 frames after the demon's HP poke, before the
+# Fights: without it the co-sim split for good in the boss death (checkpoint 39705, $47 at the frame cut, a lag frame
+# on one side only, docs/STATUS.md "Co-sim of the battle routes (12-16 night)"); 10 frames more before the presses
+# that close the dialog left the split where it was.
 # Generated with work/routes/r33_gen.py (not versioned).
 until 0019 == 09 6000
 wait 60
@@ -1493,8 +1502,8 @@ until 00E7 == CA 100
 wait 60
 until 106A == 21 900
 dump b452_after
-# Battle: formation 456. Chadarnook: the girl's monster switch 0 set (no dialog) and battle variable 3 at 1, so her first turn switches to the demon; once only the demon is shown ($201E) he is set to 1 HP and the first Fight kills him (boss death)
-wait 40
+# Battle: formation 456. Chadarnook: the girl's monster switch 0 set (no dialog) and battle variable 3 at 1, so her third turn switches to the demon; once only the demon is shown ($201E) he is set to 1 HP and the first Fight kills him (boss death)
+wait 43
 forcepoke 3218 FFFFFFFFFFFFFFFF
 poke 1609 E703E703E703E703
 poke 180F E703E703E703E703
@@ -1581,6 +1590,7 @@ wait 60
 dump b456_p0
 until 201E == 02 2400
 poke 3BFE 0100
+wait 10
 poke 3BF4 0F270F270F27
 poke 3EE4 0000000000000000
 press a 2

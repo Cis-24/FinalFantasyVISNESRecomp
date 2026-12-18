@@ -1,5 +1,5 @@
 diff --git a/ref_driver.c b/ref_driver.c
-index b3aa831..e214c1d 100644
+index b3aa831..5b5b96f 100644
 --- a/ref_driver.c
 +++ b/ref_driver.c
 @@ -33,6 +33,8 @@
@@ -11,7 +11,7 @@ index b3aa831..e214c1d 100644
  
  /* ── globals the runner device layer + cosim_state (REF) reference ────────── */
  uint8_t    g_ram[0x20000];
-@@ -44,6 +46,57 @@ uint64_t   g_ref_cycles;
+@@ -44,6 +46,70 @@ uint64_t   g_ref_cycles;
  static uint64_t s_joy_reads;
  static uint64_t s_joy_nonzero_reads;
  static uint64_t s_joy_strobe_writes;
@@ -21,6 +21,19 @@ index b3aa831..e214c1d 100644
 +static uint64_t s_bus_master;      /* their master clocks */
 +static uint64_t s_dma_master;      /* $420B DMA clocks charged during the opcode */
 +static uint64_t s_refresh_phase;   /* master clocks since the last refresh charge */
++/* FF6 variant: HDMA's CPU time, as the A side charges it (snesrecomp snes.c
++ * snes_hdma_cpu_catch_up): each HDMA step the beam walk runs returns its cost
++ * (dma.c, snes9x's figure), which is added after the opcode whose time met it.
++ * FF6_REF_HDMA_CHARGE=0 turns it off, like SNESRECOMP_HDMA_CHARGE=0 on A. */
++static uint64_t s_hdma_owed;       /* HDMA clocks the walk met, not yet charged */
++static int      s_hdma_charge = -1;
++static bool ref_hdma_charge_on(void) {
++    if (s_hdma_charge < 0) {
++        const char *e = getenv("FF6_REF_HDMA_CHARGE");
++        s_hdma_charge = (e && e[0] == '0') ? 0 : 1;
++    }
++    return s_hdma_charge != 0;
++}
 +/* FF6 variant, diagnostic: FF6_REF_APU_LIKE_A=1 reproduces two properties of the recomp's
 + * APU timeline (runner apu.c/common_rtl.c) to test whether they explain an A-vs-B split:
 + * the SPC stands still from reset until the CPU's first port write (the guest-to-SPC anchor
@@ -69,7 +82,7 @@ index b3aa831..e214c1d 100644
  
  /* ── RTL glue the runner device sources call ─────────────────────────────── */
  void RtlApuLock(void)   {}
-@@ -53,7 +106,10 @@ void rtl_sync_apu_to_cpu_locked(void) {}
+@@ -53,7 +119,10 @@ void rtl_sync_apu_to_cpu_locked(void) {}
  uint8 rtl_apu_port_observers_read(uint16 reg, uint8 value) { (void)reg; return value; }
  /* Accurate reference: latch the CPU->APU port immediately (hardware behaviour),
   * NOT the recomp's deferred sample-time scheduler. adr is $2140-$2143. */
@@ -81,7 +94,7 @@ index b3aa831..e214c1d 100644
  /* The ref advances the APU in its own frame loop (accurate rate), so the
   * runner's per-touch catch-up accumulator is a no-op here. */
  void rtl_accumulate_apu_catchup(void) {}
-@@ -87,10 +143,18 @@ void dsp_shadow_verify_echo(const int16_t *l, const int16_t *r, const int8_t *co
+@@ -87,10 +156,18 @@ void dsp_shadow_verify_echo(const int16_t *l, const int16_t *r, const int8_t *co
      (void)l;(void)r;(void)co;(void)idx;(void)sL;(void)sR;
  }
  
@@ -100,7 +113,7 @@ index b3aa831..e214c1d 100644
      uint16_t reg = (uint16_t)adr;
      uint8_t bank = (uint8_t)(adr >> 16);
      bool hardware_bank = bank < 0x40 || (bank >= 0x80 && bank < 0xc0);
-@@ -114,6 +178,13 @@ static void bus_write(void *mem, uint32_t adr, uint8_t v) {
+@@ -114,6 +191,13 @@ static void bus_write(void *mem, uint32_t adr, uint8_t v) {
      if ((bank < 0x40 || (bank >= 0x80 && bank < 0xc0)) &&
          (uint16_t)adr == 0x4016)
          s_joy_strobe_writes++;
@@ -114,7 +127,7 @@ index b3aa831..e214c1d 100644
      snes_write(g_snes, adr, v);
  }
  
-@@ -303,9 +374,90 @@ static bool add_input_event(const char *text) {
+@@ -303,9 +387,90 @@ static bool add_input_event(const char *text) {
      return true;
  }
  
@@ -205,7 +218,7 @@ index b3aa831..e214c1d 100644
      for (uint32_t i = 0; i < s_input_event_count; i++) {
          InputEvent *event = &s_input_events[i];
          if (s_frames >= event->start &&
-@@ -326,13 +478,18 @@ static void handle_pos_stuff(Snes *snes) {
+@@ -326,13 +491,18 @@ static void handle_pos_stuff(Snes *snes) {
          snes->autoJoyTimer =
              snes->autoJoyTimer <= 2 ? 0 : (uint16_t)(snes->autoJoyTimer - 2);
  
@@ -227,17 +240,40 @@ index b3aa831..e214c1d 100644
              snes->inIrq = true; cpu->irqWanted = true;
          }
      } else if (!snes->vIrqEnabled && snes->hIrqEnabled) {
-@@ -357,6 +514,9 @@ static void handle_pos_stuff(Snes *snes) {
+@@ -345,7 +515,6 @@ static void handle_pos_stuff(Snes *snes) {
+             ppu_runLine(g_ppu, snes->vPos);
+         if (snes->vPos == 0) {
+             snes->inVblank = false; snes->inNmi = false;
+-            dma_initHdma(snes->dma);
+         } else if (snes->vPos == 225) {
+             startingVblank = !ppu_checkOverscan(g_ppu);
+         } else if (snes->vPos == 240) {
+@@ -357,19 +526,132 @@ static void handle_pos_stuff(Snes *snes) {
              snes->inNmi = true;
              if (snes->nmiEnabled) cpu->nmiWanted = true;   /* deliver NMI */
              if (snes->autoJoyRead) snes->autoJoyTimer = 4224;
 +            /* FF6 variant: the frame ends at the vblank edge, before the CPU takes
 +             * the NMI, like the beam frame driver (V=225). */
 +            s_frames++;
++        }
++    } else if (snes->hPos == 20) {
++        /* FF6 variant: HDMA init and steps at snes9x's positions (snes9x.h
++         * SNES_HDMA_INIT_HC, SNES_HDMA_START_HC), where A charges them, instead of
++         * V=0 H=0 and H=1024; each returns its CPU time, added after the opcode. */
++        if (snes->vPos == 0) {
++            uint32_t hdma = dma_initHdma(snes->dma);
++            if (ref_hdma_charge_on()) s_hdma_owed += hdma;
++        }
++    } else if (snes->hPos == 1106) {
++        if (!snes->inVblank) {
++            uint32_t hdma = dma_doHdma(snes->dma);
++            if (ref_hdma_charge_on()) s_hdma_owed += hdma;
          }
-     } else if (snes->hPos == 1024) {
-         if (!snes->inVblank) dma_doHdma(snes->dma);
-@@ -366,10 +526,109 @@ static void handle_pos_stuff(Snes *snes) {
+-    } else if (snes->hPos == 1024) {
+-        if (!snes->inVblank) dma_doHdma(snes->dma);
+     }
+ 
+     snes->hPos += 2;
      if (snes->hPos == 1364) {
          snes->hPos = 0;
          snes->vPos++;
@@ -348,7 +384,7 @@ index b3aa831..e214c1d 100644
  /* ── one guest frame: interp opcodes interleaved with H/V + accurate APU ─── */
  static bool run_one_frame(void) {
      Snes *snes = g_snes;
-@@ -377,23 +636,84 @@ static bool run_one_frame(void) {
+@@ -377,23 +659,96 @@ static bool run_one_frame(void) {
      uint64_t target = s_frames + 1;
      /* Guard against a runaway (spin with no vPos progress): cap opcodes/frame. */
      long guard = 20000000;
@@ -423,12 +459,7 @@ index b3aa831..e214c1d 100644
 -        /* accurate APU: advance the real SPC at the true rate */
 -        snes->apuCatchupCycles += (double)master * kApuCyclesPerMaster;
 -        snes_catchupApu(snes);
-+        /* DRAM refresh as common_cpu_infra.c snes_refresh_charge: 40 master clocks
-+         * per 1364 elapsed, DMA time included, the refresh clocks themselves not. */
-+        s_refresh_phase += master + s_dma_master;
-+        uint64_t lines = s_refresh_phase / 1364u;
-+        s_refresh_phase -= lines * 1364u;
-+        master += 40u * lines;
++        uint64_t dma_master = s_dma_master;
 +        s_bus_cycles = 0; s_bus_master = 0; s_dma_master = 0;
 +        {   /* FF6 variant: the SPC already has s_apu_given of this opcode (port accesses). */
 +            uint64_t apu_rest = master > s_apu_given ? master - s_apu_given : 0;
@@ -437,10 +468,27 @@ index b3aa831..e214c1d 100644
 +            for (uint64_t i = 0; i < master; i += 2) handle_pos_stuff(snes);
 +            ref_apu_advance(apu_rest);
 +        }
++        /* FF6 variant: the HDMA steps the opcode's time (its DMA's included) met, and
++         * any its own stall meets, as A's catch-up charges them before the refresh. */
++        uint64_t hdma_master = 0;
++        while (s_hdma_owed) {
++            uint64_t owed = s_hdma_owed;
++            s_hdma_owed = 0;
++            hdma_master += owed;
++            ref_advance(owed);
++        }
++        /* DRAM refresh as common_cpu_infra.c snes_refresh_charge: 40 master clocks
++         * per 1364 elapsed, DMA and HDMA time included, the refresh clocks themselves
++         * not. Walked after the opcode; an HDMA step they meet is charged with the
++         * next opcode, as on A. */
++        s_refresh_phase += master + dma_master + hdma_master;
++        uint64_t lines = s_refresh_phase / 1364u;
++        s_refresh_phase -= lines * 1364u;
++        if (lines) ref_advance(40u * lines);
      }
      return guard > 0;
  }
-@@ -445,6 +765,7 @@ int main(int argc, char **argv) {
+@@ -445,6 +800,7 @@ int main(int argc, char **argv) {
      if (!data) { fprintf(stderr, "ref: cannot read ROM '%s'\n", rom); return 1; }
  
      g_snes = snes_init(g_ram);
@@ -448,7 +496,7 @@ index b3aa831..e214c1d 100644
      cart_set_master_clock_source(g_snes->cart, &g_ref_master_cycles);
      g_ppu = g_snes->ppu;
      if (!snes_loadRom(g_snes, data, (int)size)) { fprintf(stderr, "ref: loadRom failed\n"); return 1; }
-@@ -455,6 +776,7 @@ int main(int argc, char **argv) {
+@@ -455,6 +811,7 @@ int main(int argc, char **argv) {
      /* interp816 drives the bus; reset reads the reset vector via bus_read. */
      g_ref_cpu = interp816_init(NULL, bus_read, bus_write);
      interp816_reset(g_ref_cpu);
@@ -456,7 +504,7 @@ index b3aa831..e214c1d 100644
  
      fprintf(stderr, "ref: interp816 + runner devices, headless attract\n");
      if (!standalone_frames)
-@@ -466,6 +788,26 @@ int main(int argc, char **argv) {
+@@ -466,6 +823,26 @@ int main(int argc, char **argv) {
                      (unsigned long long)s_frames);
              return 1;
          }
@@ -483,7 +531,7 @@ index b3aa831..e214c1d 100644
          collect_logic_stats();
          collect_video_stats();
          /* Deterministic audio consumer: drain one frame's worth so the DSP ring
-@@ -506,6 +848,11 @@ int main(int argc, char **argv) {
+@@ -506,6 +883,11 @@ int main(int argc, char **argv) {
              cosim_frame();
          }
      }

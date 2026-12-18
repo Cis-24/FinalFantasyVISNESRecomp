@@ -8,7 +8,9 @@
 # (data/monster_rage.asm); afterwards he acts on his own like Umaro. The guards are held at ATB 0 and their HP is
 # refreshed; Terra is held at ATB 0 after her third Bushido. The battle ends with the dead status poked on the
 # guards, seen by CheckBattleEnd after the next action. A wait of 30 frames precedes the battle start (see
-# docs/STATUS.md, "r17 battle start phase").
+# docs/STATUS.md, "r17 battle start phase"). Terra's menu for level 5 waits 10 frames before the first press: without
+# it the co-sim A vs B splits for good in Empowerer's animation, one side lagging a frame the other does not
+# (docs/STATUS.md, "Pin session 12-16 (HDMA time, APU frame clock)").
 # Generated with work/routes/r26_gen.py (not versioned).
 until 0019 == 09 6000
 wait 60
@@ -95,6 +97,7 @@ poke 3C00 FFFFFFFF
 # Terra: Bushido level 5 (Empowerer), then level 6 (Stunner)
 until 7BC2 == 05 3000
 until 62CA == 00 60
+wait 10
 press a 2
 until 7BC2 == 37 300
 until 7B82 == 90 900

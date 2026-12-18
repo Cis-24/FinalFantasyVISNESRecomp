@@ -1,0 +1,766 @@
+From a0e367312c2870a7b0e5c2866b4f96e7e47ea2b4 Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Wed, 16 Dec 2026 02:13:55 +0100
+Subject: [PATCH 18/18] fix: charge hdma time to the cpu half of the beam frame
+ driver
+
+The beam frame driver runs HDMA in its render walk after the CPU half, and
+nothing took that time from the CPU: 12.8% of a field in FF6's battles,
+15.0% in its field. The CPU ran fewer lag frames than the console and
+drifted from snes9x by up to 178 frames per route.
+
+dma_initHdma and dma_doHdma now return the master clocks snes9x 1.63
+charges for the step (18 per step with a live channel, 8 per byte moved,
+8 per line counter step or the descriptor load with 16 for an indirect
+address); dma_doHdmaNoTransfer steps the same state without the B-bus
+transfers. snes_hdma_cpu_catch_up visits every HDMA point (the init at
+V=0 H=20, the steps at H=1106 of lines 0-224, snes9x's positions) that
+the CPU clock passed, steps the live channel state there and adds the
+cost to the clock; parked time steps without charging. The charge rides
+on snes_refresh_charge (per block in generated code, per opcode in the
+interpreter) and on the frame driver's slice ends, so every point before
+V=225 is stepped before the render walk restarts the tables.
+SNESRECOMP_HDMA_CHARGE=0 turns it off.
+---
+ runner/src/beam_frame_driver.c              |  26 +++
+ runner/src/common_cpu_infra.c               |  19 ++-
+ runner/src/snes/dma.c                       |  90 +++++++++--
+ runner/src/snes/dma.h                       |  15 +-
+ runner/src/snes/snes.c                      |  87 ++++++++++
+ runner/src/snes/snes.h                      |  20 +++
+ tests/dma/hdma_test.c                       | 167 ++++++++++++++++++++
+ tests/dma/hdma_timing_test.c                |  94 +++++++++++
+ tests/frame_driver/beam_frame_driver_test.c |   4 +
+ 9 files changed, 500 insertions(+), 22 deletions(-)
+
+diff --git a/runner/src/beam_frame_driver.c b/runner/src/beam_frame_driver.c
+index fc84d96c..e32348b7 100644
+--- a/runner/src/beam_frame_driver.c
++++ b/runner/src/beam_frame_driver.c
+@@ -10,6 +10,7 @@
+ 
+ #include <stdbool.h>
+ #include <stdint.h>
++#include <stdlib.h>
+ 
+ #include "common_cpu_infra.h"
+ #include "common_rtl.h"
+@@ -110,6 +111,25 @@ static bool irq_wanted(void) {
+   return !g_cpu._flag_I && irq_line_asserted();
+ }
+ 
++/* HDMA's CPU time (snes.h snes_hdma_cpu_catch_up). The render walk performs
++ * HDMA after the CPU half, so the CPU half charges each step where the beam
++ * meets it; SNESRECOMP_HDMA_CHARGE=0 turns that off (comparison runs). */
++static bool hdma_cpu_charge_wanted(void) {
++  static int on = -1;
++  if (on < 0) {
++    const char *e = getenv("SNESRECOMP_HDMA_CHARGE");
++    on = (e && e[0] == '0') ? 0 : 1;
++  }
++  return on != 0;
++}
++
++/* Executed time the last settlement inside the run did not reach: a compiled
++ * body's tail, an interrupt handler's. Before any decision that depends on
++ * the clock, as the interpreter's per-opcode charge would have it. */
++static void charge_hdma_owed(void) {
++  snes_hdma_cpu_catch_up(g_snes, &g_cpu.master_cycles, true);
++}
++
+ /* Master clocks the CPU has spent that the beam has not walked yet: the walk
+  * stops one clock past an IRQ latch and owes the rest. */
+ static uint64_t beam_debt(void) {
+@@ -161,6 +181,7 @@ static void run_interrupt(uint32_t vector_addr, uint64_t deadline) {
+    * and turns each compiled body into an immediate yield. */
+   interp_bridge_set_master_deadline(0);
+   update_resume_pc();
++  charge_hdma_owed();
+ }
+ 
+ void snes_beam_frame_driver_run_frame(void) {
+@@ -193,6 +214,7 @@ void snes_beam_frame_driver_run_frame(void) {
+   snes_set_hdma_beam_enabled(g_snes, false);
+   snes_set_raster_irq_beam_enabled(true);
+   snes_set_beam_on_master_clock(true);
++  snes_set_hdma_cpu_charge(hdma_cpu_charge_wanted());
+   ppu_rasterBegin(g_ppu);
+ 
+   /* NMITIMEN gates NMI; nothing is delivered before reset has run, since
+@@ -238,6 +260,7 @@ void snes_beam_frame_driver_run_frame(void) {
+       update_resume_pc();
+       if (interp_bridge_lle_took_wai())
+         s_wai_halted = true;
++      charge_hdma_owed();
+     }
+     /* Past the boundary, an interrupt belongs to the next frame. Delivering
+      * one with the deadline already spent made the handler yield on its first
+@@ -283,6 +306,9 @@ void snes_beam_frame_driver_run_frame(void) {
+     int walk = 0;
+     if (g_cpu.master_cycles < frame_end) /* slices exhausted */
+       advance_parked(frame_end);
++    /* Every HDMA point before the boundary has to be stepped before the
++     * render walk restarts the tables from line 0. */
++    charge_hdma_owed();
+     while (g_snes->beamMasterLast < frame_end && walk++ < 1200) {
+       uint64_t before = g_snes->beamMasterLast;
+       uint64_t want = frame_end - before;
+diff --git a/runner/src/common_cpu_infra.c b/runner/src/common_cpu_infra.c
+index c551ef62..29339aae 100644
+--- a/runner/src/common_cpu_infra.c
++++ b/runner/src/common_cpu_infra.c
+@@ -961,8 +961,25 @@ void WatchdogFrameStart(void) {
+  * exempted rather than charged. */
+ uint64_t g_refresh_charged_upto;
+ static uint64_t s_refresh_phase;
+-void snes_refresh_exempt(void) { g_refresh_charged_upto = g_cpu.master_cycles; }
++/* HDMA rides on the same two calls (snes_hdma_cpu_catch_up, snes.h): every
++ * HDMA point that executed time crossed is charged here, before the refresh,
++ * so the refresh counts HDMA time as elapsed time like DMA time; parked time
++ * steps the points without charging them. Inert unless the host enabled it.
++ *
++ * Per block in generated code, per opcode in the interpreter, as the refresh,
++ * and not at register accesses: a block's prologue books the fetches of all
++ * its instructions, so at a port access inside it the clock already stands at
++ * the block's end, and a step charged there landed before an access the
++ * console makes ahead of it (FF6's `sty $2140 / cpy $2140 / bne` handshake
++ * loop books 8 fetches before its write). */
++void snes_refresh_exempt(void) {
++  g_refresh_charged_upto = g_cpu.master_cycles;
++  if (g_snes)
++    snes_hdma_cpu_catch_up(g_snes, &g_cpu.master_cycles, false);
++}
+ void snes_refresh_charge(void) {
++  if (g_snes)
++    snes_hdma_cpu_catch_up(g_snes, &g_cpu.master_cycles, true);
+   uint64_t m = g_cpu.master_cycles;
+   if (g_refresh_charged_upto == 0 || m < g_refresh_charged_upto) {
+     g_refresh_charged_upto = m;
+diff --git a/runner/src/snes/dma.c b/runner/src/snes/dma.c
+index 9fb66396..8ae8d057 100644
+--- a/runner/src/snes/dma.c
++++ b/runner/src/snes/dma.c
+@@ -360,25 +360,53 @@ uint64_t dma_hdmaMasterEstimate(Dma* dma) {
+   return any ? (18u + perLine) * 224u + 128u : 0;
+ }
+ 
+-static void dma_hdmaLoadDescriptor(Dma* dma, DmaChannel* ch) {
++/* HDMA's CPU time, as snes9x 1.63 charges it (dma.cpp S9xStartHDMA,
++ * S9xDoHDMA, HDMAReadLineCount), returned by dma_initHdma, dma_doHdma and
++ * dma_doHdmaNoTransfer in master clocks:
++ *   - 18 (Timings.DMACPUSync) for a step with at least one live channel
++ *     (the init: at least one enabled channel);
++ *   - per live channel 8 per byte it moves;
++ *   - per live channel 8 for stepping its line counter, or, when the entry
++ *     runs out, the descriptor load: 8 for the line count, plus 16 for an
++ *     indirect channel's address; a terminating entry of an indirect channel
++ *     costs 16 when a later channel is still live, else 8.
++ * The engine stays this file's: the line counts, reloads and bytes moved are
++ * dma.c's, so both a host that runs HDMA on the beam and one that walks it
++ * after the CPU half get the same figure for the same tables. */
++#define HDMA_SYNC_CLOCKS 18u
++#define HDMA_BUS_CLOCKS 8u
++
++static uint32_t dma_hdmaLoadDescriptor(Dma* dma, DmaChannel* ch, bool later_live) {
++  uint32_t cost = HDMA_BUS_CLOCKS;
+   ch->repCount = snes_read(dma->snes, (ch->aBank << 16) | ch->tableAdr++);
+   ch->terminated = ch->repCount == 0;
+   if (ch->indirect && !ch->terminated) {
+     ch->size = snes_read(dma->snes, (ch->aBank << 16) | ch->tableAdr++);
+     ch->size |= snes_read(dma->snes, (ch->aBank << 16) | ch->tableAdr++) << 8;
++    cost += 2u * HDMA_BUS_CLOCKS;
++  } else if (ch->indirect) {
++    cost += later_live ? 2u * HDMA_BUS_CLOCKS : HDMA_BUS_CLOCKS;
+   }
+   ch->doTransfer = !ch->terminated;
++  return cost;
+ }
+ 
+-void dma_initHdma(Dma* dma) {
++uint32_t dma_initHdma(Dma* dma) {
++  uint8_t enabled = 0;
++  uint32_t cost;
++  for (int i = 0; i < 8; i++)
++    if (dma->channel[i].hdmaActive) enabled |= (uint8_t)(1u << i);
++  if (!enabled) return 0;
++  cost = HDMA_SYNC_CLOCKS;
+   for (int i = 0; i < 8; i++) {
+     DmaChannel* ch = &dma->channel[i];
+     if (!ch->hdmaActive) continue;
+     dma->hdmaPendingInit &= (uint8_t)~(1u << i);
+     ch->tableAdr = ch->aAdr;
+-    dma_hdmaLoadDescriptor(dma, ch);
++    cost += dma_hdmaLoadDescriptor(dma, ch, (enabled & (uint8_t)(0xFEu << i)) != 0);
+     ch->offIndex = 0;
+   }
++  return cost;
+ }
+ 
+ void dma_primeHdmaFirstLine(Dma* dma) {
+@@ -400,10 +428,23 @@ void dma_primeHdmaFirstLine(Dma* dma) {
+   }
+ }
+ 
+-void dma_doHdma(Dma* dma) {
++static uint32_t dma_hdmaStep(Dma* dma, bool transfer) {
++  uint8_t live = 0;
++  uint32_t cost;
++  /* Live: switched on and either owing its table init or not yet past its
++   * terminating entry. snes9x drops a terminated channel from PPU.HDMA. */
++  for (int i = 0; i < 8; i++) {
++    const DmaChannel* ch = &dma->channel[i];
++    if (ch->hdmaActive &&
++        ((dma->hdmaPendingInit & (1u << i)) || !ch->terminated))
++      live |= (uint8_t)(1u << i);
++  }
++  if (!live) return 0;
++  cost = HDMA_SYNC_CLOCKS;
+   for (int i = 0; i < 8; i++) {
+     DmaChannel* ch = &dma->channel[i];
+-    if (!ch->hdmaActive) continue;
++    const bool later_live = (live & (uint8_t)(0xFEu << i)) != 0;
++    if (!(live & (1u << i))) continue;
+     /* A channel switched on part-way through a frame spends its first HDMA
+      * slot loading the table header, and only transfers from the slot after.
+      * Measured against Mesen on Gundam Wing's pre-fight screen, which enables
+@@ -411,32 +452,49 @@ void dma_doHdma(Dma* dma) {
+     if (dma->hdmaPendingInit & (1u << i)) {
+       dma->hdmaPendingInit &= (uint8_t)~(1u << i);
+       ch->tableAdr = ch->aAdr;
+-      dma_hdmaLoadDescriptor(dma, ch);
++      cost += dma_hdmaLoadDescriptor(dma, ch, later_live);
+       ch->offIndex = 0;
+       continue;
+     }
+-    if (ch->terminated) continue;
+ 
+     if (ch->doTransfer) {
+       int len = transferLength[ch->mode & 7];
+-      for (int j = 0; j < len; j++) {
+-        uint8_t bAdr = (uint8_t)(ch->bAdr + bAdrOffsets[ch->mode & 7][j]);
+-        g_ppu_wlog_src = kPpuWlogHdma;
+-        if (ch->indirect)
+-          dma_transferByte(dma, ch->size++, ch->indBank, bAdr, false, i);
+-        else
+-          dma_transferByte(dma, ch->tableAdr++, ch->aBank, bAdr, false, i);
+-        g_ppu_wlog_src = kPpuWlogCpu;
++      if (transfer) {
++        for (int j = 0; j < len; j++) {
++          uint8_t bAdr = (uint8_t)(ch->bAdr + bAdrOffsets[ch->mode & 7][j]);
++          g_ppu_wlog_src = kPpuWlogHdma;
++          if (ch->indirect)
++            dma_transferByte(dma, ch->size++, ch->indBank, bAdr, false, i);
++          else
++            dma_transferByte(dma, ch->tableAdr++, ch->aBank, bAdr, false, i);
++          g_ppu_wlog_src = kPpuWlogCpu;
++        }
++      } else if (ch->indirect) {
++        ch->size = (uint16_t)(ch->size + len);
++      } else {
++        ch->tableAdr = (uint16_t)(ch->tableAdr + len);
+       }
++      cost += HDMA_BUS_CLOCKS * (uint32_t)len;
+     }
+ 
+     ch->repCount--;
+     ch->doTransfer = (ch->repCount & 0x80) != 0;
+     if ((ch->repCount & 0x7f) == 0)
+-      dma_hdmaLoadDescriptor(dma, ch);
++      cost += dma_hdmaLoadDescriptor(dma, ch, later_live);
++    else
++      cost += HDMA_BUS_CLOCKS;
+   }
++  return cost;
+ }
+ 
++uint32_t dma_doHdma(Dma* dma) { return dma_hdmaStep(dma, true); }
++
++/* dma_doHdma without its B-bus transfers: the table cursors, line counters
++ * and descriptor loads advance exactly as the real step would advance them.
++ * For a host whose CPU half has to know HDMA's cost at the beam position it
++ * happens, while the transfers themselves run in a render walk afterwards. */
++uint32_t dma_doHdmaNoTransfer(Dma* dma) { return dma_hdmaStep(dma, false); }
++
+ /* ── HDMA ────────────────────────────────────────────────────────────────
+  *
+  * dma_startDma(..., hdma=true) has always set channel[i].hdmaActive from
+diff --git a/runner/src/snes/dma.h b/runner/src/snes/dma.h
+index f55baf89..66923cd5 100644
+--- a/runner/src/snes/dma.h
++++ b/runner/src/snes/dma.h
+@@ -74,15 +74,20 @@ void dma_hdma_pending_init_set(Dma* dma, uint8_t mask);
+ uint8_t dma_read(Dma* dma, uint16_t adr); // 43x0-43xf
+ void dma_write(Dma* dma, uint16_t adr, uint8_t val); // 43x0-43xf
+ void dma_doDma(Dma* dma);
+-void dma_initHdma(Dma* dma);
+-void dma_doHdma(Dma* dma);
++uint32_t dma_initHdma(Dma* dma);
++uint32_t dma_doHdma(Dma* dma);
+ void dma_primeHdmaFirstLine(Dma* dma);
+ uint64_t dma_hdmaMasterEstimate(Dma* dma);
+ /* Per-scanline HDMA. A frame-model host owns these edges: call dma_initHdma()
+  * once at the top of the visible field and dma_doHdma() before rendering each
+- * scanline (FRAME_MODEL_HOSTS.md). */
+-void dma_initHdma(Dma* dma);
+-void dma_doHdma(Dma* dma);
++ * scanline (FRAME_MODEL_HOSTS.md). Both return the master clocks the step
++ * takes from the CPU (snes9x's figure, see dma.c). */
++uint32_t dma_initHdma(Dma* dma);
++uint32_t dma_doHdma(Dma* dma);
++/* dma_doHdma without the B-bus transfers: the same table state and the same
++ * return value, for a CPU half that charges HDMA where the beam meets it
++ * while a render walk performs the transfers afterwards. */
++uint32_t dma_doHdmaNoTransfer(Dma* dma);
+ /* Perform the first HDMA transfer's REGISTER WRITES only, leaving all channel
+  * state (table cursor, repCount, doTransfer) untouched. Hardware's vblank
+  * init transfers each channel's first value before any visible pixel; a
+diff --git a/runner/src/snes/snes.c b/runner/src/snes/snes.c
+index 55864b26..7cdf17af 100644
+--- a/runner/src/snes/snes.c
++++ b/runner/src/snes/snes.c
+@@ -68,6 +68,92 @@ void snes_set_hdma_beam_enabled(Snes *snes, bool enabled) {
+   snes->hdmaBeamOff = !enabled;
+ }
+ 
++/* ── HDMA's CPU time for a host that walks HDMA after the CPU half ──
++ * See snes.h. The scan is kept in master clocks: s_hdma_upto is the time
++ * scanned so far, s_hdma_next the time of the next HDMA point at or after it
++ * (s_hdma_next_line: -1 for the V=0 init, else the line of the step). The
++ * beam moves one position per master clock, so a time maps to a position
++ * from the beam's last known one, either side of beamMasterLast.
++ *
++ * The points are snes9x's (snes9x.h SNES_HDMA_INIT_HC, SNES_HDMA_START_HC):
++ * the init at H=20 of line 0, the steps at H=1106 of lines 0-224, near the
++ * hardware's H=1104; the scene-keyed comparisons are made against snes9x.
++ * A step a raster IRQ switches off earlier in its line is not charged: FF6's
++ * field IRQ writes HDMAEN about 70 CPU cycles into its handler, early in
++ * line 215 (the render walk applies that write from line 216 on). */
++#define SNES_FIELD_CLOCKS (262 * 1364)
++#define SNES_HDMA_INIT_H 20u
++#define SNES_HDMA_STEP_H 1106u
++static bool s_hdma_cpu_charge;
++static bool s_hdma_scan_valid;
++static uint64_t s_hdma_upto;
++static uint64_t s_hdma_next;
++static int s_hdma_next_line;
++
++void snes_set_hdma_cpu_charge(bool enabled) {
++  if (!enabled)
++    s_hdma_scan_valid = false;
++  s_hdma_cpu_charge = enabled;
++}
++
++bool snes_hdma_cpu_charge_enabled(void) { return s_hdma_cpu_charge; }
++
++/* Master clocks into the field (V=0 H=0 is 0) at master time t. */
++static uint32_t snes_beam_field_pos_at(const Snes *snes, uint64_t t) {
++  int64_t p = (int64_t)snes->vPos * 1364 + snes->hPos +
++              ((int64_t)t - (int64_t)snes->beamMasterLast);
++  p %= SNES_FIELD_CLOCKS;
++  if (p < 0)
++    p += SNES_FIELD_CLOCKS;
++  return (uint32_t)p;
++}
++
++/* Master time of the first HDMA point at or after t, and its kind. */
++static uint64_t snes_hdma_next_point(const Snes *snes, uint64_t t, int *line) {
++  const uint32_t p = snes_beam_field_pos_at(snes, t);
++  const uint32_t v = p / 1364u, h = p % 1364u;
++  uint32_t q;
++  if (v == 0u && h <= SNES_HDMA_INIT_H) {
++    q = SNES_HDMA_INIT_H;
++    *line = -1;
++  } else if (v < 225u && h <= SNES_HDMA_STEP_H) {
++    q = v * 1364u + SNES_HDMA_STEP_H;
++    *line = (int)v;
++  } else if (v < 224u) {
++    q = (v + 1u) * 1364u + SNES_HDMA_STEP_H;
++    *line = (int)v + 1;
++  } else {
++    q = SNES_FIELD_CLOCKS + SNES_HDMA_INIT_H; /* the next field's init */
++    *line = -1;
++  }
++  return t + (q - p);
++}
++
++uint64_t snes_hdma_cpu_catch_up(Snes *snes, uint64_t *clock, bool charge) {
++  uint64_t added = 0;
++  if (!s_hdma_cpu_charge || !snes || !snes->dma || !clock)
++    return 0;
++  if (!s_hdma_scan_valid || *clock < s_hdma_upto ||
++      *clock - s_hdma_upto > 4096ull * 1364u) {
++    s_hdma_scan_valid = true;
++    s_hdma_upto = *clock;
++    s_hdma_next = snes_hdma_next_point(snes, *clock, &s_hdma_next_line);
++    return 0;
++  }
++  while (s_hdma_next < *clock) {
++    const uint32_t cost = s_hdma_next_line < 0
++                              ? dma_initHdma(snes->dma)
++                              : dma_doHdmaNoTransfer(snes->dma);
++    s_hdma_next = snes_hdma_next_point(snes, s_hdma_next + 1u, &s_hdma_next_line);
++    if (charge && cost) {
++      *clock += cost;
++      added += cost;
++    }
++  }
++  s_hdma_upto = *clock;
++  return added;
++}
++
+ static bool s_raster_irq_beam_off;
+ void snes_set_raster_irq_beam_enabled(bool enabled) {
+   s_raster_irq_beam_off = !enabled;
+@@ -236,6 +322,7 @@ void snes_reset(Snes* snes, bool hard) {
+   dma_reset(snes->dma);
+   ppu_reset(snes->ppu);
+   ppu_rasterReset();   /* the previous machine's fields are not this one's */
++  s_hdma_scan_valid = false;
+   if (hard)
+     memset(snes->ram, 0, 0x20000);
+   snes->ramAdr = 0;
+diff --git a/runner/src/snes/snes.h b/runner/src/snes/snes.h
+index b2cce02e..cde0bc4f 100644
+--- a/runner/src/snes/snes.h
++++ b/runner/src/snes/snes.h
+@@ -166,6 +166,26 @@ void snes_set_raster_irq_beam_enabled(bool enabled);
+  * V=225 by the beam. Default: off. Host policy, not guest state, like the above. */
+ void snes_set_beam_on_master_clock(bool enabled);
+ bool snes_beam_on_master_clock(void);
++/* HDMA's CPU time for a host whose render walk performs HDMA after the CPU
++ * half (the beam frame driver). Hardware stops the CPU for every HDMA step:
++ * 12.8% of a field in FF6's battles. With beam HDMA off nobody charged it, so
++ * the CPU got that time for free, ran fewer lag frames than the console and
++ * drifted from it by up to 178 frames per route.
++ *
++ * snes_hdma_cpu_catch_up() visits every HDMA point (the init at V=0 H=20 and
++ * the step at H=1106 of lines 0-224, snes9x's positions) between
++ * the last call and *clock, in beam order. At each it steps the DMA unit's
++ * live HDMA state with dma_initHdma or dma_doHdmaNoTransfer (the tables as
++ * they are at that moment, with the channel registers the CPU has written so
++ * far) and, with `charge`, adds the step's cost to *clock. Time the call
++ * charges is scanned as well, so a point it reaches is visited too. Without
++ * `charge` the points are stepped and nothing is added (parked time: the CPU
++ * idles anyway). A clock that went backwards (load, rewind) or jumped more
++ * than 4096 lines restarts the scan from *clock without stepping. Returns the
++ * clocks added. Inert until enabled; host policy, not guest state. */
++void snes_set_hdma_cpu_charge(bool enabled);
++bool snes_hdma_cpu_charge_enabled(void);
++uint64_t snes_hdma_cpu_catch_up(Snes *snes, uint64_t *clock, bool charge);
+ bool snes_next_irq_master(const Snes *snes, uint64_t now, uint64_t *out);
+ 
+ /* Master clocks from the current beam position to the next programmed H/V IRQ
+diff --git a/tests/dma/hdma_test.c b/tests/dma/hdma_test.c
+index b725f934..a402cf57 100644
+--- a/tests/dma/hdma_test.c
++++ b/tests/dma/hdma_test.c
+@@ -217,12 +217,179 @@ static int test_mid_frame_enable_disable(void) {
+     return failures;
+ }
+ 
++/* HDMA's CPU time as snes9x 1.63 charges it (dma.cpp S9xStartHDMA, S9xDoHDMA,
++ * HDMAReadLineCount): 18 per step with a live channel, per live channel 8 per
++ * byte moved and 8 for the line counter, or the descriptor load when the
++ * entry runs out (8, plus 16 for an indirect address; an indirect terminator
++ * 16 with a later channel live, else 8). A step with nothing live costs 0. */
++static int test_hdma_cost(void) {
++    Snes snes = {0};
++    Dma *dma = dma_init(&snes);
++    int failures = 0;
++    uint32_t c;
++    if (!dma) return 1;
++    snes.dma = dma;
++    dma_reset(dma);
++    clear_bus();
++
++    /* Direct, mode 0: two lines with a transfer on each, then the terminator. */
++    bus[0x808000] = 0x82;
++    bus[0x808001] = 0x11;
++    bus[0x808002] = 0x22;
++    bus[0x808003] = 0x00;
++    dma_write(dma, 0x4300, 0x00);
++    dma_write(dma, 0x4301, 0x26);
++    dma_write(dma, 0x4302, 0x00);
++    dma_write(dma, 0x4303, 0x80);
++    dma_write(dma, 0x4304, 0x80);
++    dma_startDma(dma, 0x01, true);
++    c = dma_initHdma(dma);
++    failures += check(c == 18u + 8u, "direct init: sync plus the line count");
++    c = dma_doHdma(dma);
++    failures += check(c == 18u + 8u + 8u, "direct line 1: sync, one byte, counter step");
++    c = dma_doHdma(dma);
++    failures += check(c == 18u + 8u + 8u, "direct line 2: sync, one byte, terminator load");
++    c = dma_doHdma(dma);
++    failures += check(c == 0u, "a terminated channel is not live and costs nothing");
++
++    /* Nothing enabled: neither the init nor a step costs anything. */
++    dma_startDma(dma, 0x00, true);
++    failures += check(dma_initHdma(dma) == 0u, "init with no channel enabled is free");
++    failures += check(dma_doHdma(dma) == 0u, "step with no channel enabled is free");
++
++    /* Indirect, mode 3 (four bytes) on channel 1, one line, with channel 2
++     * (direct, one long entry) still live when channel 1 terminates. */
++    dma_reset(dma);
++    clear_bus();
++    bus[0x818100] = 0x81;
++    bus[0x818101] = 0x00;
++    bus[0x818102] = 0x90;
++    bus[0x818103] = 0x00;
++    bus[0x828200] = 0x7f;
++    bus[0x828201] = 0x33;
++    dma_write(dma, 0x4310, 0x43);
++    dma_write(dma, 0x4311, 0x0d);
++    dma_write(dma, 0x4312, 0x00);
++    dma_write(dma, 0x4313, 0x81);
++    dma_write(dma, 0x4314, 0x81);
++    dma_write(dma, 0x4317, 0x7e);
++    dma_write(dma, 0x4320, 0x00);
++    dma_write(dma, 0x4321, 0x2c);
++    dma_write(dma, 0x4322, 0x00);
++    dma_write(dma, 0x4323, 0x82);
++    dma_write(dma, 0x4324, 0x82);
++    dma_startDma(dma, 0x06, true);
++    c = dma_initHdma(dma);
++    failures += check(c == 18u + (8u + 16u) + 8u, "init: indirect load 24, direct load 8");
++    c = dma_doHdma(dma);
++    failures += check(c == 18u + (32u + 8u + 16u) + (8u + 8u),
++                      "line 1: indirect 4 bytes and a terminator with a later channel live, direct 1 byte and a counter step");
++    c = dma_doHdma(dma);
++    failures += check(c == 18u + 8u, "line 2: only the direct channel is live, no transfer");
++
++    /* The same indirect channel alone: its terminator costs 8 + 8. */
++    dma_reset(dma);
++    dma_write(dma, 0x4310, 0x43);
++    dma_write(dma, 0x4311, 0x0d);
++    dma_write(dma, 0x4312, 0x00);
++    dma_write(dma, 0x4313, 0x81);
++    dma_write(dma, 0x4314, 0x81);
++    dma_write(dma, 0x4317, 0x7e);
++    dma_startDma(dma, 0x02, true);
++    (void)dma_initHdma(dma);
++    c = dma_doHdma(dma);
++    failures += check(c == 18u + 32u + 8u + 8u, "indirect terminator with no later live channel");
++
++    /* A channel switched on mid-frame spends its first slot on the load. */
++    dma_reset(dma);
++    dma_write(dma, 0x4310, 0x43);
++    dma_write(dma, 0x4311, 0x0d);
++    dma_write(dma, 0x4312, 0x00);
++    dma_write(dma, 0x4313, 0x81);
++    dma_write(dma, 0x4314, 0x81);
++    dma_write(dma, 0x4317, 0x7e);
++    dma_startDma(dma, 0x00, true);
++    (void)dma_initHdma(dma);
++    dma_startDma(dma, 0x02, true);
++    c = dma_doHdma(dma);
++    failures += check(c == 18u + 8u + 16u, "mid-frame enable: sync plus the indirect load");
++
++    dma_free(dma);
++    return failures;
++}
++
++/* dma_doHdmaNoTransfer advances the same state and returns the same cost as
++ * dma_doHdma, and writes nothing to the B bus. */
++static int test_hdma_no_transfer(void) {
++    Snes snes = {0};
++    Dma *real = dma_init(&snes);
++    Dma *dry = dma_init(&snes);
++    int failures = 0;
++    if (!real || !dry) return 1;
++    dma_reset(real);
++    dma_reset(dry);
++    clear_bus();
++
++    /* Channel 0 direct mode 1 with a repeat entry and a skip entry, channel 1
++     * indirect mode 4 with two entries. */
++    bus[0x808000] = 0x83; bus[0x808001] = 0x01; bus[0x808002] = 0x02;
++    bus[0x808003] = 0x03; bus[0x808004] = 0x04; bus[0x808005] = 0x05;
++    bus[0x808006] = 0x06; bus[0x808007] = 0x02; bus[0x808008] = 0x07;
++    bus[0x808009] = 0x08; bus[0x80800a] = 0x00;
++    bus[0x818100] = 0x82; bus[0x818101] = 0x00; bus[0x818102] = 0x90;
++    bus[0x818103] = 0x01; bus[0x818104] = 0x10; bus[0x818105] = 0x90;
++    bus[0x818106] = 0x00;
++    for (int k = 0; k < 32; k++) {
++        bus[0x7e9000 + k] = (uint8_t)(0x40 + k);
++        bus[0x7e9010 + k] = (uint8_t)(0x80 + k);
++    }
++    for (int n = 0; n < 2; n++) {
++        Dma *d = n ? dry : real;
++        dma_write(d, 0x4300, 0x01);
++        dma_write(d, 0x4301, 0x0d);
++        dma_write(d, 0x4302, 0x00);
++        dma_write(d, 0x4303, 0x80);
++        dma_write(d, 0x4304, 0x80);
++        dma_write(d, 0x4310, 0x44);
++        dma_write(d, 0x4311, 0x0f);
++        dma_write(d, 0x4312, 0x00);
++        dma_write(d, 0x4313, 0x81);
++        dma_write(d, 0x4314, 0x81);
++        dma_write(d, 0x4317, 0x7e);
++        dma_startDma(d, 0x03, true);
++    }
++    failures += check(dma_initHdma(real) == dma_initHdma(dry), "init cost is the same");
++    for (int line = 0; line < 8; line++) {
++        unsigned before = bbus_writes;
++        uint32_t dry_cost = dma_doHdmaNoTransfer(dry);
++        bool dry_wrote = bbus_writes != before;
++        uint32_t real_cost = dma_doHdma(real);
++        failures += check(!dry_wrote, "the untransferred step writes nothing to the B bus");
++        failures += check(dry_cost == real_cost, "the untransferred step costs what the real one costs");
++        for (int ch = 0; ch < 2; ch++) {
++            const DmaChannel *a = &real->channel[ch], *b = &dry->channel[ch];
++            failures += check(a->tableAdr == b->tableAdr && a->size == b->size &&
++                                  a->repCount == b->repCount &&
++                                  a->doTransfer == b->doTransfer &&
++                                  a->terminated == b->terminated,
++                              "the untransferred step leaves the real step's channel state");
++        }
++    }
++    failures += check(bbus_writes > 0, "the real steps did transfer");
++
++    dma_free(real);
++    dma_free(dry);
++    return failures;
++}
++
+ int main(void) {
+     int failures = 0;
+     failures += test_direct_hdma();
+     failures += test_indirect_hdma();
+     failures += test_repeat_skip_hdma();
+     failures += test_mid_frame_enable_disable();
++    failures += test_hdma_cost();
++    failures += test_hdma_no_transfer();
+     if (failures) return 1;
+     puts("hdma_test: ok");
+     return 0;
+diff --git a/tests/dma/hdma_timing_test.c b/tests/dma/hdma_timing_test.c
+index c0a1581f..ec0bfd4d 100644
+--- a/tests/dma/hdma_timing_test.c
++++ b/tests/dma/hdma_timing_test.c
+@@ -136,6 +136,98 @@ static int check(bool condition, const char *message) {
+     return condition ? 0 : 1;
+ }
+ 
++/* HDMA's CPU time for a host that walks HDMA after the CPU half
++ * (snes_hdma_cpu_catch_up): every HDMA point the clock passes is stepped
++ * where the beam meets it and its cost is added to the clock; parked time
++ * steps without charging; nothing happens while the charge is off. */
++static int test_hdma_cpu_catch_up(Snes *snes, Dma *dma) {
++    int failures = 0;
++    uint64_t clock;
++    uint64_t added;
++
++    dma_reset(dma);
++    memset(ram, 0, sizeof ram);
++    memset(ppu_regs, 0, sizeof ppu_regs);
++    snes->hPos = 0;
++    snes->vPos = 0;
++    snes->beamMasterLast = 1000;
++    snes->hdmaBeamOff = true;
++    snes->hIrqEnabled = snes->vIrqEnabled = false;
++    snes->inIrq = false;
++
++    /* Direct mode 0 on channel 0: two lines with a transfer each, then the
++     * terminator. Init 18 + 8, each of the two lines 18 + 8 + 8. */
++    ram[0x0400] = 0x82;
++    ram[0x0401] = 0x11;
++    ram[0x0402] = 0x22;
++    ram[0x0403] = 0x00;
++    dma_write(dma, 0x4300, 0x00);
++    dma_write(dma, 0x4301, 0x29);
++    dma_write(dma, 0x4302, 0x00);
++    dma_write(dma, 0x4303, 0x04);
++    dma_write(dma, 0x4304, 0x7e);
++    dma_startDma(dma, 0x01, true);
++
++    /* Off: no stepping, nothing added. */
++    {
++        const uint16_t table_before = dma->channel[0].tableAdr;
++        snes_set_hdma_cpu_charge(false);
++        clock = 1000;
++        (void)snes_hdma_cpu_catch_up(snes, &clock, true);
++        clock = 1000 + 5000;
++        added = snes_hdma_cpu_catch_up(snes, &clock, true);
++        failures += check(added == 0 && clock == 6000, "the charge does nothing while off");
++        failures += check(dma->channel[0].tableAdr == table_before,
++                          "the charge steps nothing while off");
++    }
++
++    snes_set_hdma_cpu_charge(true);
++    failures += check(snes_hdma_cpu_charge_enabled(), "the charge reports itself on");
++    clock = 1000;   /* the beam stands at V=0 H=0 at master 1000 */
++    added = snes_hdma_cpu_catch_up(snes, &clock, true);
++    failures += check(added == 0 && clock == 1000, "the first call only starts the scan");
++
++    clock = 1020;   /* the init at V=0 H=20 is not due before the clock passes it */
++    added = snes_hdma_cpu_catch_up(snes, &clock, true);
++    failures += check(added == 0 && clock == 1020, "the init is not due at H=20 itself");
++    clock = 1021;
++    added = snes_hdma_cpu_catch_up(snes, &clock, true);
++    failures += check(added == 26 && clock == 1047, "the init at V=0 H=20 is charged");
++    failures += check(dma->channel[0].tableAdr == 0x0401, "the init loaded the line count");
++
++    clock = 1000 + 1106;   /* not past line 0's step yet: [upto, clock) */
++    added = snes_hdma_cpu_catch_up(snes, &clock, true);
++    failures += check(added == 0, "a step at the clock itself is not yet due");
++    clock = 1000 + 1107;
++    added = snes_hdma_cpu_catch_up(snes, &clock, true);
++    failures += check(added == 34 && clock == 1000 + 1107 + 34, "line 0's step at H=1106 is charged");
++    failures += check(dma->channel[0].tableAdr == 0x0402, "line 0's step advanced the table");
++    failures += check(ppu_regs[0x29] == 0x00, "the charge's step transfers nothing");
++
++    /* Parked time: line 1's step is stepped, not charged. */
++    clock = 1000 + 1364 + 1200;
++    added = snes_hdma_cpu_catch_up(snes, &clock, false);
++    failures += check(added == 0 && clock == 1000 + 1364 + 1200, "parked time adds nothing");
++    failures += check(dma->channel[0].terminated, "parked time still steps the table");
++
++    /* The rest of the field and into the next: a terminated channel costs
++     * nothing until the next init. */
++    clock = 1000 + 262u * 1364u + 20u;
++    added = snes_hdma_cpu_catch_up(snes, &clock, true);
++    failures += check(added == 0, "a terminated channel costs nothing for the rest of the field");
++    clock = 1000 + 262u * 1364u + 21u;
++    added = snes_hdma_cpu_catch_up(snes, &clock, true);
++    failures += check(added == 26, "the next field's init is charged again");
++
++    /* A clock that went backwards restarts the scan without stepping. */
++    clock = 500;
++    added = snes_hdma_cpu_catch_up(snes, &clock, true);
++    failures += check(added == 0 && clock == 500, "a clock that went back restarts the scan");
++
++    snes_set_hdma_cpu_charge(false);
++    return failures;
++}
++
+ int main(void) {
+     Snes snes = {0};
+     Dma *dma = dma_init(&snes);
+@@ -294,6 +386,8 @@ int main(void) {
+     failures += check(snes.hPos == 451,
+                       "subsequent clocks advance while IRQ remains pending");
+ 
++    failures += test_hdma_cpu_catch_up(&snes, dma);
++
+     dma_free(dma);
+     if (failures) return 1;
+     puts("hdma_timing_test: ok");
+diff --git a/tests/frame_driver/beam_frame_driver_test.c b/tests/frame_driver/beam_frame_driver_test.c
+index 0c30cd3f..c652d57c 100644
+--- a/tests/frame_driver/beam_frame_driver_test.c
++++ b/tests/frame_driver/beam_frame_driver_test.c
+@@ -49,6 +49,10 @@ void cpu_write8(CpuState *cpu, uint8 bank, uint16 addr, uint8 v) {
+ 
+ /* Beam. The driver only needs it to reach the boundary it asks for. */
+ void snes_refresh_exempt(void) {}
++void snes_set_hdma_cpu_charge(bool enabled) { (void)enabled; }
++uint64_t snes_hdma_cpu_catch_up(Snes *snes, uint64_t *clock, bool charge) {
++  (void)snes; (void)clock; (void)charge; return 0;
++}
+ void snes_set_hdma_beam_enabled(Snes *snes, bool enabled) { (void)snes; (void)enabled; }
+ void snes_set_raster_irq_beam_enabled(bool enabled) { (void)enabled; }
+ static bool s_beam_on_master_clock;
+-- 
+2.56.0.windows.3
+

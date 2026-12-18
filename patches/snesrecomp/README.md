@@ -21,9 +21,11 @@ branch `ff6/patches`. The branch is not in the upstream repository but in the fo
 | `0013-fix-run-the-spc-from-reset-and-end-the-first-frame-a.patch` | `7b570a032de317772c0cf518d305fe27aed3c611` (0012) | `7cd67ca3f5be61e3c4c846af346fd43ba62325f1` | `e75a4984667ce31d73b04d2292c7f3b00d361ed1` |
 | `0014-fix-price-generated-code-per-bus-transfer-like-the-i.patch` | `7cd67ca3f5be61e3c4c846af346fd43ba62325f1` (0013) | `ddf6aebd6dabd2e79abd74d348e9f32338d0520d` | `cae6778d5c0a2c213477f0b4c25948f90422144c` |
 | `0015-fix-set-i-and-clear-d-on-interrupt-entry-report-disp.patch` | `ddf6aebd6dabd2e79abd74d348e9f32338d0520d` (0014) | `6a4a988fad7dcd046635afd9f28766c635703ccd` | `70cdac16a53def28bbe94a01973004f5a1436ff8` |
-| `0016-fix-fetch-a-mosaic-block-s-pixel-at-the-block-start-.patch` | `6a4a988fad7dcd046635afd9f28766c635703ccd` (0015) | `9f724ecfff582587761784acb4973027b8ca07e8` (branch `ff6/patches`) | `50240483f5864bfd725b23a586a35b5c648b0091` |
+| `0016-fix-fetch-a-mosaic-block-s-pixel-at-the-block-start-.patch` | `6a4a988fad7dcd046635afd9f28766c635703ccd` (0015) | `9f724ecfff582587761784acb4973027b8ca07e8` | `50240483f5864bfd725b23a586a35b5c648b0091` |
+| `0017-fix-carry-the-spc-clock-fraction-instead-of-a-whole-.patch` | `9f724ecfff582587761784acb4973027b8ca07e8` (0016) | `ed149312c93341ef7d061f390a24141ad7f13cc6` | `6e432ccb47cdcfd7b3c2416cf8d5d504a2c358a4` |
+| `0018-fix-charge-hdma-time-to-the-cpu-half-of-the-beam-fra.patch` | `ed149312c93341ef7d061f390a24141ad7f13cc6` (0017) | `a0e367312c2870a7b0e5c2866b4f96e7e47ea2b4` (branch `ff6/hdma-charge`, fast-forwarded into `ff6/patches` when this pin reaches `main`) | `dbece4034b66e2750799f17a56066c26ee1c54c3` |
 
-The pin is the commit of 0016.
+The pin is the commit of 0018.
 
 0001: The DSP register mirror starts with the power-on values of snes9x 1.63
 (`initial_regs`), so that FF6 boots frame-identical to the snes9x reference. Background and
@@ -123,6 +125,24 @@ with a window, showed the pixel at x 8 in the leftmost block at Warp's mosaic si
 Background and verification: `docs/STATUS.md`, section "Pin session 12-09 (mosaic behind a window
 edge)".
 
+0017: Under a host whose master clock follows the beam (the beam frame driver) the APU frame clock
+keeps the SPC on master x 17088 / 357368 and carries the fraction of an SPC cycle from frame to
+frame; before, every frame was credited at least a whole field and floored. Frames that end a few
+clocks short of a field after ones that overshot it put FF6's SPC 16821 cycles ahead by frame
+38970, and the co-simulated reference, whose SPC runs on the exact ratio, acknowledged sound
+commands in another phase. Other hosts keep the whole-field minimum. Background and verification:
+`docs/STATUS.md`, section "Pin session 12-16 (HDMA time, APU frame clock)".
+
+0018: The beam frame driver charges HDMA's CPU time. `dma_initHdma` and `dma_doHdma` return the
+master clocks snes9x 1.63 charges for a step, `dma_doHdmaNoTransfer` steps the tables without the
+B-bus transfers, and `snes_hdma_cpu_catch_up` steps the live channel state at every HDMA point the
+CPU clock passes (init at V=0 H=20, steps at H=1106 of lines 0-224, snes9x's positions) and adds
+the cost, per block of generated code and per interpreted opcode; parked time steps without
+charging. Without it the CPU had 12.8% (battle) to 15.0% (field) of a frame more than the console,
+and FF6 ran up to 178 frames ahead of snes9x per route. `SNESRECOMP_HDMA_CHARGE=0` turns it off.
+Background and verification: `docs/STATUS.md`, section "Pin session 12-16 (HDMA time, APU frame
+clock)".
+
 ## Rebuilding in a fresh clone
 
 Normally `git submodule update --init` is enough, because the fork contains the pin commit.
@@ -131,9 +151,9 @@ patches (cwd = repository root; point the submodule at the upstream repository f
 
 ```bash
 git -C snesrecomp switch -c ff6/patches 147b55e252dcb3e7680a99c7c2f50e7183891844
-git -C snesrecomp am ../patches/snesrecomp/0001-*.patch ../patches/snesrecomp/0002-*.patch ../patches/snesrecomp/0003-*.patch ../patches/snesrecomp/0004-*.patch ../patches/snesrecomp/0005-*.patch ../patches/snesrecomp/0006-*.patch ../patches/snesrecomp/0007-*.patch ../patches/snesrecomp/0008-*.patch ../patches/snesrecomp/0009-*.patch ../patches/snesrecomp/0010-*.patch ../patches/snesrecomp/0011-*.patch ../patches/snesrecomp/0012-*.patch ../patches/snesrecomp/0013-*.patch ../patches/snesrecomp/0014-*.patch ../patches/snesrecomp/0015-*.patch ../patches/snesrecomp/0016-*.patch
+git -C snesrecomp am ../patches/snesrecomp/0001-*.patch ../patches/snesrecomp/0002-*.patch ../patches/snesrecomp/0003-*.patch ../patches/snesrecomp/0004-*.patch ../patches/snesrecomp/0005-*.patch ../patches/snesrecomp/0006-*.patch ../patches/snesrecomp/0007-*.patch ../patches/snesrecomp/0008-*.patch ../patches/snesrecomp/0009-*.patch ../patches/snesrecomp/0010-*.patch ../patches/snesrecomp/0011-*.patch ../patches/snesrecomp/0012-*.patch ../patches/snesrecomp/0013-*.patch ../patches/snesrecomp/0014-*.patch ../patches/snesrecomp/0015-*.patch ../patches/snesrecomp/0016-*.patch ../patches/snesrecomp/0017-*.patch ../patches/snesrecomp/0018-*.patch
 git -C snesrecomp rev-parse HEAD^{tree}
 ```
 
 The commit hashes differ (committer and date); the tree is what counts. It must be
-`50240483f5864bfd725b23a586a35b5c648b0091` (intermediate states: see the table).
+`dbece4034b66e2750799f17a56066c26ee1c54c3` (intermediate states: see the table).

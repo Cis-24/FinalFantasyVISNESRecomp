@@ -8,6 +8,9 @@
 # diverges for good at the start of the second battle (docs/STATUS.md, "r17 battle start phase"); with 30 or 40 before
 # battle 3 it does at the start of that battle, in the transfer of the battle song, after one side's sound driver lost
 # a timer tick earlier in the route (docs/STATUS.md, "Victory song split: the SPC clock offset (12-03, 12-07)").
+# Spell 36 is followed by 410 instead of 400 frames: with 400 the co-sim A vs B splits for good in the animation of
+# the next spell, one side lagging a frame the other does not (docs/STATUS.md, "Pin session 12-16 (HDMA time, APU
+# frame clock)").
 # Generated with work/routes/r16v2_gen.py (not versioned).
 until 0019 == 09 6000
 wait 60
@@ -489,7 +492,7 @@ until 7BCB == 00 3000
 until 7BC2 == 05 3000
 poke 00BE B1
 poke 3C00 FFFFFFFF
-wait 400
+wait 410
 dump b3_c36
 press down 2
 until 890F == 01 60
