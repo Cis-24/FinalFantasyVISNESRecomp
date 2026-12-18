@@ -2,7 +2,7 @@
 """Vergleicht zwei Dump-Verzeichnisse (Referenz vs. Recomp) fuer ein Tag.
 
 Aufruf: python tools/ff6/compare_dumps.py work/ref/r01 work/run/r01 title
-        [--masks validation/masks.toml] [--fb-tol N]
+        [--masks validation/masks.toml] [--fb-tol N] [--kinds vram,cgram,oam,fb]
 
 Verglichen werden WRAM, VRAM, CGRAM, OAM und der Framebuffer (24-bit BMP, Kanalabweichung
 > --fb-tol zaehlt). Maskierte Bereiche stehen mit Begruendung in validation/masks.toml.
@@ -10,6 +10,10 @@ Exit 1 bei unmaskierten Abweichungen.
 
 A file the reference has and the run lacks is a failure (a dump the runtime stopped writing
 must not pass). A file the reference lacks is skipped. Every kind prints one line either way.
+
+--kinds compares only the named kinds (the reference scope of a route, validation/reference.toml
+and tools/ff6/ref_scope.py); the others print "not compared". A named kind the reference lacks is
+then a failure: the scope promises that comparison.
 
 Renderer-Rundung: Meldet die Referenz `fb_core_pixel_format = RGB565` (Stock-snes9x),
 wird der Framebuffer im nativen 5-Bit-SNES-Farbraum verglichen (je Kanal >> 3). Die
@@ -35,6 +39,7 @@ import argparse, json, os, struct, sys, tomllib
 
 GR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MASKS = os.path.join(GR, "validation", "masks.toml")
+ALL_KINDS = ("wram", "vram", "cgram", "oam", "fb")
 
 
 def load_masks(path=MASKS):
@@ -143,9 +148,13 @@ def main():
     ap.add_argument("--masks", default=MASKS)
     ap.add_argument("--fb-tol", type=int, default=0)
     ap.add_argument("--fb-8bit", action="store_true")
+    ap.add_argument("--kinds", help="compare only these kinds (comma separated), see the docstring")
     a = ap.parse_args()
     masks = load_masks(a.masks)
     bad = 0
+    kinds = ALL_KINDS if a.kinds is None else tuple(k for k in a.kinds.split(",") if k)
+    if not kinds or set(kinds) - set(ALL_KINDS):
+        sys.exit(f"compare_dumps: --kinds takes one or more of {','.join(ALL_KINDS)}")
 
     cache = {}
 
@@ -157,7 +166,14 @@ def main():
     def present(kind, pa, pb):
         """True when both sides have the file; prints the line and counts the failure otherwise."""
         nonlocal bad
+        if kind not in kinds:
+            print(f"{kind}: not compared (--kinds)")
+            return False
         if not os.path.exists(pa):
+            if a.kinds is not None:
+                print(f"{kind}: missing in the reference, --kinds names it")
+                bad += 1
+                return False
             print(f"{kind}: skipped (not in the reference)")
             return False
         if not os.path.exists(pb):

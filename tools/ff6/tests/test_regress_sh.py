@@ -18,6 +18,7 @@ GAME = """#!/usr/bin/env bash
 [ "${FAKE_SCRIPT_MSG:-0}" = 1 ] && echo "script: unknown command 'pres'"
 echo "script: loaded 1 entries from 'route.txt'"
 echo ran >> "$FAKE_CALLS.game"
+for t in ${FAKE_DUMPS:-}; do printf x > "$SNESRECOMP_DUMP_DIR/$t.wram.bin"; done
 if [ "${FAKE_CAPTURE:-1}" = 1 ]; then
   mkdir -p "$SNESRECOMP_COVERAGE_DIR/finalfantasyvi"
   echo '{}' > "$SNESRECOMP_COVERAGE_DIR/finalfantasyvi/route_s1.json"
@@ -32,6 +33,21 @@ CHECK = """import os, sys
 with open(os.environ["FAKE_CALLS"], "a") as f:
     f.write(" ".join(sys.argv[1:]) + "\\n")
 print(f"{sys.argv[1]:<16} Ereignisse       PASS")
+"""
+
+# compare_dumps.py and compare_ppuw.py: record the call, pass.
+COMPARE = """import os, sys
+with open(os.environ["FAKE_CALLS"] + ".cmp", "a") as f:
+    f.write(os.path.basename(sys.argv[0]) + " " + " ".join(sys.argv[3:]) + "\\n")
+print("fb: 0 Pixel abweichend")
+"""
+SCOPE = """[routes.r01_test]
+kinds = ["vram", "fb"]
+tags = ["a"]
+ppuw = []
+reason = "test"
+[routes.r01_test.skip]
+b = "differs"
 """
 
 
@@ -75,6 +91,24 @@ class RegressShTest(unittest.TestCase):
 
     def game_ran(self):
         return Path(str(self.calls) + ".game").exists()
+
+    def with_reference(self, scope):
+        """Two dumps a and b, a reference for both, the comparison tools as stand-ins."""
+        (self.gr / "validation" / "routes" / "r01_test.txt").write_text("dump a\ndump b\nquit\n")
+        shutil.copy(TOOLS / "ref_scope.py", self.gr / "tools" / "ff6" / "ref_scope.py")
+        for tool in ("compare_dumps.py", "compare_ppuw.py"):
+            (self.gr / "tools" / "ff6" / tool).write_text(COMPARE)
+        ref = self.gr.parent / "work" / "ref" / "r01"
+        ref.mkdir(parents=True)
+        for t in ("a", "b"):
+            (ref / f"{t}.wram.bin").write_bytes(b"x")
+        if scope is not None:
+            (self.gr / "validation" / "reference.toml").write_text(scope)
+        return ref
+
+    def compared(self):
+        p = Path(str(self.calls) + ".cmp")
+        return p.read_text().splitlines() if p.exists() else []
 
     def test_green_route_is_updated(self):
         rc, out, calls = self.run_suite()
@@ -122,6 +156,35 @@ class RegressShTest(unittest.TestCase):
         self.assertEqual(rc, 1, out)
         self.assertRegex(out, r"Tripwires\s+FAIL\s+1 Meldungen")
         self.assertNotIn("--update", calls[0])
+
+    def test_route_without_scope_compares_every_dump(self):
+        ref = self.with_reference(None)
+        (ref / "a.ppuw.tsv").write_text("")
+        rc, out, _ = self.run_suite(FAKE_DUMPS="a b")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(sorted(self.compared()), ["compare_dumps.py a", "compare_dumps.py b", "compare_ppuw.py a"])
+
+    def test_scoped_route_compares_only_its_dumps_and_kinds(self):
+        ref = self.with_reference(SCOPE)
+        (ref / "a.ppuw.tsv").write_text("")
+        rc, out, _ = self.run_suite(FAKE_DUMPS="a b")
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(self.compared(), ["compare_dumps.py a --kinds vram,fb"])
+        self.assertRegex(out, r"Referenz\s+SKIP\s+1 dumps outside the reference scope")
+
+    def test_scoped_ppu_writes_missing_in_the_reference_fail(self):
+        self.with_reference(SCOPE.replace("ppuw = []", 'ppuw = ["a"]'))
+        rc, out, _ = self.run_suite(FAKE_DUMPS="a b")
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"PPU-Writes a\s+FAIL\s+reference scope names it")
+
+    def test_malformed_scope_fails_and_compares_nothing(self):
+        # Dump b is neither compared nor skipped: a changed route must not quietly drop a comparison.
+        self.with_reference(SCOPE.replace('b = "differs"\n', ""))
+        rc, out, _ = self.run_suite(FAKE_DUMPS="a b")
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"Referenzumfang\s+FAIL\s+ref_scope: r01_test: dumps neither compared nor skipped")
+        self.assertEqual(self.compared(), [])
 
 
 if __name__ == "__main__":

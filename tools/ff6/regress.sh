@@ -7,7 +7,7 @@
 # (validation/regress.ini), Tripwire-Suche im Log, Skript-Ereignisse und Dump-Hashes
 # gegen validation/expected/<route>.toml (tools/ff6/regress_check.py), Vergleich gegen
 # die Referenz-Dumps WS/work/ref/<rNN> (compare_dumps.py, PPU-Writes: compare_ppuw.py; nur wenn
-# vorhanden), Miss-Report.
+# vorhanden; which dumps and kinds: validation/reference.toml, tools/ff6/ref_scope.py), Miss-Report.
 # Before each run tools/ff6/route_check.py checks the route script against the rules of the host
 # and the reference oracle; a route with a bad line fails and is not run.
 # Ausgabe: PASS/FAIL-Tabelle. Logs: WS/work/logs/regress_*, Dumps: WS/work/regress/<rNN>.
@@ -134,17 +134,41 @@ for r in "${ROUTES[@]}"; do
   cat "$LOGS/regress_${r}_check.txt"; [ $crc = 0 ] || FAIL=1
 
   REF="$WS/work/ref/$short"
+  # Reference scope (validation/reference.toml, tools/ff6/ref_scope.py): a route without an entry
+  # compares every dump the reference has, with every kind; a scoped route only the dumps and kinds
+  # its entry names, and a dump or kind the entry names must then be in the reference.
+  unset SCOPE; declare -A SCOPE=(); scoped=0; nscope=0
   if [ -d "$REF" ]; then
+    # tr: the Windows Python of MINGW64 ends its lines with CR LF, which `read` would keep.
+    if python tools/ff6/ref_scope.py "$r" 2>&1 | tr -d '\r' > "$LOGS/regress_${r}_scope.txt"; then
+      while read -r k a b c; do
+        case "$k" in mode) [ "$a" = scoped ] && scoped=1 ;; tag) SCOPE[$a]="$b $c" ;; esac
+      done < "$LOGS/regress_${r}_scope.txt"
+    else
+      row "$r" Referenzumfang FAIL "$(tail -1 "$LOGS/regress_${r}_scope.txt")"; REF=""
+    fi
+  fi
+  if [ -n "$REF" ] && [ -d "$REF" ]; then
     for w in "$R"/*.wram.bin; do
       tag=$(basename "$w" .wram.bin)
-      [ -f "$REF/$tag.wram.bin" ] || { row "$r" "Referenz $tag" SKIP "keine Referenz-Dumps"; continue; }
+      kinds=(); ppuw=1
+      if [ $scoped = 1 ]; then
+        [ -n "${SCOPE[$tag]+x}" ] || { nscope=$((nscope + 1)); continue; }
+        read -r k ppuw <<< "${SCOPE[$tag]}"; kinds=(--kinds "$k")
+      elif [ ! -f "$REF/$tag.wram.bin" ]; then
+        row "$r" "Referenz $tag" SKIP "keine Referenz-Dumps"; continue
+      fi
       out="$LOGS/regress_${r}_ref_$tag.txt"
-      if python tools/ff6/compare_dumps.py "$REF" "$R" "$tag" > "$out" 2>&1; then
-        row "$r" "Referenz $tag" PASS "$(grep -E '^(wram|vram|cgram|oam|fb):' "$out" | cut -d' ' -f1-2 | tr '\n' ' ')"
+      if python tools/ff6/compare_dumps.py "$REF" "$R" "$tag" "${kinds[@]}" > "$out" 2>&1; then
+        row "$r" "Referenz $tag" PASS "$(grep -E '^(wram|vram|cgram|oam|fb):' "$out" | grep -v 'not compared' | cut -d' ' -f1-2 | tr '\n' ' ')"
       else
         row "$r" "Referenz $tag" FAIL "work/logs/regress_${r}_ref_$tag.txt"
       fi
-      [ -f "$REF/$tag.ppuw.tsv" ] || continue
+      [ "$ppuw" = 1 ] || continue
+      if [ ! -f "$REF/$tag.ppuw.tsv" ]; then
+        [ $scoped = 1 ] && row "$r" "PPU-Writes $tag" FAIL "reference scope names it, $REF/$tag.ppuw.tsv missing"
+        continue
+      fi
       out="$LOGS/regress_${r}_ppuw_$tag.txt"
       if python tools/ff6/compare_ppuw.py "$REF" "$R" "$tag" > "$out" 2>&1; then
         row "$r" "PPU-Writes $tag" PASS "$(grep -cE 'INFO' "$out") INFO, work/logs/regress_${r}_ppuw_$tag.txt"
@@ -152,6 +176,9 @@ for r in "${ROUTES[@]}"; do
         row "$r" "PPU-Writes $tag" FAIL "work/logs/regress_${r}_ppuw_$tag.txt"
       fi
     done
+    [ $nscope = 0 ] || row "$r" Referenz SKIP "$nscope dumps outside the reference scope, validation/reference.toml"
+  elif [ -z "$REF" ]; then
+    :  # the scope row above failed; nothing is compared
   else
     row "$r" Referenz SKIP "work/ref/$short fehlt"
   fi

@@ -82,28 +82,42 @@ changes, battle events, Gau on the Veldt, Banon's death, the remaining
 monster AI, ShadowFang in a back attack, Runic and a dance that
 stumbles, the last single entries (a party of four, Joker Doom,
 Phantasm), summon effects against the reference (Crusader's circle
-and Mode 7 rotation, Bismark's wave, Terrato's circle and wave), and the
+and Mode 7 rotation, Bismark's wave, Terrato's circle and wave), the
 monster Mode 7 attacks against the reference (H-Bomb, S. Cross,
-Overcast).
+Overcast), and the color math and mosaic effects of spells against the
+reference (Fire 3, Ice 3, Bio, Slow 2, Bserk's rainbow, Warp).
 
 Each route replays fixed input and records memory, video memory and the
 frame buffer at checkpoints; every later run is checked against these
-stored results. Thirteen routes are also compared with the reference
-emulator at their checkpoints: boot to title, new game, field walk, menu
+stored results. Fourteen routes are also compared with the reference
+emulator at every checkpoint: boot to title, new game, field walk, menu
 tour, field modes, doors, menu scrolling, the first battle, both battle
-command routes, battle types, the summon effects and the monster Mode 7
-attacks. The other battle
-routes have no reference comparison yet. Known and explained differences
-from the reference are masked in `validation/masks.toml`, each with a
-reason.
+command routes, battle types, the summon effects, the monster Mode 7
+attacks and the color math and mosaic effects. Known and explained
+differences from the reference are masked in `validation/masks.toml`,
+each with a reason.
+
+The other 26 battle routes were written for the stored results and the
+co-simulation, with fixed waits, so their memory follows each side's lag
+frames. They are compared with the reference in picture, video memory,
+palettes and sprites at the 324 of their 506 checkpoints where all four
+equal it, and at 201 of these also in every per line register write.
+`validation/reference.toml` lists for each of them the checkpoints left
+out, with what differs there; most of them are at victories, messages
+and attack animations, or on the field after a battle, where the steam
+is in another phase.
 
 Battles depend on lag frames (ATB and random numbers), so the battle
 routes with a reference are compared with it per scene, with the timing
-dependent values masked. The summon effects and the monster attacks
-that use HDMA and Mode 7 are compared at dumps keyed on the effect state:
-the frame buffer and every per line register write equal the reference,
-except the colour gradient behind S. Cross, which the reference draws
-one step later in the frame (one blue step, masked with its reason).
+dependent values masked. The emulation charges the CPU time that HDMA
+costs on the console as the reference does, so the summon effects and
+the spells' color math take as many frames between their checkpoints as
+on the reference. The summon effects, the monster attacks that use HDMA
+and Mode 7 and the spells' color math and mosaic are compared at dumps
+keyed on the effect state: the frame buffer and every per line register
+write equal the reference, except the colour gradient behind S. Cross,
+which the reference draws one step later in the frame (one blue step,
+masked with its reason).
 Exact equality in battle comes from a co-simulation: it runs the
 recompiled build and the framework's reference interpreter side by side
 with the same input and the same route script writes, and compares their
@@ -186,6 +200,9 @@ than mis-executing ten frames in.
 - `bash tools/ff6/regress.sh --quick` regenerates, builds and runs the quick
   suite; `--full` runs every validated route. Reference runs live outside the
   repository; without them the reference comparison is skipped.
+  `validation/reference.toml` names the checkpoints and kinds a route compares
+  with its reference (`python tools/ff6/ref_scope.py <route>` prints them and
+  fails on an entry that leaves a checkpoint of the route unaccounted for).
 - `python tools/ff6/route_check.py validation/routes/<route>.txt` checks a
   route script against the rules of both script parsers (the game host and
   the reference oracle). The host skips a bad line, often without a message,

@@ -71,11 +71,11 @@ class MissingFileTest(unittest.TestCase):
     def put(self, side, name, data):
         (side / name).write_bytes(data)
 
-    def dumps(self):
+    def dumps(self, *extra):
         r = subprocess.run([sys.executable, "-I", str(TOOLS / "compare_dumps.py"), str(self.ref),
-                            str(self.run), "t", "--masks", self.no_masks],
+                            str(self.run), "t", "--masks", self.no_masks, *extra],
                            capture_output=True, text=True)
-        return r.returncode, r.stdout
+        return r.returncode, r.stdout + r.stderr
 
     def ppuw(self):
         r = subprocess.run([sys.executable, "-I", str(TOOLS / "compare_ppuw.py"), str(self.ref),
@@ -114,6 +114,40 @@ class MissingFileTest(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertRegex(out, r"(?m)^vram: ")
         self.assertRegex(out, r"(?m)^fb: ")
+
+    def test_kinds_leave_the_other_kinds_out(self):
+        # The reference scope of a battle route compares video memory and the picture, not WRAM.
+        self.put(self.ref, "t.wram.bin", b"\1\2"); self.put(self.run, "t.wram.bin", b"\1\3")
+        for side in (self.ref, self.run):
+            self.put(side, "t.vram.bin", b"\4"); self.put(side, "t.fb.bmp", bmp())
+        rc, out = self.dumps("--kinds", "vram,fb")
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"(?m)^wram: not compared")
+        self.assertRegex(out, r"(?m)^vram: 0 ")
+        self.assertRegex(out, r"(?m)^fb: 0 ")
+        rc, out = self.dumps()
+        self.assertEqual(rc, 1, out)
+
+    def test_kinds_still_fail_on_a_named_kind(self):
+        for side in (self.ref, self.run):
+            self.put(side, "t.wram.bin", b"\1\2")
+        self.put(self.ref, "t.vram.bin", b"\4"); self.put(self.run, "t.vram.bin", b"\5")
+        rc, out = self.dumps("--kinds", "vram")
+        self.assertEqual(rc, 1, out)
+
+    def test_a_named_kind_missing_in_the_reference_fails(self):
+        # Without --kinds a kind the reference lacks is skipped; a scope that names it must not pass.
+        for side in (self.ref, self.run):
+            self.put(side, "t.wram.bin", b"\1\2")
+        self.put(self.run, "t.fb.bmp", bmp())
+        rc, out = self.dumps("--kinds", "fb")
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"(?m)^fb: missing in the reference")
+
+    def test_unknown_kind_stops(self):
+        rc, out = self.dumps("--kinds", "fb,pal")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("--kinds", out)
 
     def test_ppu_writes_missing_in_the_run_fail(self):
         self.put(self.ref, "t.ppuw.tsv", b"")
