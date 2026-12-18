@@ -19,15 +19,18 @@ differences is logged as TRANSIENT when it ends within --grace checkpoints; othe
 run halts with a report (differing ranges with both values, CPU of both sides).
 
   python route_cmp.py <snes_cosim dir> --a-cmd CMD --b-cmd CMD [--a-env K=V ...]
-         [--b-env K=V ...] --max N [--grace G] [--dump-dir DIR] [--side-logs DIR]
+         [--b-env K=V ...] --max N [--port BASE] [--grace G] [--dump-dir DIR] [--side-logs DIR]
          [--watch ADDR,... --watch-range LO-HI]
 
-Exit code 0 when no live divergence outlasts the grace, 1 when the run halts on one.
+Exit code 0 when no live divergence outlasts the grace, 1 when the run halts on one, 2 on FATAL
+(also when a port is in use). Both sides are ended however the run ends (coord.py).
 """
 import argparse
 import os
 import sys
 import time
+
+from coord import check_ports, run_sides
 
 STACK_LO, STACK_HI = 0x1508, 0x15FF
 BEAM = set(range(0x0630, 0x0633)) | set(range(0xF230, 0xF233))
@@ -87,6 +90,8 @@ def main():
     ap.add_argument("--a-env", action="append", default=[])
     ap.add_argument("--b-env", action="append", default=[])
     ap.add_argument("--max", type=int, required=True, help="checkpoints (frames)")
+    ap.add_argument("--port", type=int, default=4500,
+                    help="port of A's co-sim server, B gets the next one")
     ap.add_argument("--grace", type=int, default=120,
                     help="longest run of live differences that still counts as transient")
     ap.add_argument("--dump-dir", default=".")
@@ -105,6 +110,11 @@ def main():
                     help="directory for the stdout/stderr of A and B (stderr_A.txt, "
                     "stderr_B.txt) instead of this process's output")
     args = ap.parse_args()
+    check_ports(args.port)
+    return run_sides(lambda: run(args))
+
+
+def run(args):
     watch = [int(x, 0) for x in args.watch.split(",") if x]
     subs = [k for k in args.subs.split(",") if k]
     sub_since = {k: None for k in subs}   # checkpoint since which the key differs
@@ -129,14 +139,14 @@ def main():
     if args.side_logs:
         os.makedirs(args.side_logs, exist_ok=True)
         sc.subprocess.Popen = popen_to("A")
-    a = sc.Side("A", 4500, args.a_cmd, 1, 0, args.a_env)
+    a = sc.Side("A", args.port, args.a_cmd, 1, 0, args.a_env)
     if args.side_logs:
         sc.subprocess.Popen = popen_to("B")
-    b = sc.Side("B", 4501, args.b_cmd, 1, 0, args.b_env)
+    b = sc.Side("B", args.port + 1, args.b_cmd, 1, 0, args.b_env)
     sc.subprocess.Popen = real_popen
     a.connect()
     b.connect()
-    print(f"connected: A:4500 B:4501, WRAM with the dead-stack rule "
+    print(f"connected: A:{args.port} B:{args.port + 1}, WRAM with the dead-stack rule "
           f"(${STACK_LO:04X}-${STACK_HI:04X} at or below S), grace {args.grace}", flush=True)
 
     t0 = time.time()

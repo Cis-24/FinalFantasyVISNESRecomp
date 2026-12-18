@@ -38,17 +38,48 @@
 # (e.g. "--watch 0x131E,0x47 --watch-range 3640-3700"), ROUTE_REUSE_INPUT=1 skips pass 1 when
 # its input log and log file exist. Logs: cosim_route1_<r>.txt and cosim_route_<r>.txt in
 # WS/work/logs.
+# COSIM_PORT=<base> (default 4500): A listens on it, B on the next port. Runs at the same time in
+# one workspace need base ports at least 2 apart; a port in use stops the script before it
+# touches any file. With another base than 4500 every directory, input log, log and route name
+# of the run ends in _p<base>, and A runs from a copy of its build (two instances in one
+# directory clash on the mod state); the copies (1.2 GB) stay until the next run on that port.
+# A run ends only the processes it started (coord.py). Exit code 2: wrong command line, port in
+# use, no build, or FATAL from the comparison.
 set -u
 GR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 WS="$(cd "$GR/.." && pwd)"
 W="$WS/work/cosim"
 LOGS="$WS/work/logs"
-mkdir -p "$W" "$LOGS"
 cd "$GR"
-mode=${1:-help}
 
+usage() {
+  [ $# -eq 0 ] || echo "cosim.sh: $*" >&2
+  echo "usage: cosim.sh build [a|b|ab] | gate1|gate2|gate3a|gate3b|gate4a|gate4b|avb|avbram [MAX]" \
+       "| route <route.txt> [MAX]" >&2
+  exit 2
+}
+# The command line is checked as a whole before the first side effect.
+mode=${1:-}; MAX=; PORT=${COSIM_PORT:-4500}
+case $mode in
+  build)
+    what=${2:-ab}
+    case $what in a|b|ab) ;; *) usage "unknown build target '$what'" ;; esac ;;
+  route)
+    # The route path is relative to GR (the cwd here) or absolute.
+    RT=${2:-}; MAX=${3:-}
+    [ -f "$RT" ] || usage "no route file '$RT'"
+    RT=$(realpath "$RT") ;;
+  gate1|gate2|gate3a|gate3b|gate4a|gate4b|avb|avbram) MAX=${2:-4000} ;;
+  "") usage ;;
+  *) usage "unknown mode '$mode'" ;;
+esac
+[[ $MAX =~ ^[0-9]*$ ]] || usage "MAX is not a number: '$MAX'"
+[[ $PORT =~ ^[1-9][0-9]{3,4}$ ]] && [ "$PORT" -le 65534 ] \
+  || usage "COSIM_PORT is not a port from 1000 to 65534: '$PORT'"
+
+mkdir -p "$W" "$LOGS"
 if [ "$mode" = build ]; then
-  what=${2:-ab}; rc=0
+  rc=0
   if [[ $what == *a* ]]; then
     if [ ! -f build-cosim/build.ninja ]; then
       cmake -S . -B build-cosim -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
@@ -73,29 +104,30 @@ if [ "$mode" = build ]; then
   exit $rc
 fi
 
-if [ "$mode" = route ]; then
-  # The route path is relative to GR (the cwd here) or absolute.
-  RT=${2:-}; MAX=${3:-}
-  [ -f "$RT" ] || { echo "usage: cosim.sh route <route.txt> [MAX]"; exit 2; }
-  RT=$(realpath "$RT")
-else
-  MAX=${2:-4000}
-fi
+python "$(cygpath -m "$GR/tools/ff6/cosim/coord.py")" --check-ports "$PORT" || exit 2
+TAG=; [ "$PORT" = 4500 ] || TAG=_p$PORT
+# stage <build dir> <dir>: a fresh copy of a co-sim build.
+stage() {
+  rm -rf "$2"; mkdir -p "$2"
+  cp -r "$1/FinalFantasyViSNESRecomp.exe" "$1/SDL3.dll" "$1/assets" "$2/" \
+    || { echo "no complete co-sim build in $1 (cosim.sh build a)"; exit 2; }
+}
 ROM=$(cygpath -m "${SNESRECOMP_ROM:-$WS/rom/Final Fantasy III (USA).sfc}")
-INI="$W/cosim.ini"
+INI="$W/cosim$TAG.ini"
 sed 's/^EnableAudio = 1/EnableAudio = 0/' validation/regress.ini > "$INI"
 # A_BUILD=<dir> runs A from another co-sim build (e.g. one with SNESRECOMP_ENABLE_TRACE=ON);
 # A2 always comes from build-cosim.
-EXE_A=$(cygpath -m "${A_BUILD:-$GR/build-cosim}/FinalFantasyViSNESRecomp.exe")
+DIR_A=${A_BUILD:-$GR/build-cosim}
+if [ -n "$TAG" ]; then stage "$DIR_A" "$W/a$TAG"; DIR_A="$W/a$TAG"; fi
+EXE_A=$(cygpath -m "$DIR_A/FinalFantasyViSNESRecomp.exe")
 EXE_B=$(cygpath -m "$W/ref-build/ff6_cosim_ref.exe")
 A="$EXE_A --no-launcher --rom '$ROM' --config '$(cygpath -m "$INI")'"
 B="$EXE_B '$ROM'"
 # Second A instance with its own exe directory: two instances in one directory clash on the
 # mod state ("mods: plan rejected: cannot write mod state", exit code 1).
-A2DIR="$W/a2"; rm -rf "$A2DIR"; mkdir -p "$A2DIR"
-cp -r build-cosim/FinalFantasyViSNESRecomp.exe build-cosim/SDL3.dll build-cosim/assets "$A2DIR/"
+A2DIR="$W/a2$TAG"; stage "$GR/build-cosim" "$A2DIR"
 A2="$(cygpath -m "$A2DIR/FinalFantasyViSNESRecomp.exe") --no-launcher --rom '$ROM' --config '$(cygpath -m "$INI")'"
-COORD="python $(cygpath -m "$GR/snesrecomp/tools/snes_cosim.py")"
+COORD="python $(cygpath -m "$GR/tools/ff6/cosim/coord.py") $(cygpath -m "$GR/snesrecomp/tools") --port $PORT"
 AENV=(--a-env SNES_COSIM_AUDIO=1)
 # Extra A-side environment for avb/avbram, e.g. COSIM_A_ENV="SNES_COSIM_ACCURATE_APU=1".
 for kv in ${COSIM_A_ENV:-}; do AENV+=(--a-env "$kv"); done
@@ -104,21 +136,16 @@ for kv in ${COSIM_B_ENV:-}; do BENV+=(--b-env "$kv"); done
 AAENV=(--a-env SNES_COSIM_AUDIO=1 --b-env SNES_COSIM_AUDIO=1)
 INJ=(--max 200 --inject ram:1000:255 --inject-at 20)
 # saves/save.srm is relative to the cwd: every run starts with empty SRAM.
-RUN="$W/run_$mode"; rm -rf "$RUN"; mkdir -p "$RUN"; cd "$RUN"
+RUN="$W/run_$mode$TAG"; rm -rf "$RUN"; mkdir -p "$RUN"; cd "$RUN"
 export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy
-LOG="$LOGS/cosim_$mode.txt"
-# The coordinator leaves its children running when it stops with FATAL; stop only co-sim
-# processes (exe paths under build-cosim or work/cosim).
-stop_cosim() {
-  powershell -NoProfile -Command "Get-Process | Where-Object { \$_.Path -match 'build-cosim|work\\\\cosim' } | Stop-Process -Force -Confirm:\$false" 2>/dev/null
-}
+LOG="$LOGS/cosim_$mode$TAG.txt"
 summary() {
   grep -a -e 'injected' -e 'no divergence' -e 'no UNMASKED' -e 'FIRST DIVERGENCE' -e 'that split' \
     -e 'AUDIT-FAIL' -e 'FATAL' -e 'clk/label' -e 'halted at' "$1" | head -8 | cut -c1-200
 }
 
 if [ "$mode" = route ]; then
-  r=$(basename "$RT" .txt)
+  r=$(basename "$RT" .txt)$TAG
   RC="$W/route_$r.txt"; IN="$W/input_$r.txt"; PK="$W/pokes_$r.txt"
   LOG1="$LOGS/cosim_route1_$r.txt"; LOG="$LOGS/cosim_route_$r.txt"
   grep -v -E '^[[:space:]]*dump([[:space:]]|$)' "$RT" > "$RC"
@@ -133,7 +160,6 @@ if [ "$mode" = route ]; then
     $COORD --a-cmd "$A $SCR" --b-cmd "$A2 $SCR" "${AAENV[@]}" \
       --a-env "FF6_COSIM_INPUT_LOG=$(cygpath -m "$IN")" \
       --a-env "FF6_COSIM_POKE_LOG=$(cygpath -m "$PK")" --stride 1 --max 1000000 > "$LOG1" 2>&1
-    stop_cosim
   fi
   END=$(grep -m1 -E -o 'script f=[0-9]+ (quit|until [0-9A-F]+ timed out)' "$LOG1")
   QF=$(echo "$END" | grep -o -E 'f=[0-9]+' | cut -c3-)
@@ -163,12 +189,11 @@ if [ "$mode" = route ]; then
   # transient.
   cd "$W"; rm -rf "$RUN"; mkdir -p "$RUN"; cd "$RUN"
   python "$(cygpath -m "$GR/tools/ff6/cosim/route_cmp.py")" \
-    "$(cygpath -m "$GR/snesrecomp/tools")" --a-cmd "$A $SCR" --b-cmd "$B" "${AENV[@]}" \
+    "$(cygpath -m "$GR/snesrecomp/tools")" --port "$PORT" --a-cmd "$A $SCR" --b-cmd "$B" "${AENV[@]}" \
     --b-env "FF6_REF_INPUT_FILE=$(cygpath -m "$IN")" \
     --b-env "FF6_REF_POKE_FILE=$(cygpath -m "$PK")" "${BENV[@]}" --max "$MAX" \
     --grace "${GRACE:-120}" ${ROUTE_CMP_ARGS:-} > "$LOG" 2>&1
   rc=$?
-  stop_cosim
   echo "route $r (A vs B, $MAX checkpoints) rc=$rc log=work/logs/cosim_route_$r.txt"
   grep -e 'LIVE' -e 'TRANSIENT' -e 'dead stack at' "$LOG" | head -12 | cut -c1-200
   grep -e '^  live:' -e 'cpu:' -e 'halted at' -e 'no live divergence' -e 'live divergence open' \
@@ -185,12 +210,8 @@ case $mode in
   gate4b) $COORD --a-cmd "$B" --b-cmd "$B" --stride 1 --max "$MAX" --audit 25 ;;
   avb)    $COORD --a-cmd "$A" --b-cmd "$B" "${AENV[@]}" "${BENV[@]}" --stride 1 --max "$MAX" ${COSIM_ARGS:-} ;;
   avbram) $COORD --a-cmd "$A" --b-cmd "$B" "${AENV[@]}" "${BENV[@]}" --stride 1 --max "$MAX" --compare ram ${COSIM_ARGS:-} ;;
-  *) echo "usage: cosim.sh build [a|b|ab] | gate1|gate2|gate3a|gate3b|gate4a|gate4b|avb|avbram [MAX]" \
-          "| route <route.txt> [MAX]"
-     exit 2 ;;
 esac > "$LOG" 2>&1
 rc=$?
-stop_cosim
-echo "$mode rc=$rc log=work/logs/cosim_$mode.txt"
+echo "$mode rc=$rc log=work/logs/cosim_$mode$TAG.txt"
 summary "$LOG"
 exit $rc

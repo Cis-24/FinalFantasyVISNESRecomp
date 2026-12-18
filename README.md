@@ -222,7 +222,8 @@ than mis-executing ten frames in.
   a sync before the next regen.
 - `tools/ff6/cosim/` builds the reference side of the co-simulation and
   drives the comparison (`cosim.sh`); the game side is the normal build
-  configured with `-DSNES_COSIM=ON`.
+  configured with `-DSNES_COSIM=ON`. Runs at the same time need different
+  base ports in `COSIM_PORT`.
 - `patches/snesrecomp/` documents the framework fixes this port depends on.
   The submodule points at a fork that carries them on the branch `ff6/patches`.
 - `docs/STATUS.md` is the running development log.
