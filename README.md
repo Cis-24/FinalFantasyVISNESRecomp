@@ -23,9 +23,11 @@ are also compared with a reference emulator.
 Work in progress; not yet playable from start to finish.
 
 - Boots to the title screen and runs the intro, the field (walking, doors,
-  map changes) and the main menu.
-- Battles are the current work. The first battle and two battles with the
-  player commands (Fight, Magic, Summon, Item, Steal, SwdTech, Throw, Tools,
+  map changes), the main menu and battles.
+- The world map (on foot, by chocobo and by airship) comes next; no route
+  covers it yet.
+- The first battle and two battles with the player commands
+  (Fight, Magic, Summon, Item, Steal, SwdTech, Throw, Tools,
   Blitz, Sketch, Slot, Dance; Lore, X-Magic, Morph, Revert, Runic, Capture,
   Jump, Control, Mimic, GP Rain, Rage, Row, Def) run through to the victory
   and back to the field. Further battle routes cover:
@@ -69,6 +71,8 @@ Work in progress; not yet playable from start to finish.
   animation script commands and entries that no attack uses, AI
   targets, conditions and effects that no monster script uses, and text,
   menu and graphics commands that no text, template or script contains.
+  One AI target (all fallen monsters) ran only before the last change to
+  the CPU timing; no current route is known to reach it.
 
 Validated routes (`validation/routes`): boot to title, new game to Narshe,
 field walk, menu tour, first battle, battle commands (two routes), field
@@ -202,15 +206,16 @@ than mis-executing ten frames in.
 
 The scripts below need what the build needs, plus `timeout` and `cygpath`,
 which every MSYS2 shell has, and the ROM: set `SNESRECOMP_ROM`, or keep it at
-`../rom/Final Fantasy III (USA).sfc`. They write logs, dumps and builds into
-one directory, by default `work/` in this repository (git-ignored), and
-replace its contents from run to run; `FF6_WORK` names another one.
+`../rom/Final Fantasy III (USA).sfc`. The game is built in `build/` and, for
+the co-simulation, in `build-cosim/`. Logs, dumps and intermediate files go
+to a git-ignored work directory inside this repository and are replaced from
+run to run; `FF6_WORK` names another place for it.
 
 - `bash tools/ff6/regress.sh --quick` runs the tests of the check and
   comparison tools (`python -m unittest discover -s tools/ff6/tests`), then
   regenerates, builds and runs the quick suite; `--full` runs every validated
-  route. Reference runs are not part of the repository; without them in
-  `ref/` of the work directory the reference comparison is skipped.
+  route. Reference runs are not part of the repository; without them the
+  reference comparison is skipped.
   `validation/reference.toml` names the checkpoints and kinds a route compares
   with its reference (`python tools/ff6/ref_scope.py <route>` prints them and
   fails on an entry that leaves a checkpoint of the route unaccounted for).
