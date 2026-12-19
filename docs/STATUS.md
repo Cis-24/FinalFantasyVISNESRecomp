@@ -3,7 +3,11 @@
 ## Phase
 Since 11-04 there is a new history: `main` consists of a single commit with the state of phase 8 (r05 still pending). Work happens directly on `main`, large changes go through a branch and a PR (working rules); phase branches are gone. The old history exists only locally under `archiv/main`, `archiv/phase/03-scaffold` to `archiv/phase/08-battle` and the tags `m04-first-build` to `m07-menu`; the commit IDs further down refer to it. Push none of it. Details: "Session end 11-04 (GitHub preparation)".
 
-Phase 7 (menu) completed: squash commit on `main`, tag `m07-menu` (11-02), intermediate states on `phase/07-menu`. Phase 8 (battle) starts on `phase/08-battle`. Result of phase 7: menu tour `r04` in the quick suite (0 ROM misses, 101/101 dumps equal to the reference, see "Menu dispatch list"), `r12_menu_scroll` checks list scrolling frame by frame (112/112 equal, see "Menu interrupts, window HDMA, list scrolling"), manual test passed (see "Manual menu test"). Phase 6: tag `m06-field` (39a8a3b, 11-01). Phase 5: squash commit 6ac334c, tag `m05-title` (10-29). Phase 4: tag m04-first-build (767d33a).
+Phase 8 (battle) completed: tag `m08-battle` (12-19), see "Battle milestone (12-19)". Next: the P3 issue groups, then phase 9 (world map and Mode 7).
+
+Phase 7 (menu) completed: squash commit on `main`, tag `m07-menu` (11-02), intermediate states on `phase/07-menu`. Phase 8 (battle) started on `phase/08-battle`. Result of phase 7: menu tour `r04` in the quick suite (0 ROM misses, 101/101 dumps equal to the reference, see "Menu dispatch list"), `r12_menu_scroll` checks list scrolling frame by frame (112/112 equal, see "Menu interrupts, window HDMA, list scrolling"), manual test passed (see "Manual menu test"). Phase 6: tag `m06-field` (39a8a3b, 11-01). Phase 5: squash commit 6ac334c, tag `m05-title` (10-29). Phase 4: tag m04-first-build (767d33a).
+
+Summary (12-19 midnight, battle milestone): the last step of phase 8. Before it: no dispatch miss in the last run (`work/suite48/rows.txt`, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05). Full suite without `--update` on `main`, with regen and build (`src/gen` unchanged `0c9303855295b144`): 2431 PASS, 0 FAIL, 22 SKIP in the route rows, 184 tool tests OK, 0 ROM misses and 0 tripwires in all 41 routes (`work/m08/rows.txt`). No code changed. Tag `m08-battle`. See "Battle milestone (12-19)".
 
 Summary (12-19 late night, ignore rules, issue #48): the P2 group "Repo-Schutz", the last one before the tag `m08-battle`. Before it: no dispatch miss in the last run (`work/gen27/rows.txt`, 0 ROM misses and 0 tripwires in r01, r03, r04, r05, r14 and r20). The finding holds and was too narrow; `.gitignore` now covers the file types a run writes as a whole, and a tool test compares it with the framework's writers. Quick suite in parts with regen and build (`src/gen` unchanged `0c9303855295b144`): 184 tool tests OK, 383 PASS, 0 FAIL, 0 SKIP, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05 (`work/suite48/rows.txt`). See "Ignore rules (12-19)".
 
@@ -912,6 +916,18 @@ Done 11-05: r05 misses resolved, r05 in `validation/routes` and `QUICK` (see "r0
 - **Issue #48:** confirmed. Besides the five kinds it names (`cgram.bin`, `oam.bin`, `regs.json`, `ppuw.tsv`, `info.json`) the old list also let through `dma.tsv`, `apu.tsv`, `gsu.tsv`, save states (`.sav`), save backups outside `saves/` (`.srm.bak`), frames (`.bmp`, `.raw`, `.ppm`), sound (`.wav`), crash dumps, logs and coverage captures. `.gitignore` now lists whole file types, and JSON files by the names their writers give them. No tracked file has such a type, and none was ever committed in the history on GitHub.
 - **Test:** `tools/ff6/tests/test_gitignore.py` asks git about the names the writers form, reads the dump kinds out of the framework's `state_dump.c` and `snesref/frontend.cpp` (a new kind there fails the test until it is ignored), and checks that no tracked file matches a rule. Against the old list it fails.
 - **Limits:** PNG files are not ignored (documentation may need them), so a screenshot of the game converted to PNG must be kept out by hand, and `git add -f` overrides every rule.
+
+## Battle milestone (12-19)
+- **Full suite:** 2431 PASS, 0 FAIL, 22 SKIP in the route rows, 184 tool tests OK, 0 ROM misses and 0 tripwires in all 41 routes; 22 SKIP rows are the routes with dumps outside their reference scope (`validation/reference.toml`). Tool tests, regen and build ran first (`work/m08/head.txt`), then every route on its own with the steps of `regress.sh`, its own copy of the exe and its own run directory, eight at a time (509 s for the routes, `work/m08/full.sh`).
+- **PLAN checks of phase 8:** (1) co-sim A vs B: not run again. The runs of 12-16 and 12-17 cover r05, r06 and r13 to r43 without a lasting divergence, r44 passed on 12-19. Since then `src/gen`, `recomp/` and the pin are the same, the commands of those routes did not change (only comment lines), and `src/main.c` only gained the default `config.ini` text. (2) Checkpoint dumps equal the reference within the reference scope; WRAM of r15 to r40 is mostly not compared (lag classes, see "Reference scope of the battle routes (12-18)"). (3) No tripwire.
+- **Known limits that go with the tag:** the two split classes of the co-sim that are avoided by route waits (PLAN, phase 8); r33's Chadarnook victory has no reference, since snes9x does not reach it; `AITarget_3d` (all dead monsters) is reached by no probed route under the new timing; no battle was played by hand for this milestone.
+
+## Session end 12-19 midnight (battle milestone)
+- Block: "Commit, Tag `m08-battle`" of phase 8.
+- State of the checkout: this repository on `main`, tag `m08-battle` on the commit of this entry (local, tags are not pushed); the submodule unchanged on `ff6/patches` (`a0e367312c28`). `build/` built from this tree (`src/gen` `0c9303855295b144`).
+- No running jobs.
+- Not versioned: `work/m08/` (the full suite with one process per route, its logs and exe copies).
+- Next step: the P3 issue groups of the PLAN, starting with "Aufräumen" (#17, #22, #43, #46), then phase 9.
 
 ## Session end 12-19 late night (ignore rules)
 - Block: the P2 group "Repo-Schutz" (issue #48). Result in "Ignore rules (12-19)" and the summary at the top.
