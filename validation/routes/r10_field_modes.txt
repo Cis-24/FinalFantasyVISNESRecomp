@@ -1,7 +1,7 @@
-# r10: Map-Tour fuer Field-HDMA, Farbmathe und Parallax (PLAN Phase 6). Einstieg wie r03, dann per poke
-# in Maps mit den Modi, die r02/r03 nicht erreichen ($0536 Parallax, $0540 Farbmathe; Tabelle aus MapProp).
-# Laden wie in entrance.asm: $1F64 Map, $1FC0/1 Position, $11FA = $80, $84 = 1. Keine Eingaben, die
-# Map-Events laufen auf beiden Seiten gleich. Schluessel $47: Zaehler ab LoadMap (field/init.asm:325).
+# r10: map tour for field HDMA, color math and parallax (PLAN phase 6). Entry as in r03, then by poke
+# into maps with the modes r02/r03 do not reach ($0536 parallax, $0540 color math; table from MapProp).
+# Loading as in entrance.asm: $1F64 map, $1FC0/1 position, $11FA = $80, $84 = 1. No inputs, the
+# map events run the same on both sides. Key $47: counter from LoadMap on (field/init.asm:325).
 until 0019 == 09 6000
 wait 60
 press a 2
@@ -27,9 +27,9 @@ press a 2
 until16 00E5 == 0000 3000
 until 00E7 == CA 100
 wait 60
-# $45/$46: Frame- und VBlank-Zaehler seit Reset (notes/field-ram.txt:26-27). Die Ladephasen vor dieser
-# Stelle sind im Recomp wenige Frames kuerzer. Beide Seiten setzen sie hier einmal gleich; alles, was
-# danach am Frame-Zaehler haengt (BG2-Welle, Tile- und Palettenanimation), ist dann vergleichbar.
+# $45/$46: frame and VBlank counters since reset (notes/field-ram.txt:26-27). The loading phases before this
+# point are a few frames shorter in the recomp. Both sides set them equal here once; everything after that
+# which depends on the frame counter (BG2 wave, tile and palette animation) can then be compared.
 poke 0045 0000
 # par 1
 poke 1FC0 0A0A
@@ -252,7 +252,7 @@ poke 10D1 0000
 poke 053B 00
 wait 9
 dump m00e
-# col 6, BG2 wellig
+# col 6, wavy BG2
 poke 1FC0 0A0A
 poke 11FA 80
 poke 1F64 3D01
@@ -330,7 +330,7 @@ poke 10D1 0000
 poke 053B 00
 wait 9
 dump m12a
-# col 11, BG2 wellig
+# col 11, wavy BG2
 poke 1FC0 0A0A
 poke 11FA 80
 poke 1F64 5F01

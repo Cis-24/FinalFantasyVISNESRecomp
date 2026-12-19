@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Prueft einen Routenlauf gegen validation/expected/<route>.toml (Teil von regress.sh).
+"""Checks a route run against validation/expected/<route>.toml (part of regress.sh).
 
-Aufruf: python tools/ff6/regress_check.py <route> <run_dir> <run_log> <miss_counts.json>
+Usage: python tools/ff6/regress_check.py <route> <run_dir> <run_log> <miss_counts.json>
         [--update]
 
-Geprueft werden:
-  - Skript-Ereignisse (`script f=...`-Zeilen des Laufs: until-Frames, dumps, quit),
+Checked are:
+  - script events (`script f=...` lines of the run: until frames, dumps, quit),
   - SHA-256 of every dump file (wram/vram/cgram/oam/sram/fb.bgrx) as the run wrote it. The masks of
     validation/masks.toml explain differences from the reference and play no part here (issue #10):
     a run is deterministic (validation/regress.ini), so not one byte of its own dumps may change.
   - the miss counts of miss_report.py (miss_counts.json in the run directory, issue #35). Changed
     counts are only reported; the exit code of miss_report.py decides on ROM misses. A missing or
     incomplete file fails, and --update then writes nothing.
-Ausgabe: Tabellenzeilen fuer regress.sh. Exit 1 bei abweichenden Ereignissen/Hashes.
---update schreibt die Erwartung neu; die Aenderung braucht einen begruendeten Eintrag
-in validation/CHANGELOG.md.
+Output: table rows for regress.sh. Exit 1 on different events or hashes.
+--update rewrites the expectation; the change needs an entry with a reason in
+validation/CHANGELOG.md.
 """
 import argparse, hashlib, json, os, sys, tomllib
 
@@ -78,7 +78,7 @@ def write_expected(path, route, ev, hashes, miss):
                 "# Hashes: SHA-256 of the dump files as the run wrote them, no masks.\n"
                 "# Change only with a justified entry in validation/CHANGELOG.md.\n")
         f.write("events = [\n" + "".join(f'  "{e}",\n' for e in ev) + "]\n")
-        f.write("\n[miss]  # nur gemeldet, nicht entscheidend\n")
+        f.write("\n[miss]  # only reported, not decisive\n")
         for k, v in miss.items():
             f.write(f"{k} = {v}\n")
         for tag, h in hashes.items():
@@ -99,29 +99,29 @@ def main():
     path = os.path.join(EXPECTED, f"{a.route}.toml")
     if a.update:
         if miss is None:
-            row(a.route, "Miss-Zahlen", "FAIL", why + ", expectation not rewritten")
+            row(a.route, "Miss counts", "FAIL", why + ", expectation not rewritten")
             sys.exit(1)
         os.makedirs(EXPECTED, exist_ok=True)
         write_expected(path, a.route, ev, hashes, miss)
-        row(a.route, "Erwartung", "NEU", os.path.relpath(path, GR).replace(os.sep, "/") +
-            " geschrieben (CHANGELOG-Eintrag noetig)")
+        row(a.route, "Expectation", "NEW", os.path.relpath(path, GR).replace(os.sep, "/") +
+            " written (needs a CHANGELOG entry)")
         return
     if not os.path.exists(path):
-        row(a.route, "Erwartung", "FAIL", "fehlt (erst --update, dann CHANGELOG)")
+        row(a.route, "Expectation", "FAIL", "missing (first --update, then CHANGELOG)")
         sys.exit(1)
     try:
         with open(path, "rb") as f:
             exp = tomllib.load(f)
     except tomllib.TOMLDecodeError as err:
-        row(a.route, "Erwartung", "FAIL", f"{os.path.relpath(path, GR)}: not valid TOML: {err}")
+        row(a.route, "Expectation", "FAIL", f"{os.path.relpath(path, GR)}: not valid TOML: {err}")
         sys.exit(1)
     bad = 0
     if ev == exp.get("events", []):
-        row(a.route, "Ereignisse", "PASS", "; ".join(ev[:2]) + (" ..." if len(ev) > 2 else ""))
+        row(a.route, "Events", "PASS", "; ".join(ev[:2]) + (" ..." if len(ev) > 2 else ""))
     else:
         bad += 1
-        row(a.route, "Ereignisse", "FAIL", f"erwartet {exp.get('events')}")
-        row("", "", "", f"bekommen {ev}")
+        row(a.route, "Events", "FAIL", f"expected {exp.get('events')}")
+        row("", "", "", f"got {ev}")
     exp_dumps = exp.get("dump", {})
     for tag in sorted(set(hashes) | set(exp_dumps)):
         got, want = hashes.get(tag, {}), exp_dumps.get(tag, {})
@@ -129,16 +129,16 @@ def main():
         if diff:
             bad += 1
         row(a.route, f"Hashes {tag}", "FAIL" if diff else "PASS",
-            ("abweichend: " + ", ".join(diff)) if diff else ", ".join(got))
+            ("different: " + ", ".join(diff)) if diff else ", ".join(got))
     if miss is None:
-        row(a.route, "Miss-Zahlen", "FAIL", why)
+        row(a.route, "Miss counts", "FAIL", why)
         sys.exit(1)
     want_miss = exp.get("miss", {})
     changed = [f"{k} {want_miss.get(k)}->{miss.get(k)}" for k in sorted(set(miss) | set(want_miss))
                if miss.get(k) != want_miss.get(k)]
-    row(a.route, "Miss-Zahlen", "INFO" if changed else "PASS",
-        ("geaendert: " + ", ".join(changed)) if changed else
-        f"ROM {miss.get('rom')}, geduldet {miss.get('allowlist')}, WRAM {miss.get('wram')}")
+    row(a.route, "Miss counts", "INFO" if changed else "PASS",
+        ("changed: " + ", ".join(changed)) if changed else
+        f"ROM {miss.get('rom')}, tolerated {miss.get('allowlist')}, WRAM {miss.get('wram')}")
     sys.exit(1 if bad else 0)
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Miss-Report: wrappt tier2_ingest.py --json fuer einen Lauf.
+"""Miss report: wraps tier2_ingest.py --json for one run.
 
-Aufruf: python tools/ff6/miss_report.py work/run/<r> [--top N] [--capture-dir DIR]
+Usage: python tools/ff6/miss_report.py work/run/<r> [--top N] [--capture-dir DIR]
 
 Reads the coverage captures (*.json/*.jsonl) from the run directory. Without captures there
 it fails, unless --capture-dir names where to take the newest session from; that session is
@@ -9,11 +9,10 @@ then copied into the run directory. Interactive sessions write to
 %LOCALAPPDATA%/snesrecomp-coverage/finalfantasyvi. There is no implicit fallback: a run that
 wrote no capture must not get the report of another session.
 
-Ausgabe: Top-N ROM-Misses (Adresse, Symbol,
-M/X, Grund, Treffer) und eine Zusammenfassung. Ziele in WRAM (7E/7F) gehoeren zur
-Allowlist (RAM-Code laeuft im Interpreter) und werden nur gezaehlt. ROM-Misses aus
-validation/miss_allowlist.toml (Ziel + M/X, je mit Begruendung) werden getrennt gelistet.
-Exit 1, solange nicht geduldete ROM-Misses uebrig sind.
+Output: the top N ROM misses (address, symbol, M/X, reason, hits) and a summary. Targets in
+WRAM (7E/7F) belong to the allowlist (RAM code runs in the interpreter) and are only counted.
+ROM misses in validation/miss_allowlist.toml (target + M/X, each with a reason) are listed apart.
+Exit 1 as long as ROM misses that are not tolerated remain.
 
 With --log <stderr log of the run>: also lists the skipped dispatches the runtime reports
 there, one line per site on its first hit: `[dispatch-oob]` (a dispatch value missing from
@@ -89,7 +88,7 @@ def skipped_dispatches(lines):
 
 
 def ensure_captures(run_dir, capture_dir):
-    # Capture-Name endet auf _s<Nummer>; ohne die Ziffer passen auch Dump-Tags (back_south.info.json)
+    # A capture name ends in _s<number>; without the digit dump tags match too (back_south.info.json)
     found = sorted(glob.glob(os.path.join(run_dir, "*_s[0-9]*.json")))
     if found:
         return [os.path.basename(p) for p in found]
@@ -121,12 +120,12 @@ def main():
         os.remove(counts)
     allow = load_allowlist()
     caps = ensure_captures(run_dir, a.capture_dir)
-    # Relativ aufrufen: Windows-Python kann die Pfade sonst nicht immer oeffnen.
+    # Called with relative paths: Windows Python cannot always open them otherwise.
     r = subprocess.run([sys.executable, "-I", INGEST, "--json", "--program-manifest",
                         os.path.relpath(MANIFEST, run_dir)] + caps,
                        cwd=run_dir, capture_output=True, text=True)
     if r.returncode:
-        sys.exit("miss_report: tier2_ingest fehlgeschlagen:\n" + r.stderr[-1500:])
+        sys.exit("miss_report: tier2_ingest failed:\n" + r.stderr[-1500:])
     d = json.loads(r.stdout)
     with open(os.path.join(run_dir, "ingest.json"), "w") as f:
         f.write(r.stdout)
@@ -139,15 +138,15 @@ def main():
         json.dump({"discoveries": len(disc), "rom": len(rom), "allowlist": len(allowed), "wram": len(ram),
                    "interpreted": d["interpreted_instructions"]}, f)
     print(f"Captures: {', '.join(caps)}")
-    print(f"Interpretiert: {d['interpreted_instructions']} Instr., {d['interpreted_guest_cycles']} Zyklen")
+    print(f"Interpreted: {d['interpreted_instructions']} instr., {d['interpreted_guest_cycles']} cycles")
     for w in d["warnings"]:
-        print("WARNUNG:", w)
-    print(f"Discoveries: {len(disc)} (ROM-Misses {len(rom)}, ROM-Allowlist {len(allowed)}, "
-          f"WRAM-Allowlist {len(ram)})")
+        print("WARNING:", w)
+    print(f"Discoveries: {len(disc)} (ROM misses {len(rom)}, ROM allowlist {len(allowed)}, "
+          f"WRAM allowlist {len(ram)})")
     syms = load_symbols()
     for x in allowed:
         t = int(x["target_pc24"], 16)
-        print(f"  geduldet: {x['target_pc24']} {syms.get(t, '?'):<20} {x['entry_mx']} "
+        print(f"  tolerated: {x['target_pc24']} {syms.get(t, '?'):<20} {x['entry_mx']} "
               f"- {allow[(t, x['entry_mx'])]['reason']}")
     reasons = {}
     for x in rom:
@@ -155,12 +154,12 @@ def main():
         reasons[k] = reasons.get(k, 0) + 1
     for (fr, sk), n in sorted(reasons.items()):
         print(f"  {fr} / {sk}: {n}")
-    print(f"Top {min(a.top, len(rom))} ROM-Misses:")
+    print(f"Top {min(a.top, len(rom))} ROM misses:")
     for x in rom[:a.top]:
         t = int(x["target_pc24"], 16)
         print(f"  {x['target_pc24']} {syms.get(t, '?'):<28} {x['entry_mx']} "
               f"E{x['emulation']} {x['site_kind']:<8} hits={x['observed_hits']} "
-              f"von {x['site_pc24']}")
+              f"from {x['site_pc24']}")
     skipped = []
     if a.log:
         with open(a.log, encoding="utf-8", errors="replace") as f:

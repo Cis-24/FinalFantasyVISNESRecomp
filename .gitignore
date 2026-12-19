@@ -24,15 +24,15 @@
 /keybinds.ini
 /config.ini
 /input.ini
-# Ebenso: Absturz-/Laufbericht, Mod-Auswahl (MOD_AUTHORING.md: "do not distribute"),
-# snesref-Audio, wenn aus der Repo-Wurzel gestartet.
+# Likewise: crash and run report, mod selection (MOD_AUTHORING.md: "do not distribute"),
+# snesref audio when started from the repo root.
 /last_run_report.json
 /mods/preloaded/state.toml
 /snesref_audio.wav
 
 .DS_Store
 
-# FF6-Recomp: Scratch, Authority, Laufdaten (ROM-abgeleitet oder maschinenspezifisch)
+# FF6 recomp: scratch, authority, run data (derived from the ROM or specific to one machine)
 /work/
 *.authority.json
 /validation/out/
@@ -64,7 +64,7 @@ tier2_*.json
 crash_report_*.json
 finalfantasyvi_*.json
 
-# Lokale Coverage-Captures und die daraus erzeugte Recipe (regen.sh)
+# Local coverage captures and the recipe made from them (regen.sh)
 /recomp/coverage/
 /recomp/generate.toml
 __pycache__/

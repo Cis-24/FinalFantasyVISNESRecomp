@@ -77,7 +77,7 @@ class Layout:
 class SymbolsSyncTest(Layout, unittest.TestCase):
     def test_overrides_win_and_the_head_stays(self):
         out = self.tool("symbols_sync.py")
-        self.assertIn("aktualisiert (3 Funktionen)", out)
+        self.assertIn("updated (3 functions)", out)
         text, funcs = self.symbols()
         self.assertTrue(text.startswith(HEAD))
         self.assertEqual(funcs[(0xc0, "1000")], {"name": "Alpha", "addr": "1000", "bank": 0xc0, "entry_m": 1,
@@ -90,7 +90,7 @@ class SymbolsSyncTest(Layout, unittest.TestCase):
 
     def test_a_second_run_changes_nothing(self):
         self.tool("symbols_sync.py")
-        self.assertIn("unveraendert", self.tool("symbols_sync.py"))
+        self.assertIn("unchanged", self.tool("symbols_sync.py"))
 
 
 class PromoteMissesTest(Layout, unittest.TestCase):

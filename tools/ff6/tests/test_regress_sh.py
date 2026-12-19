@@ -33,7 +33,7 @@ sys.exit(int(__import__("os").environ.get("FAKE_MISS_RC", "0")))
 CHECK = """import os, sys
 with open(os.environ["FAKE_CALLS"], "a") as f:
     f.write(" ".join(sys.argv[1:]) + "\\n")
-print(f"{sys.argv[1]:<16} Ereignisse       PASS")
+print(f"{sys.argv[1]:<16} Events           PASS")
 """
 
 # compare_dumps.py and compare_ppuw.py: record the call, pass.
@@ -142,7 +142,7 @@ class RegressShTest(unittest.TestCase):
     def test_run_without_capture_fails_and_is_not_updated(self):
         rc, out, calls = self.run_suite(FAKE_CAPTURE=0)
         self.assertEqual(rc, 1, out)
-        self.assertRegex(out, r"Miss-Report\s+FAIL\s+no coverage capture")
+        self.assertRegex(out, r"Miss report\s+FAIL\s+no coverage capture")
         self.assertNotIn("--update", calls[0])
 
     def test_tripwire_blocks_the_update(self):
@@ -154,7 +154,7 @@ class RegressShTest(unittest.TestCase):
     def test_rom_misses_block_the_update(self):
         rc, out, calls = self.run_suite(FAKE_MISS_RC=1)
         self.assertEqual(rc, 1, out)
-        self.assertRegex(out, r"Miss-Report\s+FAIL\s+rc=1")
+        self.assertRegex(out, r"Miss report\s+FAIL\s+rc=1")
         self.assertNotIn("--update", calls[0])
 
     def test_bad_route_line_fails_before_the_run(self):
@@ -163,21 +163,21 @@ class RegressShTest(unittest.TestCase):
         (self.gr / "validation" / "routes" / "r01_test.txt").write_text("poke 00BE 109\nquit\n")
         rc, out, calls = self.run_suite()
         self.assertEqual(rc, 1, out)
-        self.assertRegex(out, r"Skript\s+FAIL\s+route_check: 1 file\(s\), 1 finding\(s\)")
+        self.assertRegex(out, r"Script\s+FAIL\s+route_check: 1 file\(s\), 1 finding\(s\)")
         self.assertFalse(self.game_ran(), out)
         self.assertEqual(calls, [])
 
     def test_clean_route_passes_the_check(self):
         rc, out, _ = self.run_suite()
         self.assertEqual(rc, 0, out)
-        self.assertRegex(out, r"Skript\s+PASS")
+        self.assertRegex(out, r"Script\s+PASS")
         self.assertTrue(self.game_ran())
 
     def test_host_script_message_is_a_tripwire(self):
         # The host prints `script: unknown command` and goes on without the line.
         rc, out, calls = self.run_suite(FAKE_SCRIPT_MSG=1)
         self.assertEqual(rc, 1, out)
-        self.assertRegex(out, r"Tripwires\s+FAIL\s+1 Meldungen")
+        self.assertRegex(out, r"Tripwires\s+FAIL\s+1 messages")
         self.assertNotIn("--update", calls[0])
 
     def test_route_without_scope_compares_every_dump(self):
@@ -194,20 +194,20 @@ class RegressShTest(unittest.TestCase):
         rc, out, _ = self.run_suite(FAKE_DUMPS="a b")
         self.assertEqual(rc, 0, out)
         self.assertEqual(self.compared(), ["compare_dumps.py a --route r01 --kinds vram,fb"])
-        self.assertRegex(out, r"Referenz\s+SKIP\s+1 dumps outside the reference scope")
+        self.assertRegex(out, r"Reference\s+SKIP\s+1 dumps outside the reference scope")
 
     def test_scoped_ppu_writes_missing_in_the_reference_fail(self):
         self.with_reference(SCOPE.replace("ppuw = []", 'ppuw = ["a"]'))
         rc, out, _ = self.run_suite(FAKE_DUMPS="a b")
         self.assertEqual(rc, 1, out)
-        self.assertRegex(out, r"PPU-Writes a\s+FAIL\s+reference scope names it")
+        self.assertRegex(out, r"PPU writes a\s+FAIL\s+reference scope names it")
 
     def test_malformed_scope_fails_and_compares_nothing(self):
         # Dump b is neither compared nor skipped: a changed route must not quietly drop a comparison.
         self.with_reference(SCOPE.replace('b = "differs"\n', ""))
         rc, out, _ = self.run_suite(FAKE_DUMPS="a b")
         self.assertEqual(rc, 1, out)
-        self.assertRegex(out, r"Referenzumfang\s+FAIL\s+ref_scope: r01_test: dumps neither compared nor skipped")
+        self.assertRegex(out, r"Reference scope\s+FAIL\s+ref_scope: r01_test: dumps neither compared nor skipped")
         self.assertEqual(self.compared(), [])
 
 

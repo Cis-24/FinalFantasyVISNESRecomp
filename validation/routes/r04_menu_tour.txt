@@ -1,14 +1,14 @@
-# r04: Menue-Tour (PLAN Phase 7): jedes Untermenue oeffnen und schliessen, Item und Magie benutzen, Ausruestung und
-# Relic wechseln, Config aendern, Reihenfolge, Speichern, Shops, Final Order, Colosseum, Party, Laden nach Reset.
-# Einstieg wie r03. Inventar und Skill-Listen per poke, weil das Spiel an dieser Stelle fast nichts davon hat; die
-# Menues selbst laufen danach nur ueber Tasten. Schluessel: $26 Menuezustand (menu_const.inc MENU_STATE), $4B Cursor.
-# Dumps nie in Ueberblendungen ($26 = 00/01/02), dort rundet die Helligkeit anders (STATUS, compare_dumps --fb-tol).
-# Im Menue wartet die Route nie auf Frames, sondern auf $CF: Das Menue zaehlt dort seine Hauptschleifen-Durchlaeufe
-# (menu_common.asm:3432), und daran haengen Eingaben und Animationen. Rechnet eine Seite ueber eine Frame-Grenze (Lag),
-# trifft ein fester Abstand in Frames auf beiden Seiten verschiedene Durchlaeufe. Die Staende misst work/r04_rekey.py
-# aus einem Referenzlauf; nach einem Umbau der Route neu messen.
-# $45-$47 und die Spielzeit werden vor dem Oeffnen auf beiden Seiten gleich gesetzt: Ladephasen dauern verschieden
-# lang, und die Magie-Liste verzweigt auf das unterste Bit der Spielzeit (field_menu.asm:2365).
+# r04: menu tour (PLAN phase 7): open and close every submenu, use an item and magic, change equipment and
+# relics, change the config, order, save, shops, Final Order, Colosseum, party, load after a reset.
+# Entry as in r03. Inventory and skill lists by poke, because the game has almost none of it at this point; the
+# menus themselves then run on keys only. Keys: $26 menu state (menu_const.inc MENU_STATE), $4B cursor.
+# Never a dump during a fade ($26 = 00/01/02), where the brightness rounds differently (STATUS, compare_dumps --fb-tol).
+# In the menu the route never waits for frames but for $CF: the menu counts the passes of its main loop there
+# (menu_common.asm:3432), and inputs and animations depend on them. When one side computes across a frame border (lag),
+# a fixed distance in frames meets different passes on the two sides. work/r04_rekey.py measures the values
+# from a reference run; measure again after a change to the route.
+# $45-$47 and the game time are set equal on both sides before the menu opens: loading phases take a different
+# time, and the magic list branches on the lowest bit of the game time (field_menu.asm:2365).
 until 0019 == 09 6000
 wait 60
 press a 2
@@ -36,7 +36,7 @@ press a 2
 until16 00E5 == 0000 3000
 until 00E7 == CA 100
 wait 60
-# Testdaten: Inventar, Lebenspunkte, Befehle, Skill-Listen, Speicherpunkt-Flag
+# Test data: inventory, hit points, commands, skill lists, save point flag
 until 106A == 21 60
 poke 0045 000000
 poke 021B 00000000
@@ -59,7 +59,7 @@ poke 00CF 0000
 until16 00CF == 0002 600
 dump main
 
-# Item: Tonic auf Terra
+# Item: Tonic on Terra
 until16 00CF == 0002 600
 press a 2
 until 0026 == 08 120
@@ -82,7 +82,7 @@ press b 2
 until 0026 == 08 120
 until16 00CF == 00A8 600
 dump item_back
-# Tausch Tonic <-> Rename Card
+# Swap Tonic <-> Rename Card
 until16 00CF == 00A8 600
 press a 2
 until 0026 == 19 30
@@ -93,7 +93,7 @@ press a 2
 until 0026 == 08 30
 until16 00CF == 00CD 600
 dump item_moved
-# Optionen: Arrange, Rare
+# Options: Arrange, Rare
 until16 00CF == 00CD 600
 press b 2
 until 0026 == 17 30
@@ -117,13 +117,13 @@ dump item_rare
 until16 00CF == 0130 600
 press b 2
 until 0026 == 17 30
-# Zurueck zur Liste, Rename Card benutzen (Namenseingabe)
+# Back to the list, use Rename Card (name entry)
 until16 00CF == 013F 600
 press a 2
 until 0026 == 08 30
 until16 00CF == 0156 600
 dump item_list2
-# Rename Card an erster Stelle: Namenseingabe fuer Terra
+# Rename Card in first place: name entry for Terra
 until16 00CF == 0156 600
 press a 2
 until 0026 == 19 30
@@ -147,7 +147,7 @@ until 0026 == 05 300
 until16 00CF == 01F6 600
 dump main_rename
 
-# Skills: Cursor startet auf Magic
+# Skills: the cursor starts on Magic
 until16 00CF == 01F6 600
 press down 2
 until 004B == 01 20
@@ -166,7 +166,7 @@ press a 2
 until 0026 == 1A 60
 until16 00CF == 0249 600
 dump skills_magic
-# Cure auf Terra
+# Cure on Terra
 poke 1609 1000
 until16 00CF == 024B 600
 press a 2
@@ -245,7 +245,7 @@ dump skills_lore
 until16 00CF == 03B7 600
 press b 2
 until 0026 == 0A 60
-# Naechster Charakter (Biggs): Rage, Dance
+# Next character (Biggs): Rage, Dance
 until16 00CF == 03C6 600
 press r 2
 until 0026 == 0A 120
@@ -285,7 +285,7 @@ until 0026 == 05 120
 until16 00CF == 0487 600
 dump main_skills
 
-# Equip: Dirk anlegen, Optimum, Remove, Empty, Optimum (der Hauptmenue-Cursor startet wieder oben)
+# Equip: put on Dirk, Optimum, Remove, Empty, Optimum (the main menu cursor starts at the top again)
 until16 00CF == 0487 600
 press down 2
 until16 00CF == 0490 600
@@ -353,7 +353,7 @@ dump equip_biggs
 until16 00CF == 0596 600
 press b 2
 until 0026 == 05 120
-# Empty und Optimum
+# Empty and Optimum
 until16 00CF == 05BF 600
 press down 2
 until16 00CF == 05C8 600
@@ -386,7 +386,7 @@ dump equip_optimum2
 until16 00CF == 064E 600
 press b 2
 until 0026 == 05 120
-# Ausruestung aller: Equip, Charakterwahl, links
+# Equipment of all: Equip, character selection, left
 until16 00CF == 0677 600
 press down 2
 until16 00CF == 0680 600
@@ -407,7 +407,7 @@ until16 00CF == 06C8 600
 press b 2
 until 0026 == 05 120
 
-# Relic: Sprint Shoes anlegen, wieder abnehmen
+# Relic: put on Sprint Shoes, take them off again
 until16 00CF == 06F1 600
 press down 2
 until16 00CF == 06FA 600
@@ -460,7 +460,7 @@ until16 00CF == 07C2 600
 press b 2
 until 0026 == 05 300
 
-# Status, naechster Charakter
+# Status, next character
 until16 00CF == 07EB 600
 press down 2
 until16 00CF == 07F4 600
@@ -488,7 +488,7 @@ until 0026 == 05 120
 until16 00CF == 0883 600
 dump main_status
 
-# Config: Bat.Speed aendern, Cmd.Set auf Short mit Befehlsanordnung, Controller auf Multiple, Seite 2
+# Config: change Bat.Speed, Cmd.Set to Short with command arrangement, Controller to Multiple, page 2
 until16 00CF == 0883 600
 press down 2
 until16 00CF == 088C 600
@@ -552,7 +552,7 @@ dump char_ctrl
 until16 00CF == 09BD 600
 press b 2
 until 0026 == 0E 120
-# Seite 2: Mag.Order, Window, Color
+# Page 2: Mag.Order, Window, Color
 until16 00CF == 09E6 600
 press down 2
 until 0026 == 50 10
@@ -587,7 +587,7 @@ until 0026 == 05 120
 until16 00CF == 0A99 600
 dump main_config
 
-# Order: Reihe wechseln, Plaetze tauschen
+# Order: change the row, swap places
 until16 00CF == 0A99 600
 press left 2
 until 0026 == 0F 120
@@ -617,7 +617,7 @@ until 0026 == 05 120
 until16 00CF == 0B40 600
 dump main_order
 
-# Save: leerer Slot speichert sofort, danach Abfrage beim Ueberschreiben
+# Save: an empty slot saves at once, then the question when overwriting
 until16 00CF == 0B40 600
 press down 2
 until16 00CF == 0B49 600
@@ -637,7 +637,7 @@ until 0026 == 14 200
 until16 00CF == 0B9F 600
 dump save
 until16 00CF == 0B9F 600
-# Die Spielzeit zaehlt Frames, die Sekunden landen im SRAM: vor dem Speichern gleich setzen
+# The game time counts frames and its seconds go to SRAM: set it equal before saving
 poke 021B 00000000
 press a 2
 until 0026 == 53 30
@@ -645,7 +645,7 @@ until 0026 == 14 300
 until16 00CF == 0BC8 600
 dump save_saved
 until16 00CF == 0BC8 600
-# Die Spielzeit zaehlt Frames, die Sekunden landen im SRAM: vor dem Speichern gleich setzen
+# The game time counts frames and its seconds go to SRAM: set it equal before saving
 poke 021B 00000000
 press a 2
 until 0026 == 16 300
@@ -662,7 +662,7 @@ until 0026 == 05 300
 until16 00CF == 0C43 600
 dump main_save
 
-# Menue schliessen, Rueckkehr aufs Field
+# Close the menu, return to the field
 until16 00CF == 0C43 600
 press b 2
 wait 60
@@ -674,9 +674,9 @@ poke 053B 00
 wait 9
 dump field_back
 
-# Shops: Start per Event-PC auf echte ROM-Skripte (shop_menu + return), Aufbau wie OpenMainMenu "Tent"
-# (field/menu.asm:242-274): $E5-$E7 PC, $E8/$E9 Stackzeiger, $05F4 Ruecksprung, $0594 NoEvent, $05C7 Tiefe.
-# Figaro-Items: CA:67BA
+# Shops: started by event PC on real ROM scripts (shop_menu + return), set up like OpenMainMenu "Tent"
+# (field/menu.asm:242-274): $E5-$E7 PC, $E8/$E9 stack pointer, $05F4 return, $0594 NoEvent, $05C7 depth.
+# Figaro items: CA:67BA
 poke 05F4 BA67CA
 poke 0594 0000CA
 poke 05C7 01
@@ -739,7 +739,7 @@ poke 10D1 0000
 poke 053B 00
 wait 9
 dump field_shop
-# South-Figaro-Waffen: CA:7866, zeigt die Ausruestbarkeit je Charakter
+# South Figaro weapons: CA:7866, shows per character whether an item can be equipped
 poke 05F4 6678CA
 poke 0594 0000CA
 poke 05C7 01
@@ -772,9 +772,9 @@ poke 053B 00
 wait 9
 dump field_shop2
 
-# Final Order, Colosseum, Party: kurzes Event im WRAM, weil die ROM-Skripte davor und danach Szenen spielen.
-# $7E:1FF7 (letzte freien Bytes der Spieldaten, in allen Dumps 0). Nicht Bank $7F: Das Laden der Map loescht sie,
-# der Event-PC liefe beim Ruecksprung durch Nullen und ueberschriebe den WRAM (auf beiden Seiten).
+# Final Order, Colosseum, party: a short event in WRAM, because the ROM scripts play scenes before and after them.
+# $7E:1FF7 (last free bytes of the game data, 0 in every dump). Not bank $7F: loading the map clears it, and
+# on its return the event PC would run through zeros and overwrite WRAM (on both sides).
 # order_menu, return
 poke 1FF7 9DFE
 poke 05F4 F71F7E
@@ -889,7 +889,7 @@ poke 053B 00
 wait 9
 dump field_party
 
-# Reset und Spielstand laden: Das SRAM aus dem Save-Schritt bleibt erhalten, das Titelbild fuehrt ins Lademenue
+# Reset and load the save: the SRAM from the save step remains, the title screen leads to the load menu
 reset
 wait 100
 until 0019 == 09 6000

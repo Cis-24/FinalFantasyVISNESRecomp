@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Heisse Funktionen: wo der Interpreter in den Routen wirklich laeuft (PLAN Phase 6, COVERAGE_FEEDBACK.md).
+"""Hot functions: where the interpreter really runs in the routes (PLAN phase 6, COVERAGE_FEEDBACK.md).
 
-Aufruf: python tools/ff6/hot_report.py <lauf-verzeichnis>... [--top N] [--json DATEI]
+Usage: python tools/ff6/hot_report.py <run directory>... [--top N] [--json FILE]
 
-Liest aus jedem Lauf die `costs` des Coverage-Captures (exklusive Instruktionen und Gastzyklen je PC, M/X)
-und ordnet sie ueber recomp/symbols.toml Funktionen zu. WRAM-Code (7E/7F) wird getrennt gezaehlt, er bleibt
-per Konstruktion im Interpreter. Fuer jede ROM-Funktion nennt der Bericht den Stand im Programm-Manifest
-(`src/gen/program_manifest.json`): die gesehene Eintrittsvariante und, falls sie nicht AOT ist, den Grund.
-Der Bericht aendert nichts; er ist die Arbeitsliste fuer `emit = true`.
+Reads the `costs` of the coverage capture of each run (exclusive instructions and guest cycles per PC, M/X)
+and assigns them to functions through recomp/symbols.toml. WRAM code (7E/7F) is counted apart, it stays in
+the interpreter by construction. For each ROM function the report names the state in the program manifest
+(`src/gen/program_manifest.json`): the entry variant seen and, if it is not AOT, the reason.
+The report changes nothing; it is the work list for `emit = true`.
 """
 import argparse, bisect, glob, json, os, sys, tomllib
 
@@ -28,11 +28,11 @@ def load_symbols():
 
 
 def load_captures(run_dir):
-    # Capture-Name endet auf _s<Nummer>; ohne die Ziffer passen auch Dump-Tags (back_south.info.json)
+    # A capture name ends in _s<number>; without the digit dump tags match too (back_south.info.json)
     found = sorted(glob.glob(os.path.join(run_dir, "*_s[0-9]*.json")))
     if not found:
-        sys.exit(f"hot_report: kein Capture in {run_dir}")
-    # Zeilen sind je Capture kumulativ; je Lauf zaehlt die letzte Session.
+        sys.exit(f"hot_report: no capture in {run_dir}")
+    # Lines are cumulative per capture; the last session of a run counts.
     with open(found[-1]) as f:
         return json.load(f), os.path.basename(found[-1])
 
@@ -76,8 +76,8 @@ def main():
             e["hot_pc"][pc] = e["hot_pc"].get(pc, 0) + cyc
 
     total_cyc = totals["rom"][1] + totals["ram"][1]
-    print(f"Laeufe: {', '.join(os.path.basename(os.path.normpath(r)) for r in a.runs)}")
-    print(f"Interpretierte Zyklen: {total_cyc}  ROM {totals['rom'][1]} ({100*totals['rom'][1]/max(total_cyc,1):.1f} %)"
+    print(f"Runs: {', '.join(os.path.basename(os.path.normpath(r)) for r in a.runs)}")
+    print(f"Interpreted cycles: {total_cyc}  ROM {totals['rom'][1]} ({100*totals['rom'][1]/max(total_cyc,1):.1f} %)"
           f"  WRAM {totals['ram'][1]} ({100*totals['ram'][1]/max(total_cyc,1):.1f} %)")
     for k, v in per_run.items():
         s = v["rom"] + v["ram"]
@@ -88,9 +88,9 @@ def main():
         with open(MANIFEST, encoding="utf-8") as f:
             nodes = json.load(f)["nodes"]
 
-    # Ein PC gilt als "AOT vorhanden", wenn der kleinste AOT-Knoten ihn einschliesst. Die Spanne ist eine
-    # Naeherung; Tails weiten sie (C00008 reicht ueber ganz C0), deshalb zaehlen nur Knoten bis MAX_SPAN,
-    # und der Knoten steht im Bericht und im JSON.
+    # A PC counts as "AOT present" when the smallest AOT node encloses it. The span is an approximation;
+    # tails widen it (C00008 reaches over all of C0), so only nodes up to MAX_SPAN count, and the
+    # report and the JSON name the node.
     aot = sorted((n["min_pc24"], n["max_pc24"], k) for k, n in nodes.items()
                  if n["disposition"] == "aot_eligible" and n.get("min_pc24") is not None)
     aot = [x for x in aot if x[2][0] in "CDEF" and x[1] - x[0] <= MAX_SPAN]
@@ -102,14 +102,14 @@ def main():
 
     rows = sorted(per_func.items(), key=lambda kv: -kv[1]["cycles"])
     out = []
-    class_cycles = {"aot": 0, "kein_aot": 0}
+    class_cycles = {"aot": 0, "no_aot": 0}
     for own, e in rows:
         name, emit = syms[own] if own is not None else ("?", "?")
         mx = max(e["mx"], key=e["mx"].get)
         hot = max(e["hot_pc"], key=e["hot_pc"].get)
         node = nodes.get(f"{own:06X}:{mx}") if own is not None else None
         cov = covering(hot)
-        cls = "aot" if cov else "kein_aot"
+        cls = "aot" if cov else "no_aot"
         class_cycles[cls] += e["cycles"]
         out.append({"addr": f"{own:06X}" if own is not None else None, "name": name, "emit": emit,
                     "cycles": e["cycles"], "insns": e["insns"], "mx": e["mx"], "runs": e["runs"],
@@ -117,19 +117,19 @@ def main():
                     "covered_by": cov[2] if cov else None,
                     "disposition": node["disposition"] if node else None,
                     "reasons": node.get("reasons", []) if node else []})
-    print(f"\nROM nach Stand: AOT-Koerper vorhanden {class_cycles['aot']}, kein AOT-Koerper {class_cycles['kein_aot']}")
-    for cls, title in (("aot", "AOT-Koerper vorhanden (Yield, Wartefunktion, Goto-Landung)"),
-                       ("kein_aot", "kein AOT-Koerper (Kandidaten)")):
+    print(f"\nROM by state: AOT body present {class_cycles['aot']}, no AOT body {class_cycles['no_aot']}")
+    for cls, title in (("aot", "AOT body present (yield, wait function, goto landing)"),
+                       ("no_aot", "no AOT body (candidates)")):
         sel = [r for r in out if r["class"] == cls]
         print(f"\nTop {min(a.top, len(sel))} {title}:")
-        print(f"{'Zyklen':>11} {'%ROM':>6}  {'Adresse':<6} {'Funktion':<26} {'emit':<5} {'M/X':<5} heissester PC; Knoten; Grund")
+        print(f"{'Cycles':>11} {'%ROM':>6}  {'Addr':<6} {'Function':<26} {'emit':<5} {'M/X':<5} hottest PC; node; reason")
         for r in sel[:a.top]:
             mx = max(r["mx"], key=r["mx"].get)
             print(f"{r['cycles']:>11} {100*r['cycles']/max(totals['rom'][1],1):>5.1f}%  "
                   f"{r['addr'] or '?':<6} {r['name'][:26]:<26} {str(r['emit']):<5} {mx:<5} "
                   f"{r['hot_pc']} ({100*r['hot_cycles']/max(r['cycles'],1):.0f} %); {r['covered_by'] or '-'}; "
                   f"{(r['reasons'] or [''])[0]}")
-    print("\nHeisseste WRAM-PCs (Zyklen, % von WRAM):")
+    print("\nHottest WRAM PCs (cycles, % of WRAM):")
     for pc, cyc in sorted(ram_pc.items(), key=lambda kv: -kv[1])[:12]:
         print(f"  {pc:06X} {cyc:>11} {100*cyc/max(totals['ram'][1],1):>5.1f}%")
     if a.json:

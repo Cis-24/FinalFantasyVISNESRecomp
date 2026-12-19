@@ -1,18 +1,18 @@
-# r02: Titel -> Neues Spiel -> Intro -> erste Steuerung in Narshe.
-# Szenenschluessel aus der snes9x-Referenz (notes/field-ram.txt):
-#   $0082 = Map-Index, $00D3 = Tastenstatus Dialog (1 = wartet auf Taste),
-#   $00E5-E7 = Event-PC (CA0000 = kein Event aktiv).
-# Maps: 17, 14, F4 = Vorspanntext, 12 = Klippe mit den Magitek-Ruestungen, 13 = Narshe.
-# Ohne Spielstand startet A auf dem Titel direkt das neue Spiel.
-# Bewegte Szenen werden auf einen Szenenwert gekeyt statt auf eine Wartezeit, weil Ladephasen
-# zwischen Referenz und Recomp um wenige Frames abweichen (Masken: validation/masks.toml).
+# r02: title -> new game -> intro -> first control in Narshe.
+# Scene keys from the snes9x reference (notes/field-ram.txt):
+#   $0082 = map index, $00D3 = key state of the dialog (1 = waits for a key),
+#   $00E5-E7 = event PC (CA0000 = no event active).
+# Maps: 17, 14, F4 = opening text, 12 = cliff with the Magitek armors, 13 = Narshe.
+# Without a save file A on the title starts the new game directly.
+# Moving scenes are keyed on a scene value instead of a wait, because loading phases
+# differ by a few frames between the reference and the recomp (masks: validation/masks.toml).
 until 0019 == 09 6000
 wait 60
 press a 2
 
-# Vorspann, Kamerafahrt auf Map 17: $22 = Scroll-Nachkommastelle, faellt alle 2 Frames um 1.
-# Erst nach dem Einblenden: Bei INIDISP < $0F runden snes9x und der Recomp-Renderer die Helligkeit
-# unterschiedlich (bis 1 Stufe je Kanal), das ist keine Spielzustands-Abweichung.
+# Opening, camera pan on map 17: $22 = scroll fraction, falls by 1 every 2 frames.
+# Only after the fade-in: with INIDISP < $0F snes9x and the recomp's renderer round the brightness
+# differently (up to 1 step per channel), which is no difference in game state.
 until 0082 == 17 2000
 wait 370
 until 0022 == 40 400
@@ -27,7 +27,7 @@ until 0082 == 12 2000
 wait 300
 dump cliff
 
-# Sieben Dialogseiten von Wedge und Vicks auf der Klippe
+# Seven dialog pages of Wedge and Vicks on the cliff
 until 00D3 == 01 4000
 dump dlg1
 press a 2
@@ -45,9 +45,9 @@ until 00D3 == 01 1000
 dump dlg7
 press a 2
 
-# Magitek-Marsch (Mode 7, Karte bleibt $12), laeuft ohne Eingabe. $18 faellt je Frame um 1.
-# Dump einen Frame nach dem Schluessel: Im Schluesselframe ist der Hauptloop der Referenz noch nicht
-# fertig, einen Frame spaeter ist der WRAM gleich (Messung work/routes/r02_phase2.txt).
+# Magitek march (Mode 7, the map stays $12), runs without input. $18 falls by 1 per frame.
+# Dump one frame after the key: in the key's frame the reference's main loop has not finished yet,
+# one frame later WRAM is equal (measured with work/routes/r02_phase2.txt).
 wait 1500
 until 0018 == 40 400
 wait 1
@@ -57,10 +57,10 @@ until 0018 == 80 400
 wait 1
 dump march2
 
-# Narshe: letzte Dialogseite, danach Steuerung
-# $106A = BG1/2-Animationszaehler (+1 alle 2 Frames): Dumps auf ungerade Werte gekeyt, dort ist auch
-# $10D2 (BG3-Frame, +1 alle 4 Frames) gleich. Sonst weichen die
-# animierten Tiles im VRAM um eine Phase ab, weil das Laden der Map unterschiedlich lange dauert.
+# Narshe: last dialog page, then control
+# $106A = BG1/2 animation counter (+1 every 2 frames): dumps are keyed on odd values, where
+# $10D2 (BG3 frame, +1 every 4 frames) is equal too. Otherwise the animated tiles
+# in VRAM are one phase apart, because loading the map takes a different time.
 until 0082 == 13 20000
 until 00D3 == 01 1500
 until 106A == B9 40

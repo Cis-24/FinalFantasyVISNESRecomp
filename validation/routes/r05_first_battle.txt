@@ -1,13 +1,13 @@
-# r05: Erster Kampf im Intro (PLAN Phase 8): Magitek-Trupp gegen zwei Narshe-Wachen, drei Zuege mit dem Strahl,
-# Sieg, Meldungen (EXP, Level), Rueckkehr aufs Field, naechster Dialog.
-# Einstieg wie r03 bis start, dann direkt nach Norden zum Dialog ($106A == B5), A, Mosaik-Uebergang ($8233 == 3F).
-# Gegen die snes9x-Referenz erkundet (work/routes/r05_probe*.txt, docs/STATUS.md "Route r05").
-# Gleichsetzen: Spielzeit $021B-$021E am Mosaik (InitBattle setzt zbe aus $021E*4, battle/init.asm:49) und zbe ($BE)
-# beim ersten Menue. BattleLoop zaehlt zbe je Durchlauf hoch (battle/main.asm:18); snes9x hat beim Laden des Kampfes
-# rund 3 Lag-Frames mehr, ohne den poke waehlt die Monster-KI ein anderes Ziel.
-# Je Zug: $7BCB (wCloseMenu) == 0 und $7BC2 (wMenuInput) == 05 CMD_SELECT, A oeffnet Magitek ($2A), A Strahl,
-# $38 TARGET_SELECT, A. Sieg: $628D == 01. Meldungen warten in DlgTextCmd_07 (btlgfx/menu.asm:5398), $E9F5 zaehlt
-# je Frame. Rueckkehr: FieldNMI C00182 im Trampolin ($1501), dann wie r03; $106A auf ungerade Werte gekeyt.
+# r05: first battle in the intro (PLAN phase 8): the Magitek party against two Narshe guards, three turns with the
+# beam, victory, messages (EXP, level), return to the field, next dialog.
+# Entry as in r03 up to start, then straight north to the dialog ($106A == B5), A, mosaic transition ($8233 == 3F).
+# Explored against the snes9x reference (work/routes/r05_probe*.txt, docs/STATUS.md "Route r05").
+# Set equal: game time $021B-$021E at the mosaic (InitBattle sets zbe from $021E*4, battle/init.asm:49) and zbe ($BE)
+# at the first menu. BattleLoop counts zbe up on each pass (battle/main.asm:18); snes9x has about 3 more lag frames
+# while the battle loads, and without the poke the monster AI picks another target.
+# Per turn: $7BCB (wCloseMenu) == 0 and $7BC2 (wMenuInput) == 05 CMD_SELECT, A opens Magitek ($2A), A beam,
+# $38 TARGET_SELECT, A. Victory: $628D == 01. Messages wait in DlgTextCmd_07 (btlgfx/menu.asm:5398), $E9F5 counts
+# frames. Return: FieldNMI C00182 in the trampoline ($1501), then as in r03; $106A keyed on odd values.
 until 0019 == 09 6000
 wait 60
 press a 2

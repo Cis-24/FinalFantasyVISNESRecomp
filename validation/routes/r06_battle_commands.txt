@@ -1,15 +1,15 @@
-# r06: Kampfbefehle (PLAN Phase 8), erster Teil: zwoelf Befehle in einem Event-Kampf gegen die zwei Narshe-Wachen.
+# r06: battle commands (PLAN phase 8), first part: twelve commands in an event battle against the two Narshe guards.
 # Terra: Fight, Magic (Cure), Summon (Ramuh), Item (Tonic). Wedge: Steal, SwdTech (Slash), Throw (Shuriken),
-# Tools (AutoCrossbow). Vicks: Blitz (Pummel), Sketch, Slot, Dance (Love Sonata). Danach Wachen auf 1 HP, Terra
-# Summon, Wedge Tools, Sieg, vier Meldungen, Rueckkehr aufs Field.
-# Einstieg wie r03 bis zum freien Field ($106A == 21). Statt bsnes-SRAM (PLAN 5.1; der bsnes-Core liefert kein WRAM)
-# setzt die Route Party, Inventar und Skills per poke und startet den Kampf ueber ein Event bei $7E:1FF7 wie r04:
-# 4D 01 3F (Kampfgruppe 1 = zweimal Kampf 2), 96 (einblenden, $4D schaltet das automatische Einblenden ab), FE.
-# Kampfmenue: $7BC2 Zustand (btlgfx/menu.asm MENU_INPUT), $890F+Figur Befehlscursor, $62CA aktive Figur.
-# Lag: Das Kampfmenue laeuft im NMI (btlgfx/menu.asm:3955), BattleLoop mit ATB und zbe in der Hauptschleife.
-# snes9x hat waehrend Animationen Lag-Frames, der Recomp nicht. Deshalb: Wachen-ATB per forcepoke auf 0 (sie
-# handeln nie), zbe bei jedem Menue und vor jedem bestaetigenden A gleichgesetzt. Ab m10 weichen trotzdem
-# Schadenswerte ab (Streuung per Rand zur Ausfuehrungszeit); die Masken dafuer stehen in validation/masks.toml.
+# Tools (AutoCrossbow). Vicks: Blitz (Pummel), Sketch, Slot, Dance (Love Sonata). Then the guards to 1 HP, Terra
+# Summon, Wedge Tools, victory, four messages, return to the field.
+# Entry as in r03 up to the free field ($106A == 21). Instead of a bsnes SRAM (PLAN 5.1; the bsnes core gives no WRAM)
+# the route sets party, inventory and skills by poke and starts the battle through an event at $7E:1FF7 as in r04:
+# 4D 01 3F (battle group 1 = battle 2 twice), 96 (fade in, $4D turns the automatic fade-in off), FE.
+# Battle menu: $7BC2 state (btlgfx/menu.asm MENU_INPUT), $890F+character command cursor, $62CA active character.
+# Lag: the battle menu runs in the NMI (btlgfx/menu.asm:3955), BattleLoop with ATB and zbe in the main loop.
+# snes9x has lag frames during animations, the recomp has not. Hence: the guards' ATB to 0 by forcepoke (they
+# never act), zbe set equal at every menu and before every confirming A. From m10 on damage values still
+# differ (spread by Rand at execution time); the masks for that are in validation/masks.toml.
 # Generated with tools/ff6/routes/r06_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
@@ -39,7 +39,7 @@ until16 00E5 == 0000 3000
 until 00E7 == CA 100
 wait 60
 until 106A == 21 60
-# Party: HP/MP 999, Status frei (kein Magitek), Befehle. Slot 0 Terra $1600, Slot 14 $1806, Slot 15 $182B.
+# Party: HP/MP 999, status clear (no Magitek), commands. Slot 0 Terra $1600, slot 14 $1806, slot 15 $182B.
 poke 1609 E703E703E703E703
 poke 1614 000000021901
 poke 161E 00
@@ -50,15 +50,15 @@ poke 183F 00000A130D0F
 # Items: Tonic, Shuriken, AutoCrossbow, NoiseBlaster
 poke 1869 E841AAA3
 poke 1969 05050202
-# Skills: SwdTech 1-4, Blitz 1-4, Dance Love Sonata (Bit 3). Lore braucht eine Spruchliste, die haben nur Figuren
-# mit Actor < Gogo (battle/party.asm, InitSpellList), also nicht die Soldaten. Love Sonata ist der Tanz zum
-# Kampfhintergrund NARSHE_EXT (data/battle_bg_dance.asm): Dann wuerfelt der Tanzbefehl nicht, ob der Hintergrund
-# wechselt oder die Figur stolpert (battle/battle_cmd.asm:632-635, RandCarry zur Ausfuehrungszeit).
+# Skills: SwdTech 1-4, Blitz 1-4, Dance Love Sonata (bit 3). Lore needs a spell list, which only characters
+# with actor < Gogo have (battle/party.asm, InitSpellList), so not the soldiers. Love Sonata is the dance of the
+# battle background NARSHE_EXT (data/battle_bg_dance.asm): then the dance command does not roll whether the
+# background changes or the character stumbles (battle/battle_cmd.asm:632-635, RandCarry at execution time).
 poke 1CF7 0F
 poke 1D28 0F
 poke 1D4C 08
-# Event: 4D 01 3F (Kampfgruppe 1 = zweimal Kampf 2), 96 (einblenden: $4D schaltet das automatische Einblenden
-# nach dem Kampf ab, field/event.asm EventCmd_4d), FE
+# Event: 4D 01 3F (battle group 1 = battle 2 twice), 96 (fade in: $4D turns off the automatic fade-in
+# after the battle, field/event.asm EventCmd_4d), FE
 poke 1FF7 4D013F96FE
 poke 05F4 F71F7E
 poke 0594 0000CA
@@ -69,10 +69,10 @@ poke 021B 00030A00
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
 poke 00BE EE
-# Wachen (Monster 6, 7) auf 5000 HP. Ihre ATB ($3218 + 2 * Eintrag, battle/atb.asm:113) bleibt 0: Die Wachen
-# handeln nie. Das Kampfmenue laeuft im NMI (btlgfx/menu.asm:3955), BattleLoop mit ATB und zbe in der
-# Hauptschleife; snes9x hat dort Lag-Frames, der Recomp nicht. Monsterzuege landeten sonst auf beiden Seiten
-# zwischen verschiedenen Menueschritten. zbe wird bei jedem Menue und vor jedem bestaetigenden A gleichgesetzt.
+# Guards (monsters 6, 7) to 5000 HP. Their ATB ($3218 + 2 * entry, battle/atb.asm:113) stays 0: the guards
+# never act. The battle menu runs in the NMI (btlgfx/menu.asm:3955), BattleLoop with ATB and zbe in the
+# main loop; snes9x has lag frames there, the recomp has not. Otherwise monster turns would fall between
+# different menu steps on the two sides. zbe is set equal at every menu and before every confirming A.
 poke 3C00 88138813
 poke 3C28 88138813
 forcepoke 3224 00000000
@@ -95,7 +95,7 @@ until 7BCB == 00 3000
 until 7BC2 == 05 3000
 poke 00BE 31
 dump m03
-# Vicks: Blitz, Pummel (links, rechts, links)
+# Vicks: Blitz, Pummel (left, right, left)
 press a 2
 until 7BC2 == 3D 300
 wait 4
@@ -111,7 +111,7 @@ until 7BCB == 00 3000
 until 7BC2 == 05 3000
 poke 00BE 41
 dump m04
-# Terra: Magic, erster Spruch der Liste (Cure, die Liste beginnt mit den Heilzaubern)
+# Terra: Magic, first spell of the list (Cure, the list starts with the healing spells)
 press down 2
 until 890F == 01 60
 press a 2
@@ -124,7 +124,7 @@ until 7BCB == 00 3000
 until 7BC2 == 05 3000
 poke 00BE 51
 dump m05
-# Wedge: SwdTech, Stufe 3 (Zaehler $7B82 / 32 = 2)
+# Wedge: SwdTech, level 3 (counter $7B82 / 32 = 2)
 press down 2
 until 8910 == 01 60
 press a 2
@@ -149,7 +149,7 @@ until 7BCB == 00 3000
 until 7BC2 == 05 3000
 poke 00BE 71
 dump m07
-# Terra: Summon (Ramuh), Ziel automatisch (alle Gegner), keine Zielauswahl
+# Terra: Summon (Ramuh), automatic target (all enemies), no target selection
 press down 2
 until 890F == 01 60
 press down 2
@@ -175,9 +175,9 @@ until 7BCB == 00 3000
 until 7BC2 == 05 3000
 poke 00BE 91
 dump m09
-# Vicks: Slot. Walzen $7B8C-$7B8E laufen je Bild -4 ab 0 und halten nach A am naechsten
-# Vielfachen von 16 ($7B8F-$7B91 gesetzt, btlgfx/cursor.asm:2672). Gekeyt auf xC, 2 Bilder Spiel.
-# Vierter Druck nach dem Halt von Walze 3 bestaetigt (GetSlotAttack).
+# Vicks: Slot. The reels $7B8C-$7B8E run by -4 per frame from 0 and stop after A at the next
+# multiple of 16 ($7B8F-$7B91 set, btlgfx/cursor.asm:2672). Keyed on xC, 2 frames of margin.
+# The fourth press after reel 3 has stopped confirms (GetSlotAttack).
 press down 2
 until 8911 == 01 60
 press down 2
@@ -202,7 +202,7 @@ until 7BCB == 00 3000
 until 7BC2 == 05 3000
 poke 00BE A1
 dump m10
-# Terra: Item, Tonic. Erstes A waehlt das Item zum Tauschen ($7B02), zweites A benutzt es
+# Terra: Item, Tonic. The first A selects the item for a swap ($7B02), the second A uses it
 press down 2
 until 890F == 01 60
 press down 2
@@ -238,9 +238,9 @@ until 7BCB == 00 3000
 until 7BC2 == 05 3000
 poke 00BE C1
 dump m12
-# Vicks: Dance, Love Sonata. Die Liste hat feste Plaetze in zwei Spalten (Index = Zeile * 2 + Spalte,
-# battle/init_skills.asm:15-24, btlgfx/cursor.asm _c1849e), Cursor Spalte $8937+Figur, Zeile $893B+Figur.
-# Love Sonata ist Index 3. Ziel ist der Taenzer selbst ($7A84 = 2).
+# Vicks: Dance, Love Sonata. The list has fixed places in two columns (index = row * 2 + column,
+# battle/init_skills.asm:15-24, btlgfx/cursor.asm _c1849e), cursor column $8937+character, row $893B+character.
+# Love Sonata is index 3. The target is the dancer ($7A84 = 2).
 press down 2
 until 8911 == 01 60
 press a 2
@@ -253,23 +253,23 @@ press a 2
 until 7BC2 == 38 300
 poke 00BE D9
 press a 2
-# Ein tanzender Vicks handelt danach selbstaendig, sobald seine ATB voll ist (battle/action_1.asm
-# RandDanceAction), auf beiden Seiten zu verschiedenen Zeiten. Seine ATB ($321C) bleibt deshalb wie die der
-# Wachen auf 0.
+# A dancing Vicks then acts alone as soon as the ATB gauge is full (battle/action_1.asm
+# RandDanceAction), at different times on the two sides. So the ATB of Vicks ($321C) stays at 0 like
+# that of the guards.
 forcepoke 321C 0000
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
-# Warten, bis die Aktion samt Animation fertig ist: BattleLoop erhoeht zbe erst danach wieder.
+# Wait until the action and its animation are over: only then BattleLoop counts zbe up again.
 poke 00BE D0
 until 00BE != D0 600
 poke 00BE D1
 dump m13
-# Schluss: Wachen auf 1 HP, Terra Summon, Wedge Tools, Sieg ($628D == 01)
-# Wache 0 hat seit m09 Sap (Status 2 Bit 6, $3EE5 + 2 * 6, common/const.inc STATUS2). Der Sap-Schaden tickt
-# zeitgesteuert (Zaehler $3AF0,x); bei 1 HP entschiede der Lag, ob Sap oder ein Angriff die Wache toetet.
+# End: guards to 1 HP, Terra Summon, Wedge Tools, victory ($628D == 01)
+# Guard 0 has Sap since m09 (status 2 bit 6, $3EE5 + 2 * 6, common/const.inc STATUS2). The Sap damage ticks
+# by time (counter $3AF0,x); at 1 HP the lag would decide whether Sap or an attack kills the guard.
 poke 3C00 01000100
 poke 3EF1 00
-# Terra: Summon (Ramuh), Ziel automatisch (alle Gegner), keine Zielauswahl
+# Terra: Summon (Ramuh), automatic target (all enemies), no target selection
 press down 2
 until 890F == 01 60
 press down 2

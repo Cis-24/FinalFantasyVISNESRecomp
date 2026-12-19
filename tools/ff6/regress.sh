@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# Regressions-Suite (PLAN 5.3). cwd = GR, MSYS2 MINGW64 (WS/tools/msys.ps1).
+# Regression suite (PLAN 5.3). cwd = GR, MSYS2 MINGW64 (WS/tools/msys.ps1).
 #
 #   bash tools/ff6/regress.sh --quick | --full [--no-regen] [--no-build] [--update]
 #
-# Schritte: tool tests (tools/ff6/tests) -> Regen -> Build -> je Route: Lauf ohne Gamepad und ohne Echtzeitbremse
-# (validation/regress.ini), Tripwire-Suche im Log, Skript-Ereignisse und Dump-Hashes
-# gegen validation/expected/<route>.toml (tools/ff6/regress_check.py), Vergleich gegen
-# die Referenz-Dumps WS/work/ref/<rNN> (compare_dumps.py, PPU-Writes: compare_ppuw.py; nur wenn
-# vorhanden; which dumps and kinds: validation/reference.toml, tools/ff6/ref_scope.py), Miss-Report.
+# Steps: tool tests (tools/ff6/tests) -> regen -> build -> per route: run without gamepad and without real-time
+# throttle (validation/regress.ini), tripwire search in the log, script events and dump hashes
+# against validation/expected/<route>.toml (tools/ff6/regress_check.py), comparison with
+# the reference dumps WS/work/ref/<rNN> (compare_dumps.py, PPU writes: compare_ppuw.py; only where
+# present; which dumps and kinds: validation/reference.toml, tools/ff6/ref_scope.py), miss report.
 # Before each run tools/ff6/route_check.py checks the route script against the rules of the host
 # and the reference oracle; a route with a bad line fails and is not run.
-# Ausgabe: PASS/FAIL-Tabelle. Logs: WS/work/logs/regress_*, Dumps: WS/work/regress/<rNN>.
-# Exit 0 nur, wenn alles gruen ist (Regel: kein Commit auf main bei roter Schnell-Suite).
+# Output: PASS/FAIL table. Logs: WS/work/logs/regress_*, dumps: WS/work/regress/<rNN>.
+# Exit 0 only when everything is green (rule: no commit on main while the quick suite is red).
 #
-#   --quick     Schnell-Suite (Routen aus QUICK; r09 folgt mit seiner Phase)
-#   --full      alle Routen in validation/routes
-#   --no-regen  src/gen nicht neu erzeugen
-#   --no-build  nicht bauen
-#   --update    Erwartungen neu schreiben (braucht Eintrag in validation/CHANGELOG.md);
+#   --quick     quick suite (the routes in QUICK; r09 follows with its phase)
+#   --full      all routes in validation/routes
+#   --no-regen  do not generate src/gen again
+#   --no-build  do not build
+#   --update    rewrite the expectations (needs an entry in validation/CHANGELOG.md);
 #               only for routes whose tripwire and miss rows passed, the others are compared
 set -uo pipefail
 
@@ -35,11 +35,11 @@ while [ $# -gt 0 ]; do
     --no-build) BUILD=0 ;;
     --update) UPDATE=(--update) ;;
     -h|--help) sed -n '2,/^set -uo/p' "$0" | sed -n 's/^# \{0,1\}//p'; exit 0 ;;
-    *) echo "regress.sh: unbekannter Schalter: $1" >&2; exit 2 ;;
+    *) echo "regress.sh: unknown switch: $1" >&2; exit 2 ;;
   esac
   shift
 done
-[ -n "$SUITE" ] || { echo "regress.sh: --quick oder --full angeben" >&2; exit 2; }
+[ -n "$SUITE" ] || { echo "regress.sh: give --quick or --full" >&2; exit 2; }
 if [ "$SUITE" = quick ]; then
   ROUTES=("${QUICK[@]}")
 else
@@ -83,7 +83,7 @@ if [ $BUILD = 1 ] && [ $PRE = 0 ]; then
     row suite Build FAIL "Log work/logs/regress_build.log"; PRE=1
   fi
 fi
-[ $PRE = 0 ] && [ ! -x "$EXE" ] && { row suite Build FAIL "$EXE fehlt"; PRE=1; }
+[ $PRE = 0 ] && [ ! -x "$EXE" ] && { row suite Build FAIL "$EXE missing"; PRE=1; }
 
 for r in "${ROUTES[@]}"; do
   [ $PRE = 0 ] || break
@@ -92,13 +92,13 @@ for r in "${ROUTES[@]}"; do
   # The host skips a bad script line, often without a message, and the run stays green while
   # the route does less than it says (issue #25). Such a route is not run at all.
   if python tools/ff6/route_check.py "validation/routes/$r.txt" > "$LOGS/regress_${r}_route.txt" 2>&1; then
-    row "$r" Skript PASS "route_check clean"
+    row "$r" Script PASS "route_check clean"
   else
-    row "$r" Skript FAIL "$(tail -1 "$LOGS/regress_${r}_route.txt"), work/logs/regress_${r}_route.txt"; continue
+    row "$r" Script FAIL "$(tail -1 "$LOGS/regress_${r}_route.txt"), work/logs/regress_${r}_route.txt"; continue
   fi
   T1=$SECONDS
-  # cwd = Laufverzeichnis: saves/save.srm liegt relativ zur cwd. Jede Route startet so mit
-  # leerem SRAM; ein neues Spiel schreibt dort hinein und wuerde sonst die naechste Route aendern.
+  # cwd = run directory: saves/save.srm is relative to the cwd. So every route starts with an
+  # empty SRAM; a new game writes into it and would otherwise change the next route.
   ( cd "$R" && SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy SNESRECOMP_DUMP_DIR="$R" \
     SNESRECOMP_COVERAGE_DIR="$R" SNESRECOMP_TIER2_CAPTURE=1 \
     timeout 600 "$GR/$EXE" --no-launcher --rom "$SNESRECOMP_ROM" --config "$CFG" \
@@ -106,9 +106,9 @@ for r in "${ROUTES[@]}"; do
   rc=$?
   quit=$(grep -o 'exit: script quit after [0-9]* frames' "$LOG" | head -1)
   if [ $rc = 0 ] && [ -n "$quit" ]; then
-    row "$r" Lauf PASS "${quit#exit: }, $((SECONDS - T1)) s"
+    row "$r" Run PASS "${quit#exit: }, $((SECONDS - T1)) s"
   else
-    row "$r" Lauf FAIL "rc=$rc, Log work/logs/regress_$r.log"; continue
+    row "$r" Run FAIL "rc=$rc, Log work/logs/regress_$r.log"; continue
   fi
   # ok: the tool tests and the tripwire and miss rows of this route passed. Only then may --update
   # rewrite its expectation; a red run must not leave new hashes behind that look like a normal update.
@@ -119,7 +119,7 @@ for r in "${ROUTES[@]}"; do
   # `script: loaded` are the host's messages for a script line it did not run as written
   # (unknown command or button, bad until or turbo line, missing file).
   trip=$(grep -ciE 'tripwire|stack_drift|offrails|off-rails|\[dispatch-oob\]|\[unresolved-abandon\]|script: (unknown|bad |expected|cannot)' "$LOG")
-  [ "$trip" = 0 ] && row "$r" Tripwires PASS "0 Meldungen" || { row "$r" Tripwires FAIL "$trip Meldungen im Log"; ok=0; }
+  [ "$trip" = 0 ] && row "$r" Tripwires PASS "0 messages" || { row "$r" Tripwires FAIL "$trip messages in the log"; ok=0; }
 
   # The run writes its coverage capture to $R/finalfantasyvi (SNESRECOMP_COVERAGE_DIR). Without
   # one the row fails: the miss report must never describe another session.
@@ -129,17 +129,17 @@ for r in "${ROUTES[@]}"; do
     python tools/ff6/miss_report.py "$R" --top 10 --log "$LOG" > "$MISS" 2>&1
     mrc=$?
     # Exit 0 means no ROM miss and no skipped dispatch; the counts are in $R/miss_counts.json.
-    [ $mrc = 0 ] && row "$r" Miss-Report PASS "no ROM miss, no skipped dispatch" \
-                 || { row "$r" Miss-Report FAIL "rc=$mrc, work/logs/regress_${r}_miss.txt"; ok=0; }
+    [ $mrc = 0 ] && row "$r" "Miss report" PASS "no ROM miss, no skipped dispatch" \
+                 || { row "$r" "Miss report" FAIL "rc=$mrc, work/logs/regress_${r}_miss.txt"; ok=0; }
   else
     echo "regress.sh: the run wrote no coverage capture to $R/finalfantasyvi" > "$MISS"
-    row "$r" Miss-Report FAIL "no coverage capture written by the run"; ok=0
+    row "$r" "Miss report" FAIL "no coverage capture written by the run"; ok=0
   fi
 
   upd=()
   if [ ${#UPDATE[@]} -gt 0 ]; then
     if [ $ok = 1 ]; then upd=("${UPDATE[@]}")
-    else row "$r" Erwartung SKIP "not rewritten: tool tests, tripwire or miss row failed, compared instead"; fi
+    else row "$r" Expectation SKIP "not rewritten: tool tests, tripwire or miss row failed, compared instead"; fi
   fi
   python tools/ff6/regress_check.py "$r" "$R" "$LOG" "$R/miss_counts.json" "${upd[@]}" > "$LOGS/regress_${r}_check.txt"
   crc=$?
@@ -157,7 +157,7 @@ for r in "${ROUTES[@]}"; do
         case "$k" in mode) [ "$a" = scoped ] && scoped=1 ;; tag) SCOPE[$a]="$b $c" ;; esac
       done < "$LOGS/regress_${r}_scope.txt"
     else
-      row "$r" Referenzumfang FAIL "$(tail -1 "$LOGS/regress_${r}_scope.txt")"; REF=""
+      row "$r" "Reference scope" FAIL "$(tail -1 "$LOGS/regress_${r}_scope.txt")"; REF=""
     fi
   fi
   if [ -n "$REF" ] && [ -d "$REF" ]; then
@@ -168,31 +168,31 @@ for r in "${ROUTES[@]}"; do
         [ -n "${SCOPE[$tag]+x}" ] || { nscope=$((nscope + 1)); continue; }
         read -r k ppuw <<< "${SCOPE[$tag]}"; kinds=(--kinds "$k")
       elif [ ! -f "$REF/$tag.wram.bin" ]; then
-        row "$r" "Referenz $tag" SKIP "keine Referenz-Dumps"; continue
+        row "$r" "Reference $tag" SKIP "no reference dumps"; continue
       fi
       out="$LOGS/regress_${r}_ref_$tag.txt"
       if python tools/ff6/compare_dumps.py "$REF" "$R" "$tag" --route "$short" "${kinds[@]}" > "$out" 2>&1; then
-        row "$r" "Referenz $tag" PASS "$(grep -E '^(wram|vram|cgram|oam|fb):' "$out" | grep -v 'not compared' | cut -d' ' -f1-2 | tr '\n' ' ')"
+        row "$r" "Reference $tag" PASS "$(grep -E '^(wram|vram|cgram|oam|fb):' "$out" | grep -v 'not compared' | cut -d' ' -f1-2 | tr '\n' ' ')"
       else
-        row "$r" "Referenz $tag" FAIL "work/logs/regress_${r}_ref_$tag.txt"
+        row "$r" "Reference $tag" FAIL "work/logs/regress_${r}_ref_$tag.txt"
       fi
       [ "$ppuw" = 1 ] || continue
       if [ ! -f "$REF/$tag.ppuw.tsv" ]; then
-        [ $scoped = 1 ] && row "$r" "PPU-Writes $tag" FAIL "reference scope names it, $REF/$tag.ppuw.tsv missing"
+        [ $scoped = 1 ] && row "$r" "PPU writes $tag" FAIL "reference scope names it, $REF/$tag.ppuw.tsv missing"
         continue
       fi
       out="$LOGS/regress_${r}_ppuw_$tag.txt"
       if python tools/ff6/compare_ppuw.py "$REF" "$R" "$tag" --route "$short" > "$out" 2>&1; then
-        row "$r" "PPU-Writes $tag" PASS "$(grep -cE 'INFO' "$out") INFO, work/logs/regress_${r}_ppuw_$tag.txt"
+        row "$r" "PPU writes $tag" PASS "$(grep -cE 'INFO' "$out") INFO, work/logs/regress_${r}_ppuw_$tag.txt"
       else
-        row "$r" "PPU-Writes $tag" FAIL "work/logs/regress_${r}_ppuw_$tag.txt"
+        row "$r" "PPU writes $tag" FAIL "work/logs/regress_${r}_ppuw_$tag.txt"
       fi
     done
-    [ $nscope = 0 ] || row "$r" Referenz SKIP "$nscope dumps outside the reference scope, validation/reference.toml"
+    [ $nscope = 0 ] || row "$r" Reference SKIP "$nscope dumps outside the reference scope, validation/reference.toml"
   elif [ -z "$REF" ]; then
     :  # the scope row above failed; nothing is compared
   else
-    row "$r" Referenz SKIP "work/ref/$short fehlt"
+    row "$r" Reference SKIP "work/ref/$short missing"
   fi
 done
 

@@ -1,30 +1,30 @@
-# Baut r13 (Kampfbefehle, zweiter Teil) aus Kopf, Praefix (wie r06), Setup und einer Zugliste.
-# Aufruf: python tools/ff6/routes/r13_gen.py <ausgabe> <zuege> [msgs]
-# Stand der Route (11-06): python tools/ff6/routes/r13_gen.py <aus> lore,runic,mimic,capture,xmagic,gprain,jump,morph,def:2,revert,fight,control,row:2,def:0,ctrlact,rage,hp1,lore,win 3
-#   <zuege>: kommagetrennte Aktionsnamen (siehe ACT), Row/Def mit Figur: row:2, def:0; Endung ! = vor dem
-#   naechsten Menue-Dump warten, bis die Aktion samt Animation fertig ist (BattleLoop laeuft wieder).
-#   [msgs]: Zahl der Meldungen nach dem Sieg; ohne Angabe kein Schluss.
-# Jeder Zug endet beim naechsten Kampfmenue mit einem Dump c<nn> (eigene Tags, damit die Masken von r06 mit
-# den Tags m<nn> nicht auf r13 greifen und umgekehrt).
+# Builds r13 (battle commands, second part) from header, prefix (as r06), setup and a list of turns.
+# Usage: python tools/ff6/routes/r13_gen.py <out> <turns> [msgs]
+# State of the route (11-06): python tools/ff6/routes/r13_gen.py <out> lore,runic,mimic,capture,xmagic,gprain,jump,morph,def:2,revert,fight,control,row:2,def:0,ctrlact,rage,hp1,lore,win 3
+#   <turns>: comma separated action names (see ACT), Row/Def with the character: row:2, def:0; a final ! = wait
+#   before the next menu dump until the action and its animation are over (BattleLoop runs again).
+#   [msgs]: number of messages after the victory; without it no ending.
+# Every turn ends at the next battle menu with a dump c<nn> (tags of its own, so that the masks of r06 with
+# the tags m<nn> do not apply to r13 and the other way round).
 import sys
 from route_env import HERE
 
 prefix = open(HERE + "r06_prefix.txt").read()
 
-HEADER = """# r13: Kampfbefehle (PLAN Phase 8), zweiter Teil: die Befehle, die r06 nicht abdeckt, im selben Event-Kampf gegen
-# die zwei Narshe-Wachen. Terra (Actor 0, eine echte Figur mit Spruch- und Lore-Liste): Lore (Aqua Rake), X-Magic
-# (zweimal der erste Spruch der Liste, Cure), Morph, Revert, Fight, Def. Wedge: Runic, Capture, Jump, Control und ein
-# Angriff der gesteuerten Wache. Vicks: Mimic (wiederholt Runic), GP Rain, Def, Row, Rage. Row und Def ueber
-# links/rechts im Befehlsfenster. Schluss: Wachen auf 1 HP, Terra Aqua Rake, Sieg, drei Meldungen, Rueckkehr aufs Field.
-# Einstieg und Kampfstart wie r06 (Praefix bis $106A == 21, Event bei $7E:1FF7). Lag-Abgleich wie r06: Wachen-ATB per
-# forcepoke auf 0, zbe bei jedem Menue und vor jedem bestaetigenden A gleichgesetzt; nach Jump bleibt zbe 1000 Bilder
-# fest. Die Reihenfolge der Menues ist nicht reihum (nach Morph und Revert kommt Terra sofort wieder dran), sie ist
-# auf Referenz und Recomp gleich und steht deshalb fest in der Route.
+HEADER = """# r13: battle commands (PLAN phase 8), second part: the commands r06 does not cover, in the same event battle
+# against the two Narshe guards. Terra (actor 0, a real character with a spell and lore list): Lore (Aqua Rake),
+# X-Magic (twice the first spell of the list, Cure), Morph, Revert, Fight, Def. Wedge: Runic, Capture, Jump, Control
+# and an attack of the controlled guard. Vicks: Mimic (repeats Runic), GP Rain, Def, Row, Rage. Row and Def through
+# left/right in the command window. End: guards to 1 HP, Terra Aqua Rake, victory, three messages, return to the field.
+# Entry and battle start as in r06 (prefix up to $106A == 21, event at $7E:1FF7). Lag alignment as in r06: the guards'
+# ATB to 0 by forcepoke, zbe set equal at every menu and before every confirming A; after Jump zbe stays fixed for
+# 1000 frames. The menus do not come in turn (after Morph and Revert it is Terra's turn again at once); their order
+# is equal on the reference and the recomp and is therefore fixed in the route.
 # Generated with tools/ff6/routes/r13_gen.py (see make_routes.py there)."""
 
-SETUP = """# Party: HP/MP 999, Status frei (kein Magitek), Befehle. Slot 0 Terra $1600, Slot 14 Wedge $1806, Slot 15 Vicks $182B.
+SETUP = """# Party: HP/MP 999, status clear (no Magitek), commands. Slot 0 Terra $1600, slot 14 Wedge $1806, slot 15 Vicks $182B.
 # Terra: Lore, X-Magic, Morph, Fight. Wedge: Runic, Capture, Jump, Control. Vicks: Mimic, GP Rain, Rage, Item.
-# Runic braucht eine Waffe mit Runic-Flag (battle/party.asm UpdateCmdList); Wedge traegt die MithrilBlade
+# Runic needs a weapon with the Runic flag (battle/party.asm UpdateCmdList); Wedge carries the MithrilBlade
 # (data/item_prop.asm: BUSHIDO, TWO_HAND, RUNIC).
 poke 1609 E703E703E703E703
 poke 1614 00000C170300
@@ -33,11 +33,11 @@ poke 180F E703E703E703E703
 poke 181A 00000B06160E
 poke 1834 E703E703E703E703
 poke 183F 000012181001
-# Morph: $1DD1.2 (als w7e3eb0 + 12 in den Kampf kopiert, battle/init.asm:43) gibt den Befehl frei, die Morph-Leiste
-# $1CF6 muss ueber $0F liegen (battle/party.asm InitCmdList, UpdateCmdList). $FF: Morph haelt rund 2000 ATB-Takte.
+# Morph: $1DD1.2 (copied into the battle as w7e3eb0 + 12, battle/init.asm:43) enables the command, and the Morph
+# gauge $1CF6 must be above $0F (battle/party.asm InitCmdList, UpdateCmdList). $FF: Morph lasts about 2000 ATB ticks.
 poke 1CF6 FF
 poke 1DD1 04
-# Event: 4D 01 3F (Kampfgruppe 1 = zweimal Kampf 2), 96 (einblenden), FE (wie r06)
+# Event: 4D 01 3F (battle group 1 = battle 2 twice), 96 (fade in), FE (as in r06)
 poke 1FF7 4D013F96FE
 poke 05F4 F71F7E
 poke 0594 0000CA
@@ -48,7 +48,7 @@ poke 021B 00030A00
 until 7BCB == 00 3000
 until 7BC2 == 05 3000
 poke 00BE EE
-# Wachen (Monster 6, 7) auf 5000 HP, ihre ATB bleibt 0 (wie r06).
+# Guards (monsters 6, 7) to 5000 HP, their ATB stays 0 (as in r06).
 poke 3C00 88138813
 poke 3C28 88138813
 forcepoke 3224 00000000
@@ -71,45 +71,45 @@ def sub(state):
     return ["until 7BC2 == %02X 300" % state, "press a 2"]
 
 
-# Aktion -> (Figur, Zeilen). Cursorplaetze wie im Setup.
+# action -> (character, lines). Cursor places as in the setup.
 ACT = {
-    "lore": (0, lambda: ["# Terra: Lore, Aqua Rake. Die Lore-Liste hat feste Plaetze (Index = Lore-Nummer), Aqua Rake ist",
-                         "# Nummer 3; Zeile $8927 + Figur (btlgfx/cursor.asm LORE_SELECT)."]
+    "lore": (0, lambda: ["# Terra: Lore, Aqua Rake. The lore list has fixed places (index = lore number), Aqua Rake is",
+                         "# number 3; row $8927 + character (btlgfx/cursor.asm LORE_SELECT)."]
              + ["press a 2", "until 7BC2 == 1B 300"]
              + sum((["press down 2", "until 8927 == %02X 60" % i] for i in range(1, 4)), [])
              + ["press a 2"] + tgt()),
-    "xmagic": (0, lambda: ["# Terra: X-Magic, zweimal Fire"] + cursor(0, 1) + ["press a 2"] + sub(0x0E) + tgt()
+    "xmagic": (0, lambda: ["# Terra: X-Magic, Fire twice"] + cursor(0, 1) + ["press a 2"] + sub(0x0E) + tgt()
                + sub(0x0E) + tgt()),
-    "morph": (0, lambda: ["# Terra: Morph (Ziel ist Terra selbst)"] + cursor(0, 2) + ["press a 2"] + tgt()),
-    "revert": (0, lambda: ["# Terra: Revert (ersetzt Morph auf demselben Platz)"] + cursor(0, 2) + ["press a 2"] + tgt()),
+    "morph": (0, lambda: ["# Terra: Morph (the target is Terra)"] + cursor(0, 2) + ["press a 2"] + tgt()),
+    "revert": (0, lambda: ["# Terra: Revert (replaces Morph in the same place)"] + cursor(0, 2) + ["press a 2"] + tgt()),
     "fight": (0, lambda: ["# Terra: Fight"] + cursor(0, 3) + ["press a 2"] + tgt()),
     "runic": (1, lambda: ["# Wedge: Runic"] + ["press a 2"] + tgt()),
     "capture": (1, lambda: ["# Wedge: Capture"] + cursor(1, 1) + ["press a 2"] + tgt()),
-    "jump": (1, lambda: ["# Wedge: Jump. Die Landung kommt ueber die Advance-Wait-Warteschlange (battle/action_1.asm _00e4)",
-                         "# rund 750 Bilder spaeter; ob vor oder nach dem naechsten Menue, entscheidet der Lag. zbe bleibt deshalb",
-                         "# 1000 Bilder lang fest, die Landung (Schaden per Rand) liegt auf beiden Seiten in diesem Fenster."]
+    "jump": (1, lambda: ["# Wedge: Jump. The landing comes through the advance wait queue (battle/action_1.asm _00e4)",
+                         "# about 750 frames later; whether before or after the next menu depends on the lag. So zbe stays",
+                         "# fixed for 1000 frames, and the landing (damage by Rand) falls into that window on both sides."]
              + cursor(1, 2) + ["press a 2"] + tgt() + ["pokefor 00BE {zbe} 1000"]),
     "control": (1, lambda: ["# Wedge: Control"] + cursor(1, 3) + ["press a 2"] + tgt()),
-    "ctrlact": (1, lambda: ["# Wedge steuert die Wache: erster Eintrag im Control-Menue"] + ["press a 2"] + tgt()),
+    "ctrlact": (1, lambda: ["# Wedge controls the guard: first entry of the Control menu"] + ["press a 2"] + tgt()),
     "mimic": (2, lambda: ["# Vicks: Mimic"] + ["press a 2"] + tgt()),
     "gprain": (2, lambda: ["# Vicks: GP Rain"] + cursor(2, 1) + ["press a 2"] + tgt()),
-    "rage": (2, lambda: ["# Vicks: Rage, erster bekannter Rage (Ziel ist Vicks selbst, btlgfx/cursor.asm RAGE_SELECT)"]
+    "rage": (2, lambda: ["# Vicks: Rage, the first known rage (the target is Vicks, btlgfx/cursor.asm RAGE_SELECT)"]
              + cursor(2, 2) + ["press a 2"] + sub(0x1E) + tgt()
-             + ["# Mit Rage handelt Vicks danach selbstaendig (wie nach Dance in r06); seine ATB ($321C) bleibt 0.",
+             + ["# With Rage Vicks then acts alone (as after Dance in r06); the ATB of Vicks ($321C) stays 0.",
                 "forcepoke 321C 0000"]),
 }
 
 
 def row(fig):
-    return ["# Figur %d: Row (links im Befehlsfenster, btlgfx/cursor.asm CMD_SELECT)" % fig, "press left 2"] + sub(0x24)
+    return ["# Character %d: Row (left in the command window, btlgfx/cursor.asm CMD_SELECT)" % fig, "press left 2"] + sub(0x24)
 
 
 def defend(fig):
-    return ["# Figur %d: Def (rechts im Befehlsfenster)" % fig, "press right 2"] + sub(0x27)
+    return ["# Character %d: Def (right in the command window)" % fig, "press right 2"] + sub(0x27)
 
 
 def commit(acts, k):
-    # zbe vor dem letzten A (Bestaetigung) gleichsetzen
+    # set zbe equal before the last A (the confirmation)
     i = len(acts) - 1 - acts[::-1].index("press a 2")
     z = "%02X" % ((k * 16 + 9) & 0xFF)
     return [a.replace("{zbe}", z) for a in acts[:i] + ["poke 00BE " + z] + acts[i:]]
@@ -118,7 +118,7 @@ def commit(acts, k):
 def menu(k, idle=False):
     out = ["until 7BCB == 00 3000", "until 7BC2 == 05 3000"]
     if idle:
-        out += ["# Warten, bis die Aktion samt Animation fertig ist: BattleLoop erhoeht zbe erst danach wieder.",
+        out += ["# Wait until the action and its animation are over: only then BattleLoop counts zbe up again.",
                 "poke 00BE %02X" % ((k * 16) & 0xFF), "until 00BE != %02X 600" % ((k * 16) & 0xFF)]
     return out + ["poke 00BE %02X" % ((k * 16 + 1) & 0xFF), "dump c%02d" % k]
 
@@ -130,13 +130,13 @@ def turn(name):
     return ACT[name][1]()
 
 
-HP1 = ["# Schluss: Wachen auf 1 HP. Lore Aqua Rake trifft beide (Fire aus X-Magic richtet bei den Wachen keinen",
-       "# Schaden an, schon im Zug davor nicht).",
+HP1 = ["# End: guards to 1 HP. Lore Aqua Rake hits both (Fire from X-Magic does no damage to the guards,",
+       "# nor did it in the turn before).",
        "poke 3C00 01000100"]
 
 
 def victory(msgs):
-    # Sieg, Meldungen, Rueckkehr aufs Field (wie r05/r06)
+    # Victory, messages, return to the field (as in r05/r06)
     out = ["until 628D == 01 3000", "dump c_victory"]
     for i in range(1, msgs + 1):
         out += ["until E9F5 != 00 600", "wait 8", "dump c_msg%d" % i, "press a 2", "until E9F5 == 00 600"]
@@ -146,7 +146,7 @@ def victory(msgs):
 
 
 def build(turns, msgs=None, quit=True):
-    # Sondermarken: hp1 (Wachen auf 1 HP vor dem naechsten Zug), win (der vorige Zug beendet den Kampf).
+    # Special marks: hp1 (guards to 1 HP before the next turn), win (the previous turn ends the battle).
     out = [HEADER, prefix.rstrip("\n"), SETUP.rstrip("\n")]
     k = 1
     for i, t in enumerate(turns):

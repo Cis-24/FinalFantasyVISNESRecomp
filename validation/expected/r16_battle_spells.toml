@@ -204,7 +204,7 @@ events = [
   "f=53012 quit",
 ]
 
-[miss]  # nur gemeldet, nicht entscheidend
+[miss]  # only reported, not decisive
 discoveries = 265
 rom = 0
 allowlist = 4

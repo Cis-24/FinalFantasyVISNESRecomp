@@ -1,8 +1,8 @@
-# r01: Kaltstart -> Square-Logo (Splash) -> Titelbild.
-# WRAM $0019 = Titelzustand (DP=0, cutscene/title.asm: TitleLoop/SplashLoop).
-# Splash nutzt 0..1 und setzt $19 danach auf 0; Zustand 9 (TitleState_09)
-# ist das fertig aufgebaute Titelbild und tritt nur im Titel auf.
-# Keine Eingabe noetig: Splash und Titel laufen selbststaendig.
+# r01: cold start -> Square logo (splash) -> title screen.
+# WRAM $0019 = title state (DP=0, cutscene/title.asm: TitleLoop/SplashLoop).
+# The splash uses 0..1 and then sets $19 to 0; state 9 (TitleState_09)
+# is the finished title screen and occurs only on the title.
+# No input needed: splash and title run on their own.
 until 0019 == 09 6000
 wait 30
 dump title

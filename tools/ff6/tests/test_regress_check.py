@@ -110,36 +110,36 @@ class MainTest(unittest.TestCase):
         self.assertIn("# Hashes: SHA-256 of the dump files as the run wrote them, no masks.", self.expected.read_text())
         rc_, out = self.check()
         self.assertEqual(rc_, 0, out)
-        self.assertRegex(out, r"Miss-Zahlen\s+PASS\s+ROM 0, geduldet 1, WRAM 2")
+        self.assertRegex(out, r"Miss counts\s+PASS\s+ROM 0, tolerated 1, WRAM 2")
 
     def test_changed_dump_fails(self):
         self.check("--update")
         (self.run_dir / "a.wram.bin").write_bytes(b"\1\3")
         rc_, out = self.check()
         self.assertEqual(rc_, 1, out)
-        self.assertRegex(out, r"Hashes a\s+FAIL\s+abweichend: wram")
+        self.assertRegex(out, r"Hashes a\s+FAIL\s+different: wram")
 
     def test_missing_counts_fail_and_update_writes_nothing(self):
         # Issue #35: without the counts the row used to read INFO "rom 0->None" and pass.
         self.counts.unlink()
         rc_, out = self.check("--update")
         self.assertEqual(rc_, 1, out)
-        self.assertRegex(out, r"Miss-Zahlen\s+FAIL\s+miss_counts.json missing")
+        self.assertRegex(out, r"Miss counts\s+FAIL\s+miss_counts.json missing")
         self.assertFalse(self.expected.exists())
         self.counts.write_text(json.dumps(COUNTS))
         self.check("--update")
         self.counts.write_text("{}")
         rc_, out = self.check()
         self.assertEqual(rc_, 1, out)
-        self.assertRegex(out, r"Ereignisse\s+PASS")
-        self.assertRegex(out, r"Miss-Zahlen\s+FAIL\s+miss_counts.json lacks discoveries")
+        self.assertRegex(out, r"Events\s+PASS")
+        self.assertRegex(out, r"Miss counts\s+FAIL\s+miss_counts.json lacks discoveries")
 
     def test_malformed_expectation_fails_with_a_message(self):
         self.expected.parent.mkdir(parents=True)
         self.expected.write_text("events = [\n")
         rc_, out = self.check()
         self.assertEqual(rc_, 1, out)
-        self.assertRegex(out, r"Erwartung\s+FAIL\s+.*not valid TOML")
+        self.assertRegex(out, r"Expectation\s+FAIL\s+.*not valid TOML")
         self.assertNotIn("Traceback", out)
 
 

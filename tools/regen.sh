@@ -90,9 +90,9 @@ GEN_ARGS=(--rom "$ROM" --cfg-dir recomp --out-dir src/gen
 if [ "$CFG_ROOTS" -eq 1 ]; then GEN_ARGS+=(--cfg-roots); fi
 if [ "$VERIFY" -eq 1 ]; then GEN_ARGS+=("${VERIFY_ARGS[@]}"); fi
 
-# Coverage-Captures (recomp/coverage/*.json, nie committet) seeden zusaetzliche AOT-
-# Roots. Das SDK liest sie ueber recomp/generate.toml; die Datei ist lokal und wird
-# hier aus dem Inhalt von recomp/coverage erzeugt (ohne Captures: keine Recipe).
+# Coverage captures (recomp/coverage/*.json, never committed) seed additional AOT roots. The
+# SDK reads them through recomp/generate.toml; that file is local and is written here from the
+# contents of recomp/coverage (without captures: no recipe).
 RECIPE=recomp/generate.toml
 shopt -s nullglob
 PROFILES=(recomp/coverage/*.json)
@@ -107,7 +107,7 @@ if [ ${#PROFILES[@]} -gt 0 ]; then
     for _p in "${PROFILES[@]}"; do printf '%s"coverage/%s"' "$sep" "$(basename "$_p")"; sep=", "; done
     echo "]"
   } > "$RECIPE"
-  echo "== Profile: ${PROFILES[*]} =="
+  echo "== Profiles: ${PROFILES[*]} =="
 else
   rm -f "$RECIPE"
 fi

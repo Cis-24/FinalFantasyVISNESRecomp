@@ -4,6 +4,11 @@ Every change to `validation/expected/*.toml` (events, dump hashes) needs a justi
 entry here (PLAN 5.3). The expectations are written with
 `bash tools/ff6/regress.sh --quick --update` and checked without `--update`.
 
+## 2026-12-19: comment in every expectation translated, contents unchanged
+- Issue #46: the comment behind `[miss]` in all 41 files is in English now, as `regress_check.py --update` writes it. Events, hashes and miss counts are equal to before (compared file by file).
+- `src/gen` `52ee59f8159c040b` instead of `0c9303855295b144`: only `build_digest` changed, because it covers the comments of the bank configs (docs/STATUS.md, "Clean-up (12-19)").
+- Full suite without `--update`, with regen and build: 186 tool tests OK, 2431 PASS, 0 FAIL, 22 SKIP in the route rows, 0 ROM misses and 0 tripwires in all 41 routes.
+
 ## 2026-12-19: New route r44_battle_mosaic, expectation `r44_battle_mosaic.toml` added, existing expectations unchanged
 - `validation/routes/r44_battle_mosaic.txt` (issue #28): the field's mosaic into a battle, dumps `mz_5`, `mz_13` and `mz_16` at block sizes 5, 13 and 16, keyed on the mosaic value at `$7E:8233`; before the event it waits for the frame counter `$45` at 0.
 - snes9x reference `work/ref/r44`: VRAM, CGRAM and OAM equal at all three dumps. The picture differs in 785, 819 and 1088 pixels of the steam, where snes9x adds a subscreen without vertical mosaic; bsnes shows the recomp's picture (docs/STATUS.md, "Open battle findings (12-19)").

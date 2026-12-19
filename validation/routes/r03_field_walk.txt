@@ -1,11 +1,11 @@
-# r03: Feste Laufstrecke in Narshe: Kollision, Trigger-Dialoge, Kampfeinstieg.
-# Kein Tuer-Map-Wechsel: Bis zum Mineneingang liegen zwei Kaempfe (Phase 8).
-# Einstieg wie r02, aber der Magitek-Marsch wird mit einmal A abgekuerzt (6500 Frames weniger).
-# Gegen die snes9x-Referenz erkundet (work/routes/r03_probe*.txt). Adressen: notes/field-ram.txt
-# ($0082 Map, $00AF/$00B0 Party-Position in Tiles, $00D3 Dialog-Taste, $00E5-E7 Event-PC,
-# $106A BG1/2-Animationszaehler, +1 alle 2 Frames: Dumps auf ungerade Werte gekeyt, dort ist auch
-# $10D2 gleich, der BG3-Frame. Sonst weichen die
-# animierten Tiles im VRAM um eine Phase ab, weil das Laden der Map unterschiedlich lange dauert).
+# r03: fixed walk in Narshe: collision, trigger dialogs, battle entry.
+# No map change through a door: two battles lie before the mine entrance (phase 8).
+# Entry as in r02, but one A cuts the Magitek march short (6500 frames less).
+# Explored against the snes9x reference (work/routes/r03_probe*.txt). Addresses: notes/field-ram.txt
+# ($0082 map, $00AF/$00B0 party position in tiles, $00D3 dialog key, $00E5-E7 event PC,
+# $106A BG1/2 animation counter, +1 every 2 frames: dumps are keyed on odd values, where
+# $10D2, the BG3 frame, is equal too. Otherwise the animated tiles in VRAM are one
+# phase apart, because loading the map takes a different time).
 until 0019 == 09 6000
 wait 60
 press a 2
@@ -24,7 +24,7 @@ until 00D3 == 01 1000
 press a 2
 until 00D3 == 01 1000
 press a 2
-# Marsch laeuft ($19 == 2): A springt ans Ende
+# The march runs ($19 == 2): A jumps to its end
 until 0019 == 02 3000
 wait 120
 press a 2
@@ -37,7 +37,7 @@ wait 60
 until 106A == 21 60
 dump start
 
-# Kollision: Die Strasse ist bei (26,31) seitlich gesperrt, die Position darf sich nicht aendern
+# Collision: the road is blocked sideways at (26,31), the position must not change
 press left 32
 wait 6
 until 106A == 39 60
@@ -47,7 +47,7 @@ wait 6
 until 106A == 51 60
 dump col_right
 
-# Sueden: Trigger bei y = $32, eine Dialogseite, die Party wird zurueckgeschickt
+# South: trigger at y = $32, one dialog page, the party is sent back
 press down 32
 until 00D3 == 01 300
 until 106A == A1 60
@@ -59,17 +59,17 @@ wait 30
 until 106A == F5 60
 dump back_south
 
-# Norden: Trigger bei y = $26, eine Dialogseite, danach beginnt der erste Kampf
+# North: trigger at y = $26, one dialog page, then the first battle starts
 press up 216
 until 00D3 == 01 300
 until 106A == 89 60
 dump dlg_north
 press a 2
 
-# Kampfeinstieg: Mosaik-Uebergang (BG-Mosaik per HDMA auf $2106). Der Kampf selbst gehoert zu
-# Phase 8 (r05); Vorarbeit bis zur Rueckkehr auf die Map: work/routes/r05_vorarbeit_erster_kampf.txt
-# Schluessel: $7E8233 = Mosaik-Tabelle (field/battle.asm:49), $3F = Groesse 3 + alle BG-Ebenen.
-# Nur Absturzschutz, kein Dump: Die vertikale Mosaik-Blockphase weicht von der Referenz ab (STATUS).
+# Battle entry: mosaic transition (BG mosaic by HDMA to $2106). The battle itself belongs to
+# phase 8 (r05); preparatory work up to the return to the map: work/routes/r05_vorarbeit_erster_kampf.txt
+# Key: $7E8233 = mosaic table (field/battle.asm:49), $3F = size 3 + all BG layers.
+# Only a guard against crashes, no dump: the vertical mosaic block phase differs from the reference (STATUS).
 until 8233 == 3F 120
 wait 8
 quit
