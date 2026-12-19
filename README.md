@@ -241,8 +241,8 @@ than mis-executing ten frames in.
   "PLAN" with phases (3 scaffold, 4 first build, 5 title, 6 field, 7 menu,
   8 battle, 9 world map, 10 sound, 11 save, 12 playthrough, 13 release). That
   is the author's private work plan and not part of the repository; the log
-  holds the results. `work/` in the log is a scratch directory next to the
-  repository, for one-off scripts, runs and logs.
+  holds the results. The log also names one-off scripts, runs and their
+  output that were never part of the repository.
 
 Never synthesise a result to get past uncovered code, and never edit
 `src/gen/` by hand. Fix the config or the framework and regenerate.
