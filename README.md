@@ -84,16 +84,18 @@ stumbles, the last single entries (a party of four, Joker Doom,
 Phantasm), summon effects against the reference (Crusader's circle
 and Mode 7 rotation, Bismark's wave, Terrato's circle and wave), the
 monster Mode 7 attacks against the reference (H-Bomb, S. Cross,
-Overcast), and the color math and mosaic effects of spells against the
-reference (Fire 3, Ice 3, Bio, Slow 2, Bserk's rainbow, Warp).
+Overcast), the color math and mosaic effects of spells against the
+reference (Fire 3, Ice 3, Bio, Slow 2, Bserk's rainbow, Warp), and the
+field's mosaic into a battle.
 
 Each route replays fixed input and records memory, video memory and the
 frame buffer at checkpoints; every later run is checked against these
-stored results. Fourteen routes are also compared with the reference
+stored results. Fifteen routes are also compared with the reference
 emulator at every checkpoint: boot to title, new game, field walk, menu
 tour, field modes, doors, menu scrolling, the first battle, both battle
 command routes, battle types, the summon effects, the monster Mode 7
-attacks and the color math and mosaic effects. Known and explained
+attacks, the color math and mosaic effects and the mosaic into a
+battle. Known and explained
 differences from the reference are masked in `validation/masks.toml`,
 each with a reason and the routes it applies to. The stored results are
 compared byte for byte, without masks.

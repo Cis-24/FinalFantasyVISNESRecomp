@@ -1,0 +1,63 @@
+# Expectation for route r44_battle_mosaic (tools/ff6/regress.sh, regress_check.py --update).
+# Hashes: SHA-256 of the dump files as the run wrote them, no masks.
+# Change only with a justified entry in validation/CHANGELOG.md.
+events = [
+  "f=3442 until 00019 ok after 3442 frames",
+  "f=6542 until 00082 ok after 3037 frames",
+  "f=8555 until 000D3 ok after 2013 frames",
+  "f=8665 until 000D3 ok after 107 frames",
+  "f=8927 until 000D3 ok after 259 frames",
+  "f=9209 until 000D3 ok after 279 frames",
+  "f=9296 until 000D3 ok after 84 frames",
+  "f=9547 until 000D3 ok after 248 frames",
+  "f=9809 until 000D3 ok after 259 frames",
+  "f=10937 until 00019 ok after 1125 frames",
+  "f=11092 until 00082 ok after 32 frames",
+  "f=11489 until 000D3 ok after 397 frames",
+  "f=11630 until 000E5 ok after 138 frames",
+  "f=11630 until 000E7 ok after 0 frames",
+  "f=11708 until 0106A ok after 18 frames",
+  "f=11780 until 00045 ok after 72 frames",
+  "f=11796 until 08233 ok after 6 frames",
+  "f=11797 until 08233 ok after 1 frames",
+  "f=11800 until 08233 ok after 3 frames",
+  "f=11801 dump mz_5 ok",
+  "f=11804 until 08233 ok after 3 frames",
+  "f=11805 until 08233 ok after 1 frames",
+  "f=11816 until 08233 ok after 11 frames",
+  "f=11817 dump mz_13 ok",
+  "f=11819 until 08233 ok after 2 frames",
+  "f=11820 dump mz_16 ok",
+  "f=11820 quit",
+]
+
+[miss]  # nur gemeldet, nicht entscheidend
+discoveries = 263
+rom = 0
+allowlist = 2
+wram = 261
+interpreted = 98328839
+
+[dump.mz_13]
+wram = "e65a8868737db8ad49dba098db084615cda0df2eabd3ee08e8ce2dd2f8a6f19e"
+vram = "4a93cc08f7c3431df5e7cc29f6b181d38a5b840e67a5cac33c32067f1375be16"
+cgram = "3508284bf2e9230e18b7a2629fab9189c8600e64aa085522b43f099715718fac"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "b0fdc108318300fff9dbb9be3605a46a5d7e95684796b17921ea1f63dd28b35b"
+
+[dump.mz_16]
+wram = "032c2dbf97e874418eb0c78ab3d1b27d60bcb5e3a99d297ae49bdae2c3abc875"
+vram = "45ab53a7b1e50f6c36c96cbcc5b159b9f26cb502615d3013dbdc66b3cafbcb59"
+cgram = "3508284bf2e9230e18b7a2629fab9189c8600e64aa085522b43f099715718fac"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "ac25e5abfddfe8d38dc720f097974ff004ba20add6ea3b7b5e7d052d62edf10d"
+
+[dump.mz_5]
+wram = "1cf2e4c937bcc215f18b9e3d3990f29c2aeafac7f9c8dc6e4be50350c2e801cd"
+vram = "c6f79846e2ca663a54949a68209747d2237969bb04d9c6c8835375339eeca5db"
+cgram = "3508284bf2e9230e18b7a2629fab9189c8600e64aa085522b43f099715718fac"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "77ab91b335d3d6f45feb053cef8b2285ba3cbe55f178ed6f61fdafa3ae718216"

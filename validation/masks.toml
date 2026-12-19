@@ -1614,3 +1614,99 @@ end    = 0x01FF
 reason = """OAM copy of sprite 127's tile and attributes, see WRAM $04FE-$04FF."""
 routes = ["r13"]
 tags   = ["c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16"]
+
+# r44: the field's mosaic into a battle. Both sides run from the same frame counter $45; the rest of the field's state is
+# in the phases below.
+
+[[mask]]
+file   = "wram"
+start  = 0x0014
+end    = 0x0014
+reason = """DP scratch, copy of $48 (see there)."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "wram"
+start  = 0x001B
+end    = 0x001B
+reason = """DP scratch of the colour and tile animation routines (field/color.asm, field/anim.asm:344), keeps the last use."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "wram"
+start  = 0x0047
+end    = 0x0048
+reason = """Event counter and pointer into the object animation queue (notes/field-ram.txt:28-29), counted from the map entry, which ends one frame apart relative to $45."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "wram"
+start  = 0x0630
+end    = 0x0632
+reason = """Beam position latched in the field's main loop, a gauge of the CPU load (field/reset.asm:155-168)."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "wram"
+start  = 0x106A
+end    = 0x10E7
+reason = """Counters of the map tile and palette animation (notes/field-ram.txt:649-663), one step apart like $47."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "wram"
+start  = 0x1245
+end    = 0x1246
+reason = """Copy of $45/$46 in the saved direct page $1200-$12FF (notes/field-ram.txt:843), from the map entry."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15D9
+end    = 0x15DA
+reason = """Dead CPU stack far below the event's live frames: residue of an interrupt."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "wram"
+start  = 0xF230
+end    = 0xF232
+reason = """Snapshot of $0630-$0632 (PushMode7Vars, world/init.asm)."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "fb"
+rect   = [160, 176, 239, 214]
+reason = """snes9x adds the steam (BG3) to a subscreen without its vertical mosaic: in the lines of a block after the first it takes the subscreen colour of the line itself, not of the block's first line. The stripes appear when it draws line by line (HDMA writes to $2132 in every line). bsnes, with its fast and its accurate PPU, and the recomp show whole blocks (docs/STATUS.md, issue #28). Every differing pixel was checked against this model."""
+routes = ["r44"]
+tags   = ["mz_5"]
+
+[[mask]]
+file   = "fb"
+rect   = [169, 183, 246, 194]
+reason = """See mz_5."""
+routes = ["r44"]
+tags   = ["mz_13"]
+
+[[mask]]
+file   = "fb"
+rect   = [160, 178, 239, 207]
+reason = """See mz_5."""
+routes = ["r44"]
+tags   = ["mz_16"]
+
+[[ppuw]]
+reg    = [0x2111, 0x2112]
+first  = 1
+last   = 7
+reason = """BG3 scroll of the first strip: the HDMA channel reads DP scratch ($14-$1B) there, as in the other field routes. Lines 1-7 are in the black border."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]

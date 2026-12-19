@@ -1,0 +1,58 @@
+# r44: the field's mosaic into a battle against the snes9x reference (issue #28). Every battle entered from the field
+# starts with it: BattleMosaic (field/battle.asm) runs the block size from 1 to 8 twice and from 1 to 16 once, one step
+# a frame, through the HDMA table at $7E:8233 ($2106). Entered like r06 and r13 (Narshe guards, event at $7E:1FF7); the
+# route ends inside the transition, before the battle loads.
+# Before the event it waits for the frame counter $45 at 0, so the palette animation has the same phase on both sides.
+# The dumps wait one frame after the table value: size 5 in the second ramp, sizes 13 and 16 in the third. At other
+# sizes the animated map tiles (VRAM tiles $280-$29F) are one animation step apart on the two sides.
+# The picture differs from snes9x only where the steam (BG3) is added to the subscreen: there snes9x leaves out the
+# vertical mosaic of the subscreen layers. bsnes shows the recomp's picture (docs/STATUS.md, "Open battle findings
+# (12-19)"); validation/masks.toml masks these rectangles.
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+until 106A == 21 60
+until 0045 == 00 300
+poke 1FF7 4D013F96FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 8233 == 7F 300
+until 8233 == 0F 300
+until 8233 == 3F 300
+wait 1
+dump mz_5
+until 8233 == 7F 300
+until 8233 == 0F 300
+until 8233 == BF 300
+wait 1
+dump mz_13
+until 8233 == EF 300
+wait 1
+dump mz_16
+quit

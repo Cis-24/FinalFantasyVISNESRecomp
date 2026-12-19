@@ -4,8 +4,10 @@
 # with down and right presses (two columns, scroll after the fourth row). Terra's MP and HP and the guards' HP are
 # kept up each round, Wedge and Vicks are held at ATB 0 after their one queued Fight each, the guards at ATB 0 as in r13.
 # Spell 22 ends the first battle (both guards die) and spell 27 the second; each is followed by the victory messages
-# and the return to the field. Casting the remaining spells (28 to 53) is not done: after spell 42 Terra's ATB gauge
-# stays nearly empty and no menu opens in 6000 frames (cause not examined), and a third battle did not finish.
+# and the return to the field. r17 casts the remaining spells (28 to 53). A first attempt to cast them here looked like
+# a stall, but the script caused it, and snes9x does the same (issue #42, docs/STATUS.md, "Open battle findings
+# (12-19)"): spell 42 is Berserk and lands on Terra, who then gets no menu and attacks on her own, while the script kept
+# the guards' HP up; and the third battle waited for a victory after spell 22, which had killed only one guard.
 # Reaches the spell animation and effect handlers that r05 to r15 never run (docs/battle_dispatch_coverage.md).
 # Spell 27, the last of battle 2, follows a wait of 410 frames instead of 400: with 400 the co-sim A vs B splits
 # for good at the victory song, where one side's sound driver has lost a timer tick earlier in the route
