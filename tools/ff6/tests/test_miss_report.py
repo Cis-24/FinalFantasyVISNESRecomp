@@ -48,6 +48,18 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in self.run.iterdir()), ["old_s1.json", "old_s1.jsonl"])
 
 
+class ManifestArgTest(unittest.TestCase):
+    def test_relative_on_the_same_drive(self):
+        run = os.path.join(mr.GR, "work", "run", "x")
+        self.assertFalse(os.path.isabs(mr.manifest_arg(run)))
+        self.assertEqual(os.path.normpath(os.path.join(run, mr.manifest_arg(run))), os.path.normpath(mr.MANIFEST))
+
+    def test_absolute_when_the_run_is_on_another_drive(self):
+        """Issue #41: relpath raises ValueError between two drives."""
+        with mock.patch.object(mr.os.path, "relpath", side_effect=ValueError("path is on mount 'D:'")):
+            self.assertEqual(mr.manifest_arg("D:/run"), mr.MANIFEST)
+
+
 class SkippedDispatchTest(unittest.TestCase):
     def test_dispatch_oob_line(self):
         # The line snesrecomp patch 0015 prints in every build; the wound handler case of r05.

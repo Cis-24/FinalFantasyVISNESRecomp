@@ -7,17 +7,20 @@
 # submodule tools/romtools), and the ROM at SNESRECOMP_ROM or ../rom. The output (ff6-en.sfc, .dbg, .map) is the input
 # of tools/ff6/authority.sh. Keep ff6/build (it holds the extracted assets), and do not run `make rip`: it updates the
 # submodules past the pinned commits. Nothing the build writes belongs into this repository.
+# Log: logs/build_disasm.log in FF6_WORK (default work/ in this repository).
 set -eu
-WS="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+GR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+WS="$(cd "$GR/.." && pwd)"
+WORK="$(realpath -m "${FF6_WORK:-$GR/work}")"
 ROM="${SNESRECOMP_ROM:-$WS/rom/Final Fantasy III (USA).sfc}"
 FF6="$WS/ff6"
 OUT="$FF6/build/en/rom/ff6-en.sfc"
-LOG="$WS/work/logs/build_disasm.log"
+LOG="$WORK/logs/build_disasm.log"
 EXP_CRC=a27f1c7a
 EXP_SHA=0f51b4fca41b7fd509e4b8f9d543151f68efa5e97b08493e4b2a0c06f5d8d5e2
 EXP_DISASM=813013276c95
 EXP_ROMTOOLS=f023d6b
-mkdir -p "$WS/work/logs"
+mkdir -p "$WORK/logs"
 fail() { echo "build_disasm.sh: $*" >&2; exit 1; }
 export PYTHONUTF8=1 PYTHONPATH=tools/romtools
 

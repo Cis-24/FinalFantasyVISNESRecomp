@@ -17,7 +17,8 @@ prefix that breaks; its last element is necessary ("fixed"), then it goes on in 
 it until the fixed elements break on their own. Resume: --fest with the keys fixed so far
 (bbaaaa, lower case), --prefix with the length of the prefix that is still open.
 
-Logs: ../work/logs/bisect_<tag>_<n>.log (route: ..._run.log), runs: ../work/run/<tag>_<n>.
+Logs: <work>/logs/bisect_<tag>_<n>.log (route: ..._run.log), runs: <work>/run/<tag>_<n>; <work> is
+FF6_WORK, default work/ in this repository.
 symbols_overrides.toml and recomp/symbols.toml get their old content back at the end, also after
 an error or Ctrl+C (not when the process is killed). src/gen and build/ keep the last tested set:
 regenerate and build afterwards.
@@ -26,7 +27,7 @@ import contextlib, os, re, shutil, subprocess, sys
 
 GR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WS = os.path.dirname(GR)
-WORK = os.path.join(WS, "work")
+WORK = os.path.abspath(os.environ.get("FF6_WORK") or os.path.join(GR, "work"))
 OVR = os.path.join(GR, "tools", "ff6", "symbols_overrides.toml")
 SYMBOLS = os.path.join(GR, "recomp", "symbols.toml")   # written by symbols_sync.py
 BEGIN = "# >>> BEGIN promote_misses (generated, do not edit by hand)"
@@ -97,6 +98,7 @@ class Tester:
         t = f"{self.tag}_{self.n}"
         with open(OVR, "w", encoding="utf-8", newline="\n") as f:
             f.write(self.head + BEGIN + "\n" + "".join(x for _, x in ents) + END + "\n")
+        os.makedirs(os.path.join(WORK, "logs"), exist_ok=True)
         log = os.path.join(WORK, "logs", f"bisect_{t}")
         with open(log + ".log", "w") as lf:
             for cmd in ([sys.executable, "tools/ff6/symbols_sync.py"],

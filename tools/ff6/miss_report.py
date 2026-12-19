@@ -87,6 +87,15 @@ def skipped_dispatches(lines):
     return out
 
 
+def manifest_arg(run_dir):
+    """The manifest relative to the run directory: Windows Python cannot always open the absolute path.
+    Between two drives there is no relative path (ValueError), then the absolute one (issue #41)."""
+    try:
+        return os.path.relpath(MANIFEST, run_dir)
+    except ValueError:
+        return MANIFEST
+
+
 def ensure_captures(run_dir, capture_dir):
     # A capture name ends in _s<number>; without the digit dump tags match too (back_south.info.json)
     found = sorted(glob.glob(os.path.join(run_dir, "*_s[0-9]*.json")))
@@ -120,9 +129,8 @@ def main():
         os.remove(counts)
     allow = load_allowlist()
     caps = ensure_captures(run_dir, a.capture_dir)
-    # Called with relative paths: Windows Python cannot always open them otherwise.
     r = subprocess.run([sys.executable, "-I", INGEST, "--json", "--program-manifest",
-                        os.path.relpath(MANIFEST, run_dir)] + caps,
+                        manifest_arg(run_dir)] + caps,
                        cwd=run_dir, capture_output=True, text=True)
     if r.returncode:
         sys.exit("miss_report: tier2_ingest failed:\n" + r.stderr[-1500:])

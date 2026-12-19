@@ -1,0 +1,4 @@
+# LF in every working tree, whatever core.autocrlf says: Git for Windows sets it to true by default, and then the
+# shell scripts and patches had CRLF (issue #36). The co-simulation patch with CRLF does not apply to a framework
+# checkout with LF. Binary files are recognized by their content.
+* text=auto eol=lf

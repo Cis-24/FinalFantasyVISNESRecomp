@@ -200,11 +200,17 @@ than mis-executing ten frames in.
 
 ## Development
 
+The scripts below need what the build needs, plus `timeout` and `cygpath`,
+which every MSYS2 shell has, and the ROM: set `SNESRECOMP_ROM`, or keep it at
+`../rom/Final Fantasy III (USA).sfc`. They write logs, dumps and builds into
+one directory, by default `work/` in this repository (git-ignored), and
+replace its contents from run to run; `FF6_WORK` names another one.
+
 - `bash tools/ff6/regress.sh --quick` runs the tests of the check and
   comparison tools (`python -m unittest discover -s tools/ff6/tests`), then
   regenerates, builds and runs the quick suite; `--full` runs every validated
-  route. Reference runs live outside the repository; without them the
-  reference comparison is skipped.
+  route. Reference runs are not part of the repository; without them in
+  `ref/` of the work directory the reference comparison is skipped.
   `validation/reference.toml` names the checkpoints and kinds a route compares
   with its reference (`python tools/ff6/ref_scope.py <route>` prints them and
   fails on an entry that leaves a checkpoint of the route unaccounted for).

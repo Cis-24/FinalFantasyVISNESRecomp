@@ -83,7 +83,9 @@ class AuthorityShTest(unittest.TestCase):
 
     def run_pipeline(self, **fake):
         env = dict(os.environ, FAKE_CALLS=str(self.calls), SNESRECOMP_ROM="../rom.sfc",
-                   PYTHON=sys.executable.replace("\\", "/"), **{k: str(v) for k, v in fake.items()})
+                   FF6_WORK=str(self.ws / "work"),
+                   PYTHON=sys.executable.replace("\\", "/"))
+        env.update((k, str(v)) for k, v in fake.items())
         r = subprocess.run([find_bash(), "tools/ff6/authority.sh"], cwd=self.gr, env=env,
                            capture_output=True, text=True)
         calls = self.calls.read_text().splitlines() if self.calls.exists() else []
@@ -94,6 +96,12 @@ class AuthorityShTest(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("fresh report", out)
         self.assertEqual(calls[-1], "authority_report.py", calls)
+
+    def test_the_default_work_directory_is_in_the_repository(self):
+        rc, out, _ = self.run_pipeline(FF6_WORK="")
+        self.assertEqual(rc, 0, out)
+        self.assertTrue((self.gr / "work" / "authority" / "audit.json").exists(), out)
+        self.assertEqual(self.report.read_text(), "stale report\n")      # FF6_WORK's, not touched
 
     def test_the_layout_is_replaced_only_when_its_content_changes(self):
         rc, out, _ = self.run_pipeline()

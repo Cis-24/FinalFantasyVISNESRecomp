@@ -6,11 +6,13 @@
 # Steps: tool tests (tools/ff6/tests) -> regen -> build -> per route: run without gamepad and without real-time
 # throttle (validation/regress.ini), tripwire search in the log, script events and dump hashes
 # against validation/expected/<route>.toml (tools/ff6/regress_check.py), comparison with
-# the reference dumps WS/work/ref/<rNN> (compare_dumps.py, PPU writes: compare_ppuw.py; only where
+# the reference dumps <work>/ref/<rNN> (compare_dumps.py, PPU writes: compare_ppuw.py; only where
 # present; which dumps and kinds: validation/reference.toml, tools/ff6/ref_scope.py), miss report.
 # Before each run tools/ff6/route_check.py checks the route script against the rules of the host
 # and the reference oracle; a route with a bad line fails and is not run.
-# Output: PASS/FAIL table. Logs: WS/work/logs/regress_*, dumps: WS/work/regress/<rNN>.
+# Output: PASS/FAIL table. Logs: <work>/logs/regress_*, dumps: <work>/regress/<rNN> (replaced by each run).
+# <work>: FF6_WORK, default work/ in this repository (git-ignored); "work/..." in the rows means it.
+# Needs bash, python, cmake and timeout on PATH and the ROM (SNESRECOMP_ROM, default ../rom).
 # Exit 0 only when everything is green (rule: no commit on main while the quick suite is red).
 #
 #   --quick     quick suite (the routes in QUICK; r09 follows with its phase)
@@ -49,7 +51,15 @@ fi
 export SNESRECOMP_ROM="${SNESRECOMP_ROM:-$WS/rom/Final Fantasy III (USA).sfc}"
 EXE=build/FinalFantasyViSNESRecomp.exe
 CFG="$GR/validation/regress.ini"
-LOGS="$WS/work/logs"; RUNS="$WS/work/regress"
+WORK="$(realpath -m "${FF6_WORK:-$GR/work}")"
+LOGS="$WORK/logs"; RUNS="$WORK/regress"
+# Everything the suite needs is checked before it writes anything.
+need=(python timeout); [ $BUILD = 0 ] || need+=(cmake)
+for t in "${need[@]}"; do
+  command -v "$t" > /dev/null || { echo "regress.sh: $t is not on PATH (README, Development)" >&2; exit 2; }
+done
+[ -f "$SNESRECOMP_ROM" ] || { echo "regress.sh: no ROM at $SNESRECOMP_ROM, set SNESRECOMP_ROM" >&2; exit 2; }
+echo "work directory: $WORK"
 mkdir -p "$LOGS" "$RUNS"
 FAIL=0
 PRE=0   # 1 when regen or build failed: then no route runs
@@ -145,7 +155,7 @@ for r in "${ROUTES[@]}"; do
   crc=$?
   cat "$LOGS/regress_${r}_check.txt"; [ $crc = 0 ] || FAIL=1
 
-  REF="$WS/work/ref/$short"
+  REF="$WORK/ref/$short"
   # Reference scope (validation/reference.toml, tools/ff6/ref_scope.py): a route without an entry
   # compares every dump the reference has, with every kind; a scoped route only the dumps and kinds
   # its entry names, and a dump or kind the entry names must then be in the reference.

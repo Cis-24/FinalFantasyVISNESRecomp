@@ -45,6 +45,14 @@ class GitignoreTest(unittest.TestCase):
         self.assertEqual(self.not_ignored(self.both(WRITTEN)), [])
 
     @unittest.skipUnless(DUMP.exists() and FRONTEND.exists(), "needs the snesrecomp submodule")
+    def test_text_files_have_lf_in_every_clone(self):
+        """Issue #36: .gitattributes decides the line ends, not core.autocrlf of the clone."""
+        out = subprocess.run(["git", "ls-files", "--eol"], cwd=GR, capture_output=True, text=True, check=True).stdout
+        rows = [line.split("\t")[0].split() + [line.split("\t")[1]] for line in out.splitlines()]
+        rows = [r for r in rows if r[0] != "i/"]                       # submodules
+        self.assertEqual([r[-1] for r in rows if r[0] in ("i/crlf", "i/mixed")], [])
+        self.assertEqual([r[-1] for r in rows if "eol=lf" not in r], [])
+
     def test_every_dump_kind_of_the_framework(self):
         kinds = re.findall(r'"\.((?:\w+\.)+(?:bin|tsv|json|bmp|bgrx))"', DUMP.read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(kinds), 12, kinds)       # the pattern still finds the writers

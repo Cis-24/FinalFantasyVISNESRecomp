@@ -4,10 +4,10 @@ command line before the first side effect (issue #11) and runs at the same time 
 cosim.sh runs in a copy of the workspace layout where the coordinator, route_cmp.py and python
 are stand-ins (coord.py is the real one); no ROM, build or reference is needed. A powershell
 stand-in records that the script no longer stops processes by path. Needs bash (MSYS2 or Git
-Bash) on PATH and a temp directory without spaces (cosim.sh does not quote every path yet,
-issue #38).
+Bash) on PATH. The workspace of the tests has a space in its path (issue #38).
 """
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -24,10 +24,14 @@ TOOLS = Path(__file__).resolve().parents[1]
 # Stand-in for snes_cosim.py. In pass 1 of a route it writes A's input and poke logs and prints
 # the end of the script for A and A2 (FAKE_ENDS, one word per side: quit or timeout); in the
 # other modes it passes.
-COORD = """import os, sys
+COORD = """import os, shlex, sys
 def main():
     args = sys.argv[1:]
-    a_cmd = args[args.index("--a-cmd") + 1].split()[0]
+    a_cmd = shlex.split(args[args.index("--a-cmd") + 1])[0]
+    for side in ("--a-cmd", "--b-cmd"):          # as snes_cosim.py starts them
+        exe = shlex.split(args[args.index(side) + 1])[0]
+        if not os.path.exists(exe):
+            sys.exit("no such file: " + exe)
     with open(os.environ["FAKE_CALLS"], "a") as f:
         f.write("snes_cosim.py --a-port " + args[args.index("--a-port") + 1] + "\\n")
         f.write("A " + a_cmd + "\\n")
@@ -66,11 +70,10 @@ def find_bash():
 
 
 @unittest.skipUnless(find_bash(), "needs bash from MSYS2 or Git Bash")
-@unittest.skipIf(" " in tempfile.gettempdir(), "needs a temp directory without spaces (#38)")
 class CosimShTest(unittest.TestCase):
     def setUp(self):
         self.port = free_base()
-        self._tmp = tempfile.TemporaryDirectory()
+        self._tmp = tempfile.TemporaryDirectory(prefix="co sim ")
         self.ws = Path(self._tmp.name)
         self.gr = self.ws / "gr"
         cosim = self.gr / "tools" / "ff6" / "cosim"
@@ -103,9 +106,9 @@ class CosimShTest(unittest.TestCase):
     def run_sh(self, *args, **fake):
         fake.setdefault("COSIM_PORT", self.port)
         env = dict(os.environ, FAKE_CALLS=str(self.calls).replace("\\", "/"),
-                   SNESRECOMP_ROM=str(self.ws / "rom.sfc").replace("\\", "/"),
-                   PATH=str(self.stubs) + os.pathsep + os.environ.get("PATH", ""),
-                   **{k: str(v) for k, v in fake.items()})
+                   FF6_WORK=str(self.ws / "work"), SNESRECOMP_ROM=str(self.ws / "rom.sfc").replace("\\", "/"),
+                   PATH=str(self.stubs) + os.pathsep + os.environ.get("PATH", ""))
+        env.update((k, str(v)) for k, v in fake.items())
         for k in ("ROUTE_REUSE_INPUT", "ROUTE_CMP_ARGS", "COSIM_A_ENV", "COSIM_B_ENV", "A_BUILD",
                   "GRACE", "COSIM_ARGS"):
             if k not in fake:
@@ -164,6 +167,21 @@ class CosimShTest(unittest.TestCase):
         rc, out, _ = self.run_sh("avbrm")
         self.assertEqual(rc, 2, out)
         self.assertIn("unknown mode 'avbrm'", out)
+        self.assertFalse((self.ws / "work").exists())
+
+    def test_every_mode_gets_whole_paths(self):
+        (self.ws / "work" / "cosim" / "ref-build").mkdir(parents=True)
+        (self.ws / "work" / "cosim" / "ref-build" / "ff6_cosim_ref.exe").write_bytes(b"")
+        for mode in ("gate1", "gate2", "gate3a", "gate3b", "gate4a", "gate4b", "avb", "avbram"):
+            with self.subTest(mode=mode):
+                rc, out, calls = self.run_sh(mode, "5")
+                self.assertEqual(rc, 0, out)
+                self.assertTrue([c for c in calls if c.startswith("A ") and "/co sim " in c], calls)
+
+    def test_the_default_work_directory_is_in_the_repository(self):
+        rc, out, _ = self.run_sh("gate1", "5", FF6_WORK="")
+        self.assertEqual(rc, 0, out)
+        self.assertTrue((self.gr / "work" / "logs").is_dir())
         self.assertFalse((self.ws / "work").exists())
 
     def test_a_wrong_port_is_refused(self):

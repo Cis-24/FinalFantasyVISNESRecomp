@@ -5,16 +5,16 @@
 #   bash tools/ff6/reference/build_snes9x.sh [--check]     --check: apply the patch only, do not build
 #
 # Source: https://github.com/libretro/snes9x at fae2fea08f74180759ef540ee94259213f503480, unpacked to SNES9X_SRC
-# (default ../work/dl/snes9x-src-fae2fea/src/snes9x-<commit>). Build directory: SNES9X_OUT (default
-# ../work/build/snes9x-patched). Copy the resulting libretro/snes9x_libretro.dll to
+# (default <work>/dl/snes9x-src-fae2fea/src/snes9x-<commit>). Build directory: SNES9X_OUT (default
+# <work>/build/snes9x-patched). <work>: FF6_WORK, default work/ in this repository. Copy the resulting libretro/snes9x_libretro.dll to
 # ../toolchain/cores/snes9x_debug_libretro.dll, where run_route.sh looks for it.
 set -u
 GR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-WS="$(cd "$GR/.." && pwd)"
-SRC="${SNES9X_SRC:-$WS/work/dl/snes9x-src-fae2fea/src/snes9x-fae2fea08f74180759ef540ee94259213f503480}"
-OUT="${SNES9X_OUT:-$WS/work/build/snes9x-patched}"
+WORK="$(realpath -m "${FF6_WORK:-$GR/work}")"
+SRC="${SNES9X_SRC:-$WORK/dl/snes9x-src-fae2fea/src/snes9x-fae2fea08f74180759ef540ee94259213f503480}"
+OUT="${SNES9X_OUT:-$WORK/build/snes9x-patched}"
 PATCH="$GR/snesrecomp/tools/snesref/patches/snes9x-snesref-debug-exports.patch"
-LOGS="$WS/work/logs"
+LOGS="$WORK/logs"
 CHECK=0
 case "${1:-}" in "") ;; --check) CHECK=1 ;; *) echo "build_snes9x.sh: unknown argument: $1" >&2; exit 2 ;; esac
 for f in "$SRC/ppu.cpp" "$PATCH"; do [ -f "$f" ] || { echo "build_snes9x.sh: missing $f" >&2; exit 2; }; done

@@ -86,6 +86,8 @@ class RegressShTest(unittest.TestCase):
         (self.gr / "validation" / "routes" / "r01_test.txt").write_text("quit\n")
         (self.gr / "tools" / "ff6" / "tests").mkdir()
         (self.gr / "tools" / "ff6" / "tests" / "test_ok.py").write_text(PASSING_TEST)
+        (self.gr / "rom.sfc").write_bytes(b"")
+        self.work = ws / "work"
         self.calls = ws / "calls.txt"
 
     def tearDown(self):
@@ -93,11 +95,12 @@ class RegressShTest(unittest.TestCase):
 
     def run_suite(self, **fake):
         env = dict(os.environ, FAKE_CALLS=str(self.calls), SNESRECOMP_ROM="rom.sfc",
-                   **{k: str(v) for k, v in fake.items()})
+                   FF6_WORK=str(self.work))
+        env.update((k, str(v)) for k, v in fake.items())
         r = subprocess.run([find_bash(), "tools/ff6/regress.sh", "--full", "--no-regen", "--no-build",
                             "--update"], cwd=self.gr, env=env, capture_output=True, text=True)
         calls = self.calls.read_text().splitlines() if self.calls.exists() else []
-        return r.returncode, r.stdout, calls
+        return r.returncode, r.stdout + r.stderr, calls
 
     def game_ran(self):
         return Path(str(self.calls) + ".game").exists()
@@ -119,6 +122,29 @@ class RegressShTest(unittest.TestCase):
     def compared(self):
         p = Path(str(self.calls) + ".cmp")
         return p.read_text().splitlines() if p.exists() else []
+
+    def test_the_default_work_directory_is_in_the_repository(self):
+        """Issue #7: without FF6_WORK nothing is written beside the repository."""
+        before = sorted(p.name for p in self.gr.parent.iterdir())
+        rc, out, _ = self.run_suite(FF6_WORK="")
+        self.assertEqual(rc, 0, out)
+        self.assertTrue((self.gr / "work" / "logs" / "regress_r01_test.log").exists(), out)
+        self.assertIn("/gr/work", out)
+        new = [p.name for p in self.gr.parent.iterdir() if p.name not in before]
+        self.assertEqual([n for n in new if not n.startswith("calls.txt")], [])
+
+    def test_a_work_directory_with_a_space(self):
+        self.work = self.gr.parent / "my work"
+        rc, out, calls = self.run_suite()
+        self.assertEqual(rc, 0, out)
+        self.assertTrue((self.work / "regress" / "r01").is_dir())
+        self.assertEqual(len(calls), 1)
+
+    def test_a_missing_rom_stops_before_anything_is_written(self):
+        rc, out, calls = self.run_suite(SNESRECOMP_ROM="nowhere.sfc")
+        self.assertEqual(rc, 2, out)
+        self.assertIn("set SNESRECOMP_ROM", out)
+        self.assertFalse(self.work.exists())
 
     def test_green_route_is_updated(self):
         rc, out, calls = self.run_suite()

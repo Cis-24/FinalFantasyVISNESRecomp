@@ -2,7 +2,7 @@
 # reference driver (snesrecomp/cosim/ref_driver.c), unchanged, over the runner's own device
 # sources. The framework target smw_cosim_ref has a stale source list at the current pin
 # (sa1.c, sdd1.c and three glue symbols are missing), so the target is defined here.
-# DEV/DIAGNOSTICS ONLY. Built by tools/ff6/cosim/cosim.sh (build directory under WS/work).
+# DEV/DIAGNOSTICS ONLY. Built by tools/ff6/cosim/cosim.sh (build directory under FF6_WORK).
 cmake_minimum_required(VERSION 3.16)
 project(ff6_cosim_ref C)
 set(CMAKE_C_STANDARD 11)
