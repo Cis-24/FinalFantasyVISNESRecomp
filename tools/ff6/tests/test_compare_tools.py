@@ -52,6 +52,16 @@ class RectMaskTest(unittest.TestCase):
         self.assertEqual(cd.mask_ranges(self.MASKS, "wram", "r02_other_name", "a"), [(0x10, 0x11)])
         self.assertEqual(cd.mask_ranges(self.MASKS, "wram", "r03", "a"), [])
 
+    def test_flags_mark_exactly_the_ranges(self):
+        """mask_flags (issue #22) says for each position what a scan of the ranges says."""
+        for kind, tag in (("fb", "a"), ("fb", "b"), ("wram", "a"), ("wram", "b")):
+            r = cd.mask_ranges(self.MASKS, kind, "r01", tag)
+            size = 256 * 224
+            flags = cd.mask_flags(self.MASKS, kind, "r01", tag, size)
+            self.assertEqual(len(flags), size)
+            self.assertEqual([i for i, f in enumerate(flags) if f],
+                             [i for i in range(size) if any(s <= i <= e for s, e in r)])
+
 
 def bmp(w=2, h=2):
     """A black 24-bit BMP without compression, as the dumps write it."""
@@ -256,7 +266,7 @@ class FbGreenTest(FbCase, unittest.TestCase):
     def test_green_one_below_is_tolerated_for_the_route(self):
         rc, out = self.compare((64, 64, 64), entry='[[fb_green]]\nroutes = ["r01"]\ntags = ["t"]\nreason = "x"\n')
         self.assertEqual(rc, 0, out)
-        self.assertIn("geduldet", out)
+        self.assertIn("tolerated (green +1", out)
 
     def test_another_route_fails(self):
         rc, out = self.compare((64, 64, 64), entry='[[fb_green]]\nroutes = ["r02"]\ntags = ["t"]\nreason = "x"\n')
@@ -292,12 +302,12 @@ class MemoryMaskTest(unittest.TestCase):
     def test_an_unmasked_difference_fails(self):
         rc, out = self.compare("")
         self.assertEqual(rc, 1, out)
-        self.assertRegex(out, r"(?m)^wram: 1 Bytes")
+        self.assertRegex(out, r"(?m)^wram: 1 bytes")
 
     def test_a_covering_mask_passes(self):
         rc, out = self.compare(self.mask())
         self.assertEqual(rc, 0, out)
-        self.assertRegex(out, r"(?m)^wram: 0 Bytes")
+        self.assertRegex(out, r"(?m)^wram: 0 bytes")
 
     def test_the_route_name_selects_like_its_id(self):
         rc, out = self.compare(self.mask(), route="r01_boot_title")

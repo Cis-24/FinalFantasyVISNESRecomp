@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Vergleicht zwei Dump-Verzeichnisse (Referenz vs. Recomp) fuer ein Tag.
+"""Compares two dump directories (reference and recomp) for one tag.
 
-Aufruf: python tools/ff6/compare_dumps.py work/ref/r01 work/run/r01 title --route r01
-        [--masks validation/masks.toml] [--fb-tol N] [--kinds vram,cgram,oam,fb]
+Usage: python tools/ff6/compare_dumps.py work/ref/r01 work/run/r01 title --route r01
+       [--masks validation/masks.toml] [--fb-tol N] [--kinds vram,cgram,oam,fb]
 
-Verglichen werden WRAM, VRAM, CGRAM, OAM und der Framebuffer (24-bit BMP, Kanalabweichung
-> --fb-tol zaehlt). Maskierte Bereiche stehen mit Begruendung in validation/masks.toml.
-Exit 1 bei unmaskierten Abweichungen.
+Compared are WRAM, VRAM, CGRAM, OAM and the framebuffer (24-bit BMP; a channel difference above
+--fb-tol counts). Masked ranges are in validation/masks.toml, each with its reason.
+Exit 1 on differences outside the masks.
 
 --route names the route (r01 or r01_boot_title): a mask applies only to the routes and tags it names
 (tools/ff6/mask_config.py, issue #10). Exit 2 on a malformed masks file or a mask that ends beyond the
@@ -19,25 +19,24 @@ must not pass). A file the reference lacks is skipped. Every kind prints one lin
 and tools/ff6/ref_scope.py); the others print "not compared". A named kind the reference lacks is
 then a failure: the scope promises that comparison.
 
-Renderer-Rundung: Meldet die Referenz `fb_core_pixel_format = RGB565` (Stock-snes9x),
-wird der Framebuffer im nativen 5-Bit-SNES-Farbraum verglichen (je Kanal >> 3). Die
-8-Bit-Erweiterung des 6-Bit-Gruens weicht sonst um 1-2 Stufen von der des Recomp ab
-(Nachweis 2026-10-29, docs/STATUS.md). --fb-8bit erzwingt den 8-Bit-Vergleich.
+Renderer rounding: when the reference reports `fb_core_pixel_format = RGB565` (stock snes9x), the
+framebuffer is compared in the native 5-bit SNES colour space (>> 3 per channel). Otherwise the 8-bit
+expansion of the 6-bit green differs from the recomp's by 1 to 2 steps (evidence 2026-10-29,
+docs/STATUS.md). --fb-8bit forces the 8-bit comparison.
 
-Gruen und Farbmathe: snes9x rechnet Halb-Addition in RGB565, also mit 6 Bit Gruen samt dem
-erweiterten Bit (g5 >= 16 setzt es). Bei ungerader Summe liegt die Referenz dann eine Stufe ueber
-dem 5-Bit-Ergebnis. Tags in [[fb_green]] (validation/masks.toml) dulden genau das: nur Gruen,
-Referenz genau +1.
+Green and color math: snes9x computes half addition in RGB565, so with 6 bits of green including the
+expanded bit (g5 >= 16 sets it). For an odd sum the reference is then one step above the 5-bit result.
+Tags in [[fb_green]] (validation/masks.toml) tolerate exactly that: only green, reference exactly +1.
 
 Gradient phase: tags in [[fb_step]] (validation/masks.toml, with channel, lines = [first, last] and tags)
 tolerate a pixel in those lines whose named channel differs by exactly one 5-bit step while the other two
 channels are equal: a fixed-colour HDMA gradient that the reference shows one step out of phase. Like
 [[fb_green]] it applies only to the 5-bit comparison against an RGB565 reference.
 
-CGRAM hat 15 Bit. Der Recomp speichert Bit 15 so, wie der Gast es schreibt, snes9x loescht es;
-verglichen werden deshalb nur die 15 Bit.
+CGRAM has 15 bits. The recomp stores bit 15 as the guest writes it, snes9x clears it; so only the
+15 bits are compared.
 
-Nur Standardbibliothek (kein PIL), laeuft also auch mit dem MINGW64-Python.
+Standard library only (no PIL), so it also runs with the MINGW64 Python.
 """
 import argparse, json, os, struct, sys
 
@@ -62,10 +61,10 @@ def one_step(p, q, y, steps):
 
 
 def mask_ranges(masks, kind, route, tag):
-    """(start, end) inklusiv aller Masken fuer Dateiart, Route und Dump-Tag.
+    """(start, end), inclusive, of every mask for this kind, route and dump tag.
 
-    fb-Masken duerfen statt start/end ein Rechteck `rect = [x0, y0, x1, y1]` (inklusiv) angeben;
-    es wird in einen Bereich je Bildzeile aufgeloest.
+    An fb mask may give a rectangle `rect = [x0, y0, x1, y1]` (inclusive) instead of start/end;
+    it becomes one range per screen line.
     """
     out = []
     for m in mask_config.select(masks, route, tag):
@@ -79,15 +78,30 @@ def mask_ranges(masks, kind, route, tag):
     return out
 
 
+def mask_flags(masks, kind, route, tag, size):
+    """One byte per position of a dump of this size: 1 where a mask of the dump covers it.
+
+    Stops when a mask ends beyond the dump (issue #20): a mask that covers nothing it names is a
+    typing error, not a tolerance.
+    """
+    flags = bytearray(size)
+    for s, e in mask_ranges(masks, kind, route, tag):
+        if e >= size:
+            fail(f"compare_dumps: a {kind} mask of {route} {tag} ends at {e:#x}, beyond the dump "
+                 f"({size} {'pixels' if kind == 'fb' else 'bytes'}), validation/masks.toml")
+        flags[s:e + 1] = b"\x01" * (e + 1 - s)
+    return flags
+
+
 def read_bmp(path):
-    """24-bit-BMP ohne Kompression -> (Breite, Hoehe, Pixel [(r, g, b)] zeilenweise von oben)."""
+    """24-bit BMP without compression -> (width, height, pixels [(r, g, b)] by line from the top)."""
     data = open(path, "rb").read()
     if data[:2] != b"BM":
-        sys.exit(f"compare_dumps: kein BMP: {path}")
+        sys.exit(f"compare_dumps: no BMP: {path}")
     off = struct.unpack_from("<I", data, 10)[0]
     w, h, _, bpp, comp = struct.unpack_from("<iiHHI", data, 18)
     if bpp != 24 or comp != 0:
-        sys.exit(f"compare_dumps: nur 24-bit-BMP ohne Kompression: {path} ({bpp} bit, comp {comp})")
+        sys.exit(f"compare_dumps: only 24-bit BMP without compression: {path} ({bpp} bit, comp {comp})")
     stride = (w * 3 + 3) & ~3
     rows = range(abs(h) - 1, -1, -1) if h > 0 else range(abs(h))
     px = []
@@ -124,21 +138,6 @@ def main():
     if not kinds or set(kinds) - set(ALL_KINDS):
         sys.exit(f"compare_dumps: --kinds takes one or more of {','.join(ALL_KINDS)}")
 
-    cache = {}
-
-    def masked(kind, i):
-        if kind not in cache:
-            cache[kind] = mask_ranges(masks, kind, a.route, a.tag)
-        return any(s <= i <= e for s, e in cache[kind])
-
-    def in_bounds(kind, size, unit):
-        """Stops when a mask of this dump ends beyond it (issue #20): a mask that covers nothing
-        it names is a typing error, not a tolerance."""
-        for s, e in mask_ranges(masks, kind, a.route, a.tag):
-            if e >= size:
-                fail(f"compare_dumps: a {kind} mask of {a.route} {a.tag} ends at {e:#x}, beyond the "
-                     f"dump ({size} {unit}), validation/masks.toml")
-
     def present(kind, pa, pb):
         """True when both sides have the file; prints the line and counts the failure otherwise."""
         nonlocal bad
@@ -164,13 +163,13 @@ def main():
             continue
         ra, rb = open(pa, "rb").read(), open(pb, "rb").read()
         n = min(len(ra), len(rb))
-        in_bounds(kind, n, "bytes")
+        masked = mask_flags(masks, kind, a.route, a.tag, n)
         if kind == "cgram":
             ra = bytes(v & 0x7f if i & 1 else v for i, v in enumerate(ra))
             rb = bytes(v & 0x7f if i & 1 else v for i, v in enumerate(rb))
-        diff = [i for i in range(n) if ra[i] != rb[i] and not masked(kind, i)]
-        print(f"{kind}: {len(diff)} Bytes unmaskiert abweichend" +
-              ("" if len(ra) == len(rb) else f" (Laengen {len(ra)}/{len(rb)}!)"))
+        diff = [i for i in range(n) if ra[i] != rb[i] and not masked[i]]
+        print(f"{kind}: {len(diff)} bytes differ outside the masks" +
+              ("" if len(ra) == len(rb) else f" (lengths {len(ra)}/{len(rb)}!)"))
         if len(ra) != len(rb):
             bad += 1
         for s, e in ranges(diff)[:20]:
@@ -180,17 +179,17 @@ def main():
     if present("fb", fa, fb):
         (wa, ha, pa_), (wb, hb, pb_) = read_bmp(fa), read_bmp(fb)
         if (wa, ha) != (wb, hb):
-            print(f"fb: Groesse {(wa, ha)} != {(wb, hb)}"); bad += 1
+            print(f"fb: size {(wa, ha)} != {(wb, hb)}"); bad += 1
         else:
             if wa != FB_W and mask_ranges(masks, "fb", a.route, a.tag):
                 fail(f"compare_dumps: fb masks assume a width of {FB_W}, the dump of {a.tag} is {wa} wide")
-            in_bounds("fb", wa * ha, "pixels")
+            masked = mask_flags(masks, "fb", a.route, a.tag, wa * ha)
             info = os.path.join(a.ref, f"{a.tag}.info.json")
             fmt = json.load(open(info)).get("fb_core_pixel_format") if os.path.exists(info) else None
             sh = 3 if fmt == "RGB565" and not a.fb_8bit else 0
             dp = [i for i, (p, q) in enumerate(zip(pa_, pb_))
                   if max(abs((u >> sh) - (v >> sh)) for u, v in zip(p, q)) > a.fb_tol
-                  and not masked("fb", i)]
+                  and not masked[i]]
             green = 0
             if sh and mask_config.select(cfg["fb_green"], a.route, a.tag):
                 def only_green(i):
@@ -206,13 +205,13 @@ def main():
                                                        i // wa, steps)]
                 step = len(dp) - len(keep)
                 dp = keep
-            print(f"fb: {len(dp)} Pixel abweichend (Toleranz {a.fb_tol}, "
-                  f"{'5-Bit, Ref RGB565' if sh else '8-Bit'})"
-                  + (f", {green} geduldet (Gruen +1, Farbmathe)" if green else "")
+            print(f"fb: {len(dp)} pixels differ (tolerance {a.fb_tol}, "
+                  f"{'5-bit, ref RGB565' if sh else '8-bit'})"
+                  + (f", {green} tolerated (green +1, color math)" if green else "")
                   + (f", {step} tolerated (one step, fb_step)" if step else ""))
             if dp:
                 ys = [i // wa for i in dp]; xs = [i % wa for i in dp]
-                print(f"   Bereich x {min(xs)}-{max(xs)}, y {min(ys)}-{max(ys)}")
+                print(f"   range x {min(xs)}-{max(xs)}, y {min(ys)}-{max(ys)}")
             bad += bool(dp)
     sys.exit(1 if bad else 0)
 

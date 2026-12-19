@@ -40,7 +40,7 @@ print(f"{sys.argv[1]:<16} Ereignisse       PASS")
 COMPARE = """import os, sys
 with open(os.environ["FAKE_CALLS"] + ".cmp", "a") as f:
     f.write(os.path.basename(sys.argv[0]) + " " + " ".join(sys.argv[3:]) + "\\n")
-print("fb: 0 Pixel abweichend")
+print("fb: 0 pixels differ")
 """
 PASSING_TEST = """import unittest
 

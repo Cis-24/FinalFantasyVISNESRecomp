@@ -22,24 +22,18 @@
 file   = "wram"
 start  = 0x1508
 end    = 0x15EC
-reason = """Toter CPU-Stack unter dem lebenden Titel-Frame. Stack $1508-$15FF \
-(ff6 notes/field-ram.txt:881, S=$15FF ab field/reset.asm:17). Im Titel wartet der \
-Hauptloop in WaitVBlank mit S=$15EC: Der Referenzdump traegt bei $15E9-EC den NMI-Frame \
-P=$A1/PC=$7E7208 (lda $17/bne). $15ED-$15FF (C000DD, C0B96F, $50BD) ist in Ref und \
-Recomp gleich und bleibt geprueft. Unterhalb von S haengt der Inhalt nur davon ab, ob \
-der Dump vor oder nach dem NMI des Frames liegt (Ref: NMI-Frame, Recomp: \
-JSR-Ruecksprungadressen $753B/$7558 der Sprite-Routine). Nachweis 2026-10-29, docs/STATUS.md."""
+reason = """Dead CPU stack below the live title frame. Stack $1508-$15FF (ff6 notes/field-ram.txt:881, S=$15FF from field/reset.asm:17). On the title the main loop waits in WaitVBlank with S=$15EC: the reference dump holds the NMI frame P=$A1/PC=$7E7208 (lda $17/bne) at $15E9-EC. $15ED-$15FF (C000DD, C0B96F, $50BD) is equal in reference and recomp and stays checked. Below S the content depends only on whether the dump falls before or after the frame's NMI (reference: NMI frame, recomp: JSR return addresses $753B/$7558 of the sprite routine). Evidence 2026-10-29, docs/STATUS.md."""
 routes = ["r01"]
 tags   = ["title"]
 
-# r02/r03 (2026-10-30). Die Routen sind auf Szenenwerte gekeyt; Lade- und Hauptloop-Phasen weichen
-# zwischen Referenz und Recomp trotzdem um wenige Frames ab (CPU-Zeitmodell, docs/STATUS.md).
+# r02/r03 (2026-10-30). The routes are keyed on scene values; loading and main loop phases still differ
+# by a few frames between the reference and the recomp (CPU timing model, docs/STATUS.md).
 
 [[mask]]
 file   = "wram"
 start  = 0x0045
 end    = 0x0046
-reason = """Frame- und VBlank-Zaehler, laufen seit Reset (ff6 notes/field-ram.txt:26-27). Spiegeln nur den Frame-Versatz der Ladephasen."""
+reason = """Frame and VBlank counters, running since reset (ff6 notes/field-ram.txt:26-27). They only mirror the frame offset of the loading phases."""
 routes = ["r02", "r03", "r05", "r06", "r13", "r14", "r41", "r42", "r43"]
 tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "pincer_after", "side_after", "fx_after", "m7_after", "cm_after", "mo_after"]
 
@@ -47,7 +41,7 @@ tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "con
 file   = "wram"
 start  = 0x1245
 end    = 0x1246
-reason = """Kopie von $45/$46 in der gesicherten Direct Page $1200-$12FF (notes/field-ram.txt:843)."""
+reason = """Copy of $45/$46 in the saved direct page $1200-$12FF (notes/field-ram.txt:843)."""
 routes = ["r02", "r03", "r05", "r06", "r10", "r11", "r13", "r14", "r41", "r42", "r43"]
 tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
@@ -55,7 +49,7 @@ tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "con
 file   = "wram"
 start  = 0x021b
 end    = 0x021e
-reason = """Spielzeit (field/init.asm:264-265, menu/field_menu.asm), zaehlt Frames seit Spielstart."""
+reason = """Game time (field/init.asm:264-265, menu/field_menu.asm), counts frames since the start of the game."""
 routes = ["r02", "r03", "r05", "r06", "r10", "r11", "r13", "r14", "r42", "r43"]
 tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_msg2", "back_msg3", "side_msg2", "side_msg3", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "cm_after"]
 
@@ -63,7 +57,7 @@ tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "con
 file   = "wram"
 start  = 0x0630
 end    = 0x0632
-reason = """Per SLHV gelatchte Beam-Position im Hauptloop, Messwert fuer die CPU-Last (field/reset.asm:155-168, notes/field-ram.txt:435-437). Haengt am Zeitmodell, kein Spielzustand; nur die Debug-Anzeige liest ihn."""
+reason = """Beam position latched through SLHV in the main loop, a gauge of the CPU load (field/reset.asm:155-168, notes/field-ram.txt:435-437). Depends on the timing model and is no game state; only the debug display reads it."""
 routes = ["r02", "r03", "r05", "r06", "r10", "r11", "r13", "r14", "r41", "r42", "r43"]
 tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_start", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
@@ -71,7 +65,7 @@ tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "con
 file   = "wram"
 start  = 0xf230
 end    = 0xf232
-reason = """Schnappschuss von $0630-$0632 (Werte passen zu $0632 in der Klippenszene, Kopierstelle nicht lokalisiert), taucht nur nach dem Marsch auf."""
+reason = """Copy of $0630-$0632 (the latched beam position, see there): PushMode7Vars (world/init.asm) saves $0520-$0BFF to $7E:F120 when the Mode 7 code starts, here for the march of the opening (cutscene/opening.asm). The copy keeps the value of that moment, so it differs like $0630 itself."""
 routes = ["r02", "r03", "r05", "r06", "r10", "r11", "r13", "r14", "r41", "r42", "r43"]
 tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "back_after", "back_osmose", "back_start", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_victory", "bi_wave1", "bi_wave2", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "te_circ1", "te_wave", "m7_after", "hb_z1", "hb_z2", "hb_z3", "oc_1", "oc_2", "oc_3", "oc_4", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "f3_a", "f3_b", "f3_c", "f3_d", "i3_a", "i3_b", "i3_c", "i3_d", "mo_after", "s2_a", "s2_b", "s2_c", "wp_12", "wp_14", "wp_3", "wp_7"]
 
@@ -79,7 +73,7 @@ tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "con
 file   = "wram"
 start  = 0x10d1
 end    = 0x10d1
-reason = """Low-Byte des BG3-Animationszaehlers (notes/field-ram.txt:649), +$80 alle 2 Frames. Phase haengt an der Paritaet von $45 beim Laden der Map. $10D2 (der Frame-Index) bleibt geprueft."""
+reason = """Low byte of the BG3 animation counter (notes/field-ram.txt:649), +$80 every 2 frames. Its phase depends on the parity of $45 when the map is loaded. $10D2 (the frame index) stays checked."""
 routes = ["r02", "r03", "r05"]
 tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "march1", "march2", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after"]
 
@@ -87,7 +81,7 @@ tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "con
 file   = "wram"
 start  = 0x1508
 end    = 0x15fd
-reason = """Toter CPU-Stack unter dem Field-Hauptloop: S=$15FF ab field/reset.asm:17, beim Warten auf VBlank liegt nur die Ruecksprungadresse ($15FE-$15FF, geprueft) oben. Darunter steht, was NMI und Hauptloop zuletzt abgelegt haben; das haengt an der Dump-Phase."""
+reason = """Dead CPU stack below the field's main loop: S=$15FF from field/reset.asm:17; while it waits for VBlank only the return address ($15FE-$15FF, checked) lies on top. Below it is what the NMI and the main loop pushed last, which depends on the phase of the dump."""
 routes = ["r02", "r03", "r05", "r06", "r10", "r11", "r13", "r14", "r41", "r42", "r43"]
 tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "pincer_after", "side_after", "m7_after", "mo_after", "cm_after", "fx_after"]
 
@@ -95,7 +89,7 @@ tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "con
 file   = "wram"
 start  = 0x1508
 end    = 0x15ec
-reason = """Toter CPU-Stack unter dem Cutscene-Hauptloop, wie Tag title (WaitVBlank mit S=$15EC)."""
+reason = """Dead CPU stack below the cutscene main loop, as for tag title (WaitVBlank with S=$15EC)."""
 routes = ["r02"]
 tags   = ["march1", "march2"]
 
@@ -103,7 +97,7 @@ tags   = ["march1", "march2"]
 file   = "wram"
 start  = 0x0014
 end    = 0x0014
-reason = """DP-Scratch, Kopie von $48 (siehe dort)."""
+reason = """DP scratch, copy of $48 (see there)."""
 routes = ["r03", "r05"]
 tags   = ["start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after"]
 
@@ -119,7 +113,7 @@ tags   = ["start", "col_left", "col_right", "dlg_south", "back_south", "dlg_nort
 file   = "wram"
 start  = 0x10e7
 end    = 0x10e7
-reason = """Zaehler der Palettenanimation (notes/field-ram.txt:663), gleiche Phase wie $47."""
+reason = """Counter of the palette animation (notes/field-ram.txt:663), same phase as $47."""
 routes = ["r03", "r05"]
 tags   = ["start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after"]
 
@@ -127,7 +121,7 @@ tags   = ["start", "col_left", "col_right", "dlg_south", "back_south", "dlg_nort
 file   = "wram"
 start  = 0x0028
 end    = 0x0028
-reason = """DP-Scratch ohne Bestand ueber den Frame hinaus; weicht nur hier ab (Hauptloop-Phase)."""
+reason = """DP scratch that does not live beyond the frame; differs only here (phase of the main loop)."""
 routes = ["r03"]
 tags   = ["back_south"]
 
@@ -135,7 +129,7 @@ tags   = ["back_south"]
 file   = "fb"
 start  = 0xd4a7
 end    = 0xd4a7
-reason = """Eine Flamme mit Palettenanimation: Farbe (22,12,4) gegen (24,13,4) in 5 Bit, eine Phase versetzt wie $10E7. Sonst pixelgleich."""
+reason = """A flame with palette animation: colour (22,12,4) against (24,13,4) in 5 bits, one phase apart like $10E7. Every other pixel is equal."""
 routes = ["r03"]
 tags   = ["start", "col_left", "col_right", "back_south"]
 
@@ -143,7 +137,7 @@ tags   = ["start", "col_left", "col_right", "back_south"]
 file   = "fb"
 start  = 0xd5a6
 end    = 0xd5a8
-reason = """Eine Flamme mit Palettenanimation: Farbe (22,12,4) gegen (24,13,4) in 5 Bit, eine Phase versetzt wie $10E7. Sonst pixelgleich."""
+reason = """A flame with palette animation: colour (22,12,4) against (24,13,4) in 5 bits, one phase apart like $10E7. Every other pixel is equal."""
 routes = ["r03"]
 tags   = ["start", "col_left", "col_right", "back_south"]
 
@@ -151,7 +145,7 @@ tags   = ["start", "col_left", "col_right", "back_south"]
 file   = "fb"
 start  = 0xd6a6
 end    = 0xd6a8
-reason = """Eine Flamme mit Palettenanimation: Farbe (22,12,4) gegen (24,13,4) in 5 Bit, eine Phase versetzt wie $10E7. Sonst pixelgleich."""
+reason = """A flame with palette animation: colour (22,12,4) against (24,13,4) in 5 bits, one phase apart like $10E7. Every other pixel is equal."""
 routes = ["r03"]
 tags   = ["start", "col_left", "col_right", "back_south"]
 
@@ -159,7 +153,7 @@ tags   = ["start", "col_left", "col_right", "back_south"]
 file   = "fb"
 start  = 0xc4a7
 end    = 0xc4a7
-reason = """Eine Flamme mit Palettenanimation, eine Phase versetzt wie $10E7 (hier andere Kameraposition). Sonst pixelgleich."""
+reason = """A flame with palette animation, one phase apart like $10E7 (another camera position here). Every other pixel is equal."""
 routes = ["r03"]
 tags   = ["dlg_south"]
 
@@ -167,7 +161,7 @@ tags   = ["dlg_south"]
 file   = "fb"
 start  = 0xc5a6
 end    = 0xc5a8
-reason = """Eine Flamme mit Palettenanimation, eine Phase versetzt wie $10E7 (hier andere Kameraposition). Sonst pixelgleich."""
+reason = """A flame with palette animation, one phase apart like $10E7 (another camera position here). Every other pixel is equal."""
 routes = ["r03"]
 tags   = ["dlg_south"]
 
@@ -175,7 +169,7 @@ tags   = ["dlg_south"]
 file   = "fb"
 start  = 0xc6a6
 end    = 0xc6a8
-reason = """Eine Flamme mit Palettenanimation, eine Phase versetzt wie $10E7 (hier andere Kameraposition). Sonst pixelgleich."""
+reason = """A flame with palette animation, one phase apart like $10E7 (another camera position here). Every other pixel is equal."""
 routes = ["r03"]
 tags   = ["dlg_south"]
 
@@ -183,7 +177,7 @@ tags   = ["dlg_south"]
 file   = "fb"
 start  = 0x44d7
 end    = 0x44d7
-reason = """Eine Flamme mit Palettenanimation, eine Phase versetzt wie $10E7 (hier andere Kameraposition). Sonst pixelgleich."""
+reason = """A flame with palette animation, one phase apart like $10E7 (another camera position here). Every other pixel is equal."""
 routes = ["r03", "r05"]
 tags   = ["dlg_north", "b_dlg_north"]
 
@@ -191,7 +185,7 @@ tags   = ["dlg_north", "b_dlg_north"]
 file   = "fb"
 start  = 0x45d6
 end    = 0x45d8
-reason = """Eine Flamme mit Palettenanimation, eine Phase versetzt wie $10E7 (hier andere Kameraposition). Sonst pixelgleich."""
+reason = """A flame with palette animation, one phase apart like $10E7 (another camera position here). Every other pixel is equal."""
 routes = ["r03", "r05"]
 tags   = ["dlg_north", "b_dlg_north"]
 
@@ -199,7 +193,7 @@ tags   = ["dlg_north", "b_dlg_north"]
 file   = "fb"
 start  = 0x46d6
 end    = 0x46d8
-reason = """Eine Flamme mit Palettenanimation, eine Phase versetzt wie $10E7 (hier andere Kameraposition). Sonst pixelgleich."""
+reason = """A flame with palette animation, one phase apart like $10E7 (another camera position here). Every other pixel is equal."""
 routes = ["r03", "r05"]
 tags   = ["dlg_north", "b_dlg_north"]
 
@@ -207,32 +201,32 @@ tags   = ["dlg_north", "b_dlg_north"]
 file   = "fb"
 start  = 0x2777
 end    = 0x2777
-reason = """Einzelpixel (119,39), Zeile 40. BG3 deckt es in der Referenz ab: Ohne BG3 zeigt sie dort den Recomp-Wert. Der BG3-HOFS kommt per HDMA aus der Tabelle $7E:5C01 (Kanal 5). Die CPU aendert sie mitten im Feld: Die Referenz liest auf Zeile 40 noch $FB, der Recomp liest am Feldende schon $FF. Grenze des nachgelagerten HDMA, siehe [[ppuw]] und docs/STATUS.md."""
+reason = """Single pixel (119,39), line 40. BG3 covers it in the reference: without BG3 the reference shows the recomp's value there. The BG3 HOFS comes by HDMA from the table $7E:5C01 (channel 5). The CPU changes the table in the middle of the field: the reference still reads $FB on line 40, the recomp reads $FF at the end of the field. A limit of the HDMA that runs after the CPU, see [[ppuw]] and docs/STATUS.md."""
 routes = ["r02"]
 tags   = ["march2"]
 
-# Palettenanimation: CGRAM-Eintrag $5D, gleiche Phase wie die Flammen-Masken oben ($10E7).
+# Palette animation: CGRAM entry $5D, same phase as the flame masks above ($10E7).
 [[mask]]
 file   = "cgram"
 start  = 0x00ba
 end    = 0x00bb
-reason = """Eintrag $5D der Palettenanimation, eine Phase versetzt wie $10E7 (notes/field-ram.txt:663). Erklaert die Flammen-Pixel im Framebuffer."""
+reason = """Entry $5D of the palette animation, one phase apart like $10E7 (notes/field-ram.txt:663). Explains the flame pixels in the framebuffer."""
 routes = ["r03", "r05"]
 tags   = ["start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north"]
 
-# snes9x rechnet Halb-Addition in RGB565 (compare_dumps.py, Kopfkommentar). Beleg: alle Abweichungen dieser
-# Tags sind genau Gruen +1 in der Referenz, R und B gleich (r10, 2026-10-30).
+# snes9x computes half addition in RGB565 (compare_dumps.py, docstring). Evidence: every difference of these
+# tags is exactly green +1 in the reference, with R and B equal (r10, 2026-10-30).
 [[fb_green]]
-reason = """Farbmathe mit Halb-Addition: snes9x hat 6 Bit Gruen, Referenz liegt bei ungerader Summe eine Stufe hoeher. Kein Recomp-Fehler."""
+reason = """Color math with half addition: snes9x has 6 bits of green, so for an odd sum the reference is one step higher. Not a bug of the recomp."""
 routes = ["r10"]
 tags   = ["m088", "m185", "m18a"]
 
-# Werte im PPU-Write-Strom (compare_ppuw.py): Der Recomp liest HDMA-Daten am Feldende.
+# Values in the PPU write stream (compare_ppuw.py): the recomp reads HDMA data at the end of the field.
 [[ppuw]]
 reg    = [0x2111, 0x2112]
 first  = 1
 last   = 7
-reason = """BG3-Scroll im ersten Streifen: Kanal 3 liest dort ab $7E:0000, also DP-Scratch ($14-$1B), den die CPU mitten im Feld aendert. Zeilen 1-7 liegen im schwarzen Rand, der Framebuffer ist gleich."""
+reason = """BG3 scroll in the first strip: channel 3 reads from $7E:0000 there, that is DP scratch ($14-$1B), which the CPU changes in the middle of the field. Lines 1-7 are in the black border, the framebuffer is equal."""
 routes = ["r02", "r03", "r05", "r10", "r11"]
 tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north"]
 
@@ -240,7 +234,7 @@ tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "con
 reg    = [0x2111]
 first  = 40
 last   = 56
-reason = """BG3-HOFS aus $7E:5C01 (Kanal 5), die CPU aendert die Tabelle mitten im Feld. Sichtbar nur als Einzelpixel (119,39), siehe Maske oben."""
+reason = """BG3 HOFS from $7E:5C01 (channel 5); the CPU changes the table in the middle of the field. Visible only as the single pixel (119,39), see the mask above."""
 routes = ["r02"]
 tags   = ["march2"]
 
@@ -248,17 +242,17 @@ tags   = ["march2"]
 reg    = [0x210D, 0x210E, 0x210F, 0x2110, 0x2111, 0x2112]
 first  = 1
 last   = 7
-reason = """Wie der BG3-Streifen oben: Die Kanaele lesen in den Zeilen 1-7 aus DP-Scratch, den die CPU mitten im Feld aendert. Nach dem Neuladen der Map trifft das auch BG1/BG2. Die Zeilen liegen im schwarzen Rand, der Framebuffer ist gleich."""
+reason = """Like the BG3 strip above: in lines 1-7 the channels read DP scratch, which the CPU changes in the middle of the field. After the map is loaded again this also affects BG1/BG2. The lines are in the black border, the framebuffer is equal."""
 routes = ["r04", "r05", "r06", "r13", "r14", "r18", "r41", "r42", "r43"]
 tags   = ["field_back", "field_shop", "field_shop2", "field_final", "field_colosseum", "field_party", "field_loaded", "b_after", "after", "c_after", "back_after", "pincer_after", "side_after", "fx_after", "m7_after", "cm_after", "mo_after"]
-# r04 (2026-11-01): Menue-Tour. Die Route wartet im Menue auf $CF (Durchlaeufe der Hauptschleife), nicht auf Frames.
-# Was in Frames zaehlt, weicht also um die Lag-Frames ab; $45-$47 setzt die Route vor dem Oeffnen gleich.
+# r04 (2026-11-01): menu tour. In the menu the route waits for $CF (passes of the main loop), not for frames.
+# What counts frames therefore differs by the lag frames; the route sets $45-$47 equal before it opens the menu.
 
 [[mask]]
 file   = "wram"
 start  = 0x0630
 end    = 0x0632
-reason = """Gelatchte Beam-Position im Field-Hauptloop (siehe oben), eingefroren beim Oeffnen des Menues."""
+reason = """Beam position latched in the field's main loop (see above), frozen when the menu opens."""
 routes = ["r04"]
 tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save", "party_equip", "shop", "shop_buy", "shop_qty", "shop_bought", "shop_sell", "shop_sell_qty", "shop_sold", "shop2", "shop2_buy", "shop2_cursor", "final_order", "final_order_sel", "final_order_undo", "colosseum", "colosseum_char", "party", "party_group", "party_sel", "party_status", "party_back", "party_swap", "field_back", "field_shop", "field_shop2", "field_final", "field_colosseum", "field_party", "load", "load_confirm", "field_loaded"]
 
@@ -266,7 +260,7 @@ tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "
 file   = "wram"
 start  = 0xf230
 end    = 0xf232
-reason = """Schnappschuss von $0630-$0632 (siehe oben), taucht nur nach dem Marsch auf."""
+reason = """Copy of $0630-$0632 made by PushMode7Vars (see above), present only after the march."""
 routes = ["r04"]
 tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save", "party_equip", "shop", "shop_buy", "shop_qty", "shop_bought", "shop_sell", "shop_sell_qty", "shop_sold", "shop2", "shop2_buy", "shop2_cursor", "final_order", "final_order_sel", "final_order_undo", "colosseum", "colosseum_char", "party", "party_group", "party_sel", "party_status", "party_back", "party_swap", "field_back", "field_shop", "field_shop2", "field_final", "field_colosseum", "field_party"]
 
@@ -274,7 +268,7 @@ tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "
 file   = "wram"
 start  = 0x10d1
 end    = 0x10d1
-reason = """Low-Byte des BG3-Animationszaehlers (siehe oben), waehrend des Menues eingefroren; die Rueckkehr aufs Field setzt ihn per poke gleich."""
+reason = """Low byte of the BG3 animation counter (see above), frozen during the menu; the return to the field sets it equal by poke."""
 routes = ["r04"]
 tags   = ["party_equip", "main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save"]
 
@@ -282,7 +276,7 @@ tags   = ["party_equip", "main", "item", "item_char", "item_used", "item_back", 
 file   = "wram"
 start  = 0x10e7
 end    = 0x10e7
-reason = """Zaehler der Palettenanimation (notes/field-ram.txt:663), waehrend des Menues eingefroren; seine Phase haengt daran, wie lange das Laden der Map dauerte. Nach dem Neuladen der Map gleich."""
+reason = """Counter of the palette animation (notes/field-ram.txt:663), frozen during the menu; its phase depends on how long the map took to load. Equal after the map is loaded again."""
 routes = ["r04"]
 tags   = ["party_equip", "main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save"]
 
@@ -290,7 +284,7 @@ tags   = ["party_equip", "main", "item", "item_char", "item_used", "item_back", 
 file   = "wram"
 start  = 0x0228
 end    = 0x0228
-reason = """Wiederholzaehler der Richtungstasten (notes/menu-ram.txt:274), zaehlt nur in Frames mit Eingabeabfrage, daher derselbe Versatz wie zCF."""
+reason = """Repeat counter of the direction keys (notes/menu-ram.txt:274), counts only in frames that poll the input, so it has the same offset as zCF."""
 routes = ["r42", "r43"]
 tags   = ["hb_z1", "hb_z2", "hb_z3", "sc_c3", "sc_end", "cm_after"]
 
@@ -298,7 +292,7 @@ tags   = ["hb_z1", "hb_z2", "hb_z3", "sc_c3", "sc_end", "cm_after"]
 file   = "wram"
 start  = 0x1508
 end    = 0x15f0
-reason = """Toter CPU-Stack unter MenuLoop: In WaitVblank steht S=$15F0 ($15F1-$15FF sind geprueft: Ruecksprung in WaitFrame, MenuLoop, OpenMenu, php/phb/phd). $15ED-$15F0 traegt in der Referenz den NMI-Rahmen (P, PC in WaitVblank), im Recomp Reste der letzten Aufrufe. Haengt nur an der Dump-Phase, wie Tag title."""
+reason = """Dead CPU stack below MenuLoop: in WaitVblank S=$15F0 ($15F1-$15FF are checked: return into WaitFrame, MenuLoop, OpenMenu, php/phb/phd). $15ED-$15F0 holds the NMI frame (P, PC in WaitVblank) in the reference and residue of the last calls in the recomp. Depends only on the phase of the dump, as for tag title."""
 routes = ["r04"]
 tags   = ["party_equip", "main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save"]
 
@@ -306,7 +300,7 @@ tags   = ["party_equip", "main", "item", "item_char", "item_used", "item_back", 
 file   = "wram"
 start  = 0x1508
 end    = 0x15ee
-reason = """Toter CPU-Stack unter MenuLoop bei Menues aus dem Event-Befehl (S=$15EE, zwei Bytes hoeher als beim Hauptmenue), wie oben."""
+reason = """Dead CPU stack below MenuLoop for menus opened by the event command (S=$15EE, two bytes below the main menu's), as above."""
 routes = ["r04"]
 tags   = ["shop", "shop_buy", "shop_qty", "shop_bought", "shop_sell", "shop_sell_qty", "shop_sold", "shop2", "shop2_buy", "shop2_cursor", "final_order", "final_order_sel", "final_order_undo", "colosseum", "colosseum_char", "party", "party_group", "party_sel", "party_status", "party_back", "party_swap", "load", "load_confirm"]
 
@@ -314,7 +308,7 @@ tags   = ["shop", "shop_buy", "shop_qty", "shop_bought", "shop_sell", "shop_sell
 file   = "wram"
 start  = 0x1508
 end    = 0x15fd
-reason = """Toter CPU-Stack unter dem Field-Hauptloop (siehe oben)."""
+reason = """Dead CPU stack below the field's main loop (see above)."""
 routes = ["r04"]
 tags   = ["field_back", "field_shop", "field_shop2", "field_final", "field_colosseum", "field_party", "field_loaded"]
 
@@ -322,7 +316,7 @@ tags   = ["field_back", "field_shop", "field_shop2", "field_final", "field_colos
 file   = "wram"
 start  = 0x0000
 end    = 0x15ff
-reason = """snes9x behaelt beim Reset den WRAM wie die Hardware, der Recomp nullt ihn (snes_reset hard, RtlReset). Das Spiel initialisiert, was es liest: VRAM, CGRAM, OAM, Framebuffer sind gleich. Niedriger WRAM vor dem Laden: alte Inhalte."""
+reason = """snes9x keeps WRAM over a reset like the hardware, the recomp zeroes it (snes_reset hard, RtlReset). The game initializes what it reads: VRAM, CGRAM, OAM and framebuffer are equal. Low WRAM before the load: old contents."""
 routes = ["r04"]
 tags   = ["load", "load_confirm"]
 
@@ -330,7 +324,7 @@ tags   = ["load", "load_confirm"]
 file   = "wram"
 start  = 0x1600
 end    = 0x1fff
-reason = """snes9x behaelt beim Reset den WRAM wie die Hardware, der Recomp nullt ihn (snes_reset hard, RtlReset). Das Spiel initialisiert, was es liest: VRAM, CGRAM, OAM, Framebuffer sind gleich. Spieldaten sind im Lademenue noch die alte Sitzung; ab load_confirm geprueft."""
+reason = """snes9x keeps WRAM over a reset like the hardware, the recomp zeroes it (snes_reset hard, RtlReset). The game initializes what it reads: VRAM, CGRAM, OAM and framebuffer are equal. In the load menu the game data are still those of the old session; checked from load_confirm on."""
 routes = ["r04"]
 tags   = ["load"]
 
@@ -338,7 +332,7 @@ tags   = ["load"]
 file   = "wram"
 start  = 0x2000
 end    = 0x1ffff
-reason = """snes9x behaelt beim Reset den WRAM wie die Hardware, der Recomp nullt ihn (snes_reset hard, RtlReset). Das Spiel initialisiert, was es liest: VRAM, CGRAM, OAM, Framebuffer sind gleich. Puffer und Bank $7F: alte Inhalte."""
+reason = """snes9x keeps WRAM over a reset like the hardware, the recomp zeroes it (snes_reset hard, RtlReset). The game initializes what it reads: VRAM, CGRAM, OAM and framebuffer are equal. Buffers and bank $7F: old contents."""
 routes = ["r04"]
 tags   = ["load", "load_confirm", "field_loaded"]
 
@@ -346,7 +340,7 @@ tags   = ["load", "load_confirm", "field_loaded"]
 file   = "wram"
 start  = 0x1018
 end    = 0x1018
-reason = """snes9x behaelt beim Reset den WRAM wie die Hardware, der Recomp nullt ihn (snes_reset hard, RtlReset). Das Spiel initialisiert, was es liest: VRAM, CGRAM, OAM, Framebuffer sind gleich. Einzelnes nie initialisiertes Byte, im Quelltext ohne Zugriff."""
+reason = """snes9x keeps WRAM over a reset like the hardware, the recomp zeroes it (snes_reset hard, RtlReset). The game initializes what it reads: VRAM, CGRAM, OAM and framebuffer are equal. A single byte that is never initialized, no access in the source."""
 routes = ["r04"]
 tags   = ["field_loaded"]
 
@@ -354,7 +348,7 @@ tags   = ["field_loaded"]
 file   = "wram"
 start  = 0x1200
 end    = 0x12ff
-reason = """snes9x behaelt beim Reset den WRAM wie die Hardware, der Recomp nullt ihn (snes_reset hard, RtlReset). Das Spiel initialisiert, was es liest: VRAM, CGRAM, OAM, Framebuffer sind gleich. Gesicherte Direct Page (notes/field-ram.txt:843) aus der Sitzung vor dem Laden."""
+reason = """snes9x keeps WRAM over a reset like the hardware, the recomp zeroes it (snes_reset hard, RtlReset). The game initializes what it reads: VRAM, CGRAM, OAM and framebuffer are equal. Saved direct page (notes/field-ram.txt:843) from the session before the load."""
 routes = ["r04"]
 tags   = ["field_loaded"]
 
@@ -362,7 +356,7 @@ tags   = ["field_loaded"]
 file   = "wram"
 start  = 0x021b
 end    = 0x021e
-reason = """Spielzeit (siehe oben), zaehlt Frames, also auch die Lag-Frames der Referenz. Nur Stunden und Minuten erscheinen im Bild."""
+reason = """Game time (see above), counts frames, so the reference's lag frames too. Only hours and minutes appear on screen."""
 routes = ["r04"]
 tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "party_equip", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save", "shop", "shop_buy", "shop_qty", "shop_bought", "shop_sell", "shop_sell_qty", "shop_sold", "shop2", "shop2_buy", "shop2_cursor", "final_order", "final_order_sel", "final_order_undo", "colosseum", "colosseum_char", "party", "party_group", "party_sel", "party_status", "party_back", "party_swap", "field_back", "field_shop", "field_shop2", "field_final", "field_colosseum", "field_party"]
 
@@ -370,20 +364,20 @@ tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "
 file   = "wram"
 start  = 0x0023
 end    = 0x0023
-reason = """zFrameCounter (menu_ram.inc), +1 in jedem NMI, auch ohne fertige Hauptschleife: Lag-Frames."""
+reason = """zFrameCounter (menu_ram.inc), +1 in every NMI, also when the main loop has not finished: lag frames."""
 routes = ["r04"]
 tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "party_equip", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save", "shop", "shop_buy", "shop_qty", "shop_bought", "shop_sell", "shop_sell_qty", "shop_sold", "shop2", "shop2_buy", "shop2_cursor", "final_order", "final_order_sel", "final_order_undo", "colosseum", "colosseum_char", "party", "party_group", "party_sel", "party_status", "party_back", "party_swap"]
 
 
-# r12 (2026-11-02): Listen-Scrollen im Menue. Einstieg und Zeitbasis wie r04; die Route laeuft auf beiden Seiten
-# ohne Lag-Unterschied ($CF, $0228, Spielzeit, Frame- und Wartezaehler gleich). Es weichen nur Field-Werte ab,
-# die beim Oeffnen des Menues einfrieren, und der tote Stack unter der Menue-Schleife.
+# r12 (2026-11-02): list scrolling in the menu. Entry and time base as in r04; the route runs on both sides
+# without a lag difference ($CF, $0228, game time, frame and wait counters equal). Only field values that
+# freeze when the menu opens and the dead stack below the menu loop differ.
 
 [[mask]]
 file   = "wram"
 start  = 0x0630
 end    = 0x0632
-reason = """Gelatchte Beam-Position im Field-Hauptloop (Abschnitt r02/r03), eingefroren beim Oeffnen des Menues."""
+reason = """Beam position latched in the field's main loop (section r02/r03), frozen when the menu opens."""
 routes = ["r12"]
 tags   = ["s_main", "s_item", "s_itd1_0", "s_itd1_1", "s_itd1_2", "s_itd1_3", "s_itd1_4", "s_itd1_5", "s_itd1_6", "s_itd2_0", "s_itd2_1", "s_itd2_2", "s_itd2_3", "s_itd2_4", "s_itd2_5", "s_itd2_6", "s_ithd_0", "s_ithd_1", "s_itu1_0", "s_itu1_1", "s_itu1_2", "s_itu1_3", "s_itu1_4", "s_itu1_5", "s_itu1_6", "s_ithu_0", "s_ithu_1", "s_main2", "s_skills", "s_magic", "s_mgd1_0", "s_mgd1_1", "s_mgd1_2", "s_mgd1_3", "s_mgd1_4", "s_mgd1_5", "s_mgd1_6", "s_mgd2_0", "s_mgd2_1", "s_mgd2_2", "s_mgd2_3", "s_mgd2_4", "s_mgd2_5", "s_mgd2_6", "s_mghd_0", "s_mghd_1", "s_mgu1_0", "s_mgu1_1", "s_mgu1_2", "s_mgu1_3", "s_mgu1_4", "s_mgu1_5", "s_mgu1_6", "s_mghu_0", "s_mghu_1", "s_main3", "s_equip", "s_eqlist", "s_eqd1_0", "s_eqd1_1", "s_eqd1_2", "s_eqd1_3", "s_eqd1_4", "s_eqd1_5", "s_eqd1_6", "s_eqd2_0", "s_eqd2_1", "s_eqd2_2", "s_eqd2_3", "s_eqd2_4", "s_eqd2_5", "s_eqd2_6", "s_eqhd_0", "s_eqhd_1", "s_equ1_0", "s_equ1_1", "s_equ1_2", "s_equ1_3", "s_equ1_4", "s_equ1_5", "s_equ1_6", "s_eqhu_0", "s_eqhu_1", "s_main4", "s_shop", "s_shsell", "s_shd1_0", "s_shd1_1", "s_shd1_2", "s_shd1_3", "s_shd1_4", "s_shd1_5", "s_shd1_6", "s_shd2_0", "s_shd2_1", "s_shd2_2", "s_shd2_3", "s_shd2_4", "s_shd2_5", "s_shd2_6", "s_shhd_0", "s_shhd_1", "s_shu1_0", "s_shu1_1", "s_shu1_2", "s_shu1_3", "s_shu1_4", "s_shu1_5", "s_shu1_6", "s_shhu_0", "s_shhu_1", "s_shop2"]
 
@@ -391,7 +385,7 @@ tags   = ["s_main", "s_item", "s_itd1_0", "s_itd1_1", "s_itd1_2", "s_itd1_3", "s
 file   = "wram"
 start  = 0xf230
 end    = 0xf232
-reason = """Schnappschuss von $0630-$0632 (Abschnitt r02/r03)."""
+reason = """Copy of $0630-$0632 made by PushMode7Vars (section r02/r03)."""
 routes = ["r12"]
 tags   = ["s_main", "s_item", "s_itd1_0", "s_itd1_1", "s_itd1_2", "s_itd1_3", "s_itd1_4", "s_itd1_5", "s_itd1_6", "s_itd2_0", "s_itd2_1", "s_itd2_2", "s_itd2_3", "s_itd2_4", "s_itd2_5", "s_itd2_6", "s_ithd_0", "s_ithd_1", "s_itu1_0", "s_itu1_1", "s_itu1_2", "s_itu1_3", "s_itu1_4", "s_itu1_5", "s_itu1_6", "s_ithu_0", "s_ithu_1", "s_main2", "s_skills", "s_magic", "s_mgd1_0", "s_mgd1_1", "s_mgd1_2", "s_mgd1_3", "s_mgd1_4", "s_mgd1_5", "s_mgd1_6", "s_mgd2_0", "s_mgd2_1", "s_mgd2_2", "s_mgd2_3", "s_mgd2_4", "s_mgd2_5", "s_mgd2_6", "s_mghd_0", "s_mghd_1", "s_mgu1_0", "s_mgu1_1", "s_mgu1_2", "s_mgu1_3", "s_mgu1_4", "s_mgu1_5", "s_mgu1_6", "s_mghu_0", "s_mghu_1", "s_main3", "s_equip", "s_eqlist", "s_eqd1_0", "s_eqd1_1", "s_eqd1_2", "s_eqd1_3", "s_eqd1_4", "s_eqd1_5", "s_eqd1_6", "s_eqd2_0", "s_eqd2_1", "s_eqd2_2", "s_eqd2_3", "s_eqd2_4", "s_eqd2_5", "s_eqd2_6", "s_eqhd_0", "s_eqhd_1", "s_equ1_0", "s_equ1_1", "s_equ1_2", "s_equ1_3", "s_equ1_4", "s_equ1_5", "s_equ1_6", "s_eqhu_0", "s_eqhu_1", "s_main4", "s_shop", "s_shsell", "s_shd1_0", "s_shd1_1", "s_shd1_2", "s_shd1_3", "s_shd1_4", "s_shd1_5", "s_shd1_6", "s_shd2_0", "s_shd2_1", "s_shd2_2", "s_shd2_3", "s_shd2_4", "s_shd2_5", "s_shd2_6", "s_shhd_0", "s_shhd_1", "s_shu1_0", "s_shu1_1", "s_shu1_2", "s_shu1_3", "s_shu1_4", "s_shu1_5", "s_shu1_6", "s_shhu_0", "s_shhu_1", "s_shop2"]
 
@@ -399,7 +393,7 @@ tags   = ["s_main", "s_item", "s_itd1_0", "s_itd1_1", "s_itd1_2", "s_itd1_3", "s
 file   = "wram"
 start  = 0x10d1
 end    = 0x10d1
-reason = """Low-Byte des BG3-Animationszaehlers (Abschnitt r02/r03), waehrend des Menues eingefroren. Die Rueckkehr aufs Field setzt ihn per poke gleich, die Shop-Dumps danach sind ohne Maske gleich."""
+reason = """Low byte of the BG3 animation counter (section r02/r03), frozen during the menu. The return to the field sets it equal by poke, and the shop dumps after that are equal without a mask."""
 routes = ["r12"]
 tags   = ["s_main", "s_item", "s_itd1_0", "s_itd1_1", "s_itd1_2", "s_itd1_3", "s_itd1_4", "s_itd1_5", "s_itd1_6", "s_itd2_0", "s_itd2_1", "s_itd2_2", "s_itd2_3", "s_itd2_4", "s_itd2_5", "s_itd2_6", "s_ithd_0", "s_ithd_1", "s_itu1_0", "s_itu1_1", "s_itu1_2", "s_itu1_3", "s_itu1_4", "s_itu1_5", "s_itu1_6", "s_ithu_0", "s_ithu_1", "s_main2", "s_skills", "s_magic", "s_mgd1_0", "s_mgd1_1", "s_mgd1_2", "s_mgd1_3", "s_mgd1_4", "s_mgd1_5", "s_mgd1_6", "s_mgd2_0", "s_mgd2_1", "s_mgd2_2", "s_mgd2_3", "s_mgd2_4", "s_mgd2_5", "s_mgd2_6", "s_mghd_0", "s_mghd_1", "s_mgu1_0", "s_mgu1_1", "s_mgu1_2", "s_mgu1_3", "s_mgu1_4", "s_mgu1_5", "s_mgu1_6", "s_mghu_0", "s_mghu_1", "s_main3", "s_equip", "s_eqlist", "s_eqd1_0", "s_eqd1_1", "s_eqd1_2", "s_eqd1_3", "s_eqd1_4", "s_eqd1_5", "s_eqd1_6", "s_eqd2_0", "s_eqd2_1", "s_eqd2_2", "s_eqd2_3", "s_eqd2_4", "s_eqd2_5", "s_eqd2_6", "s_eqhd_0", "s_eqhd_1", "s_equ1_0", "s_equ1_1", "s_equ1_2", "s_equ1_3", "s_equ1_4", "s_equ1_5", "s_equ1_6", "s_eqhu_0", "s_eqhu_1", "s_main4"]
 
@@ -407,7 +401,7 @@ tags   = ["s_main", "s_item", "s_itd1_0", "s_itd1_1", "s_itd1_2", "s_itd1_3", "s
 file   = "wram"
 start  = 0x10e7
 end    = 0x10e7
-reason = """Zaehler der Palettenanimation (notes/field-ram.txt:663), waehrend des Menues eingefroren (wie r04)."""
+reason = """Counter of the palette animation (notes/field-ram.txt:663), frozen during the menu (as in r04)."""
 routes = ["r12"]
 tags   = ["s_main", "s_item", "s_itd1_0", "s_itd1_1", "s_itd1_2", "s_itd1_3", "s_itd1_4", "s_itd1_5", "s_itd1_6", "s_itd2_0", "s_itd2_1", "s_itd2_2", "s_itd2_3", "s_itd2_4", "s_itd2_5", "s_itd2_6", "s_ithd_0", "s_ithd_1", "s_itu1_0", "s_itu1_1", "s_itu1_2", "s_itu1_3", "s_itu1_4", "s_itu1_5", "s_itu1_6", "s_ithu_0", "s_ithu_1", "s_main2", "s_skills", "s_magic", "s_mgd1_0", "s_mgd1_1", "s_mgd1_2", "s_mgd1_3", "s_mgd1_4", "s_mgd1_5", "s_mgd1_6", "s_mgd2_0", "s_mgd2_1", "s_mgd2_2", "s_mgd2_3", "s_mgd2_4", "s_mgd2_5", "s_mgd2_6", "s_mghd_0", "s_mghd_1", "s_mgu1_0", "s_mgu1_1", "s_mgu1_2", "s_mgu1_3", "s_mgu1_4", "s_mgu1_5", "s_mgu1_6", "s_mghu_0", "s_mghu_1", "s_main3", "s_equip", "s_eqlist", "s_eqd1_0", "s_eqd1_1", "s_eqd1_2", "s_eqd1_3", "s_eqd1_4", "s_eqd1_5", "s_eqd1_6", "s_eqd2_0", "s_eqd2_1", "s_eqd2_2", "s_eqd2_3", "s_eqd2_4", "s_eqd2_5", "s_eqd2_6", "s_eqhd_0", "s_eqhd_1", "s_equ1_0", "s_equ1_1", "s_equ1_2", "s_equ1_3", "s_equ1_4", "s_equ1_5", "s_equ1_6", "s_eqhu_0", "s_eqhu_1", "s_main4"]
 
@@ -415,7 +409,7 @@ tags   = ["s_main", "s_item", "s_itd1_0", "s_itd1_1", "s_itd1_2", "s_itd1_3", "s
 file   = "wram"
 start  = 0x1508
 end    = 0x15f0
-reason = """Toter CPU-Stack unter MenuLoop (S=$15F0 in WaitVblank, wie r04). $15F1-$15FF bleiben geprueft."""
+reason = """Dead CPU stack below MenuLoop (S=$15F0 in WaitVblank, as in r04). $15F1-$15FF stay checked."""
 routes = ["r12"]
 tags   = ["s_main", "s_item", "s_itd1_0", "s_itd1_1", "s_itd1_2", "s_itd1_3", "s_itd1_4", "s_itd1_5", "s_itd1_6", "s_itd2_0", "s_itd2_1", "s_itd2_2", "s_itd2_3", "s_itd2_4", "s_itd2_5", "s_itd2_6", "s_ithd_0", "s_ithd_1", "s_itu1_0", "s_itu1_1", "s_itu1_2", "s_itu1_3", "s_itu1_4", "s_itu1_5", "s_itu1_6", "s_ithu_0", "s_ithu_1", "s_main2", "s_skills", "s_magic", "s_mgd1_0", "s_mgd1_1", "s_mgd1_2", "s_mgd1_3", "s_mgd1_4", "s_mgd1_5", "s_mgd1_6", "s_mgd2_0", "s_mgd2_1", "s_mgd2_2", "s_mgd2_3", "s_mgd2_4", "s_mgd2_5", "s_mgd2_6", "s_mghd_0", "s_mghd_1", "s_mgu1_0", "s_mgu1_1", "s_mgu1_2", "s_mgu1_3", "s_mgu1_4", "s_mgu1_5", "s_mgu1_6", "s_mghu_0", "s_mghu_1", "s_main3", "s_equip", "s_eqlist", "s_eqd1_0", "s_eqd1_1", "s_eqd1_2", "s_eqd1_3", "s_eqd1_4", "s_eqd1_5", "s_eqd1_6", "s_eqd2_0", "s_eqd2_1", "s_eqd2_2", "s_eqd2_3", "s_eqd2_4", "s_eqd2_5", "s_eqd2_6", "s_eqhd_0", "s_eqhd_1", "s_equ1_0", "s_equ1_1", "s_equ1_2", "s_equ1_3", "s_equ1_4", "s_equ1_5", "s_equ1_6", "s_eqhu_0", "s_eqhu_1", "s_main4"]
 
@@ -423,19 +417,19 @@ tags   = ["s_main", "s_item", "s_itd1_0", "s_itd1_1", "s_itd1_2", "s_itd1_3", "s
 file   = "wram"
 start  = 0x1508
 end    = 0x15ee
-reason = """Toter CPU-Stack unter MenuLoop beim Shop aus dem Event-Befehl (S=$15EE, wie r04)."""
+reason = """Dead CPU stack below MenuLoop in the shop opened by the event command (S=$15EE, as in r04)."""
 routes = ["r12"]
 tags   = ["s_shop", "s_shsell", "s_shd1_0", "s_shd1_1", "s_shd1_2", "s_shd1_3", "s_shd1_4", "s_shd1_5", "s_shd1_6", "s_shd2_0", "s_shd2_1", "s_shd2_2", "s_shd2_3", "s_shd2_4", "s_shd2_5", "s_shd2_6", "s_shhd_0", "s_shhd_1", "s_shu1_0", "s_shu1_1", "s_shu1_2", "s_shu1_3", "s_shu1_4", "s_shu1_5", "s_shu1_6", "s_shhu_0", "s_shhu_1", "s_shop2"]
 
-# r05 (2026-11-03): erster Kampf. Gegen snes9x nur szenengekeyt (PLAN Phase 8): Die Referenz hat beim Laden
-# und waehrend der Strahl-Animation mehr Lag-Frames. Alle Masken unten betreffen Zaehler, Frame-Phasen oder den
-# Zugstatus, der daran haengt. Spieldaten $1600-$1FFF (HP, MP, EXP, Level, Inventar, Gil) bleiben in allen Dumps geprueft.
+# r05 (2026-11-03): first battle. Only scene-keyed against snes9x (PLAN phase 8): the reference has more lag
+# frames while loading and during the beam animation. All masks below concern counters, frame phases or the turn
+# state that depends on them. Game data $1600-$1FFF (HP, MP, EXP, level, inventory, gil) stay checked in all dumps.
 
 [[mask]]
 file   = "wram"
 start  = 0x000e
 end    = 0x0045
-reason = """Grafik-DP des Kampfes: $0E Bildzaehler, $10-$45 Scratch (notes/battle-ram.txt:24-27)."""
+reason = """Graphics DP of the battle: $0E frame counter, $10-$45 scratch (notes/battle-ram.txt:24-27)."""
 routes = ["r05", "r06", "r13", "r14", "r41", "r42"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c05", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_victory", "side_msg1", "side_msg2", "side_msg3", "cr_circ2", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
 
@@ -443,7 +437,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m03", "m
 file   = "wram"
 start  = 0x0047
 end    = 0x004c
-reason = """$47 Warten auf VBlank, $48-$4C Zeiger von DrawMenuText (btlgfx/menu.asm:6839): welche Menuezeile zuletzt gezeichnet wurde, haengt an der Frame-Phase."""
+reason = """$47 waiting for VBlank, $48-$4C pointers of DrawMenuText (btlgfx/menu.asm:6839): which menu line was drawn last depends on the frame phase."""
 routes = ["r05", "r06", "r14"]
 tags   = ["b_t03", "b_victory", "m05", "m06", "m07", "m08", "m09", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "back_msg1", "back_msg2", "back_msg3", "side_msg1", "side_msg2", "side_msg3"]
 
@@ -451,7 +445,7 @@ tags   = ["b_t03", "b_victory", "m05", "m06", "m07", "m08", "m09", "m11", "m12",
 file   = "wram"
 start  = 0x0069
 end    = 0x0070
-reason = """Ergebnis der letzten Hex->Dec-Umwandlung (notes/battle-ram.txt:50), wie oben eine Frage der Zeichenreihenfolge."""
+reason = """Result of the last hex to decimal conversion (notes/battle-ram.txt:50), like the above a question of the drawing order."""
 routes = ["r05", "r06", "r14"]
 tags   = ["b_victory", "victory", "msg3", "side_msg1"]
 
@@ -459,7 +453,7 @@ tags   = ["b_victory", "victory", "msg3", "side_msg1"]
 file   = "wram"
 start  = 0x0076
 end    = 0x0077
-reason = """Zeiger in die Kampfskriptbefehle (notes/battle-ram.txt:57). In der Referenz war beim Sieg Figur 0 am Zug ($62CA = 00), siehe Zugstatus unten."""
+reason = """Pointer into the battle script commands (notes/battle-ram.txt:57). In the reference it was character 0's turn at the victory ($62CA = 00), see the turn state below."""
 routes = ["r05"]
 tags   = ["b_victory"]
 
@@ -467,7 +461,7 @@ tags   = ["b_victory"]
 file   = "wram"
 start  = 0x0098
 end    = 0x0098
-reason = """Bildzaehler des Grafikmoduls, +1 je Frame (notes/battle-ram.txt:90)."""
+reason = """Frame counter of the graphics module, +1 per frame (notes/battle-ram.txt:90)."""
 routes = ["r05", "r06", "r13", "r14", "r42"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_victory", "side_msg1", "side_msg2", "side_msg3", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
 
@@ -475,7 +469,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m
 file   = "wram"
 start  = 0x021b
 end    = 0x021e
-reason = """Spielzeit (siehe oben). Die Route setzt sie am Mosaik gleich, danach zaehlen die Lag-Frames der Referenz mit."""
+reason = """Game time (see above). The route sets it equal at the mosaic; after that the reference's lag frames count as well."""
 routes = ["r05", "r06", "r13", "r14"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_victory", "side_after", "side_msg1"]
 
@@ -483,7 +477,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m
 file   = "wram"
 start  = 0x0228
 end    = 0x0228
-reason = """Tasten-Wiederholzaehler (siehe r04); haengt daran, in welchem Frame eine gehaltene Taste losgelassen wird."""
+reason = """Key repeat counter (see r04); depends on the frame in which a held key is released."""
 routes = ["r05", "r06", "r13", "r14"]
 tags   = ["b_t01", "b_victory", "m04", "m05", "m08", "m09", "m10", "m11", "m12", "victory", "msg1", "c09", "back_after", "pincer_start", "side_after", "side_msg1"]
 
@@ -491,7 +485,7 @@ tags   = ["b_t01", "b_victory", "m04", "m05", "m08", "m09", "m10", "m11", "m12",
 file   = "wram"
 start  = 0x0630
 end    = 0x0632
-reason = """Gelatchte Beam-Position im Field-Hauptloop (siehe oben), beim Kampfbeginn eingefroren."""
+reason = """Beam position latched in the field's main loop (see above), frozen at the battle start."""
 routes = ["r05", "r06", "r13"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3"]
 
@@ -499,7 +493,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m
 file   = "wram"
 start  = 0xf230
 end    = 0xf232
-reason = """Schnappschuss von $0630-$0632 (siehe oben)."""
+reason = """Copy of $0630-$0632 made by PushMode7Vars (see above)."""
 routes = ["r05", "r06", "r13", "r14"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_victory", "side_start"]
 
@@ -507,7 +501,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m
 file   = "wram"
 start  = 0x106a
 end    = 0x10e9
-reason = """Field-Animationszaehler (notes/field-ram.txt:649-663), beim Kampfbeginn eingefroren. Der Kampf beginnt in der Referenz rund 3 Lag-Frames spaeter (docs/STATUS.md, Route r05)."""
+reason = """Field animation counters (notes/field-ram.txt:649-663), frozen at the battle start. The battle starts about 3 lag frames later in the reference (docs/STATUS.md, route r05)."""
 routes = ["r05", "r06", "r13", "r14", "r41", "r42", "r43"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "bi_wave1", "bi_wave2", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "f3_a", "f3_b", "f3_c", "f3_d", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "hb_z1", "hb_z2", "hb_z3", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "te_circ1", "te_wave"]
 
@@ -515,7 +509,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m01", "m
 file   = "wram"
 start  = 0x121e
 end    = 0x1222
-reason = """Kopie der Field-DP beim Kampfbeginn (notes/field-ram.txt:843), Scratch $1E-$22; das Field liest die Kopie nach dem Kampf nicht mehr."""
+reason = """Copy of the field DP at the battle start (notes/field-ram.txt:843), scratch $1E-$22; the field does not read the copy again after the battle."""
 routes = ["r05", "r13", "r42"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "hb_z1", "hb_z2", "hb_z3"]
 
@@ -523,7 +517,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after"
 file   = "wram"
 start  = 0x1245
 end    = 0x1247
-reason = """Kopie der Field-DP: Zaehler $45-$47 beim Kampfbeginn (siehe oben)."""
+reason = """Copy of the field DP: counters $45-$47 at the battle start (see above)."""
 routes = ["r05", "r06", "r13", "r14", "r41", "r42", "r43"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "bi_wave1", "bi_wave2", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "f3_a", "f3_b", "f3_c", "f3_d", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "hb_z1", "hb_z2", "hb_z3", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "te_circ1", "te_wave"]
 
@@ -531,7 +525,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after"
 file   = "wram"
 start  = 0x1508
 end    = 0x15e4
-reason = """Toter CPU-Stack unter dem Kampf-Hauptloop; $15E5-$15FF ist gleich und bleibt geprueft."""
+reason = """Dead CPU stack below the battle's main loop; $15E5-$15FF is equal and stays checked."""
 routes = ["r05", "r06", "r13", "r14", "r41", "r42", "r43"]
 tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3", "m03", "m04", "m05", "m06", "m08", "m09", "m10", "m11", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c01", "c02", "c03", "c04", "c05", "c06", "c15", "c17", "c_victory", "c_msg1", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_victory", "pincer_victory", "side_after", "side_msg2", "side_msg3", "side_victory", "bi_wave1", "cr_circ2", "fx_msg1", "fx_msg3", "fx_victory", "hb_z2", "hb_z3", "oc_1", "sc_c2", "sc_end", "bio_a", "bio_b", "bio_c", "bz_c", "f3_a", "f3_b", "f3_d", "i3_b", "i3_c", "s2_a", "back_osmose", "back_start", "side_msg1"]
 
@@ -539,7 +533,7 @@ tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3", "m03", "m04", "m05", "m06",
 file   = "wram"
 start  = 0x2022
 end    = 0x2025
-reason = """ATB-Anzeige je Figur (notes/battle-ram.txt:433), fuellt sich je Frame."""
+reason = """ATB gauge per character (notes/battle-ram.txt:433), fills each frame."""
 routes = ["r06"]
 tags   = ["m10"]
 
@@ -547,7 +541,7 @@ tags   = ["m10"]
 file   = "wram"
 start  = 0x3218
 end    = 0x322b
-reason = """ATB-Zaehler je Ziel (notes/battle-ram.txt:698)."""
+reason = """ATB counter per target (notes/battle-ram.txt:698)."""
 routes = ["r05", "r06", "r14"]
 tags   = ["b_t03", "m04", "m05", "m06", "m10", "m11", "m12", "back_msg2", "back_msg3", "side_msg2", "side_msg3"]
 
@@ -555,7 +549,7 @@ tags   = ["b_t03", "m04", "m05", "m06", "m10", "m11", "m12", "back_msg2", "back_
 file   = "wram"
 start  = 0x3a3e
 end    = 0x3a3f
-reason = """Rundenzaehler (notes/battle-ram.txt:823)."""
+reason = """Turn counter (notes/battle-ram.txt:823)."""
 routes = ["r05", "r06", "r14", "r42"]
 tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m06", "m07", "m08", "m09", "m11", "slot", "back_msg1", "back_msg2", "back_msg3", "back_victory", "sc_c3", "sc_end", "side_msg2", "side_msg3"]
 
@@ -563,7 +557,7 @@ tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m06", "m07", "m08",
 file   = "wram"
 start  = 0x3a44
 end    = 0x3a44
-reason = """Kampfzaehler, +1 alle 16 Frames (notes/battle-ram.txt:826). Beim Sieg in der Referenz eins hoeher bei gleichem zbe ($14): gleich viele BattleLoop-Durchlaeufe, mehr Frames."""
+reason = """Battle counter, +1 every 16 frames (notes/battle-ram.txt:826). One higher in the reference at the victory with equal zbe ($14): the same number of BattleLoop passes, more frames."""
 routes = ["r06", "r42"]
 tags   = ["slot", "sc_end"]
 
@@ -571,7 +565,7 @@ tags   = ["slot", "sc_end"]
 file   = "wram"
 start  = 0x3a6c
 end    = 0x3a6c
-reason = """Bildzaehler des Vor-Frames (notes/battle-ram.txt:853)."""
+reason = """Frame counter of the previous frame (notes/battle-ram.txt:853)."""
 routes = ["r05", "r06", "r13", "r14", "r42"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m05", "m06", "m07", "m08", "m09", "m10", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_victory", "side_msg2", "side_msg3", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
 
@@ -579,7 +573,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m05", "m
 file   = "wram"
 start  = 0x3a91
 end    = 0x3a91
-reason = """Umlaufzaehler der Statuspruefung (notes/battle-ram.txt:896)."""
+reason = """Cycling counter of the status check (notes/battle-ram.txt:896)."""
 routes = ["r05", "r06", "r14", "r42"]
 tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m06", "m07", "m08", "m09", "m11", "slot", "back_msg1", "back_msg2", "back_msg3", "back_victory", "sc_c3", "sc_end", "side_msg2", "side_msg3"]
 
@@ -587,7 +581,7 @@ tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m06", "m07", "m08",
 file   = "wram"
 start  = 0x3ab4
 end    = 0x3abb
-reason = """Advance-Wait-Zaehler (notes/battle-ram.txt:930)."""
+reason = """Advance wait counter (notes/battle-ram.txt:930)."""
 routes = ["r06"]
 tags   = ["m06", "m07", "m08", "m09", "slot"]
 
@@ -595,7 +589,7 @@ tags   = ["m06", "m07", "m08", "m09", "slot"]
 file   = "wram"
 start  = 0x3adc
 end    = 0x3aef
-reason = """Slow/Normal/Haste-Zaehler je Ziel (notes/battle-ram.txt:932)."""
+reason = """Slow/normal/haste counter per target (notes/battle-ram.txt:932)."""
 routes = ["r05", "r06", "r14", "r42"]
 tags   = ["b_msg3", "m06", "m09", "back_msg2", "back_msg3", "sc_c3", "side_msg2"]
 
@@ -603,7 +597,7 @@ tags   = ["b_msg3", "m06", "m09", "back_msg2", "back_msg3", "sc_c3", "side_msg2"
 file   = "wram"
 start  = 0x3dc0
 end    = 0x3dd3
-reason = """Lebenszeit je Ziel in Frames (notes/battle-ram.txt:1048)."""
+reason = """Lifetime per target in frames (notes/battle-ram.txt:1048)."""
 routes = ["r06", "r42"]
 tags   = ["slot", "sc_end"]
 
@@ -611,7 +605,7 @@ tags   = ["slot", "sc_end"]
 file   = "wram"
 start  = 0x56d5
 end    = 0x5714
-reason = """Textpuffer w7e56d5 (btlgfx/btlgfx_ram.inc, 64 Byte), Vorlage der zuletzt gezeichneten Menuezeile (LoadMenuText, btlgfx/menu.asm:1180)."""
+reason = """Text buffer w7e56d5 (btlgfx/btlgfx_ram.inc, 64 bytes), template of the menu line drawn last (LoadMenuText, btlgfx/menu.asm:1180)."""
 routes = ["r05", "r06", "r14"]
 tags   = ["b_t03", "m05", "m06", "m07", "m08", "m09", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "back_msg1", "back_msg2", "back_msg3", "side_msg1", "side_msg2", "side_msg3"]
 
@@ -619,7 +613,7 @@ tags   = ["b_t03", "m05", "m06", "m07", "m08", "m09", "m11", "m12", "m13", "m14"
 file   = "wram"
 start  = 0x5c45
 end    = 0x5ca4
-reason = """Gauge-Textpuffer (btlgfx/btlgfx_ram.inc), Kacheln der ATB-Leisten."""
+reason = """Gauge text buffer (btlgfx/btlgfx_ram.inc), tiles of the ATB gauges."""
 routes = ["r06", "r14"]
 tags   = ["msg2", "side_msg2"]
 
@@ -627,7 +621,7 @@ tags   = ["msg2", "side_msg2"]
 file   = "wram"
 start  = 0x619f
 end    = 0x61a0
-reason = """Zaehler im Grafikmodul, laeuft je Frame weiter (Wertverlauf in r05: +18/+19 je Meldung auf beiden Seiten, nur verschoben); bleibt nach dem Kampf stehen."""
+reason = """Counter in the graphics module, runs on each frame (values in r05: +18/+19 per message on both sides, only shifted); keeps its value after the battle."""
 routes = ["r06", "r14"]
 tags   = ["m05", "m07", "m08", "m09", "m10", "m11", "m13", "victory", "msg2", "msg3", "after", "back_msg2", "side_after", "side_msg2"]
 
@@ -635,7 +629,7 @@ tags   = ["m05", "m07", "m08", "m09", "m10", "m11", "m13", "victory", "msg2", "m
 file   = "wram"
 start  = 0x61c2
 end    = 0x61c2
-reason = """Aktionszaehler der Figurengrafik, +1 je Frame (notes/battle-ram.txt:1468), Figur 0."""
+reason = """Action counter of the character graphics, +1 per frame (notes/battle-ram.txt:1468), character 0."""
 routes = ["r05", "r06", "r13", "r14", "r42", "r43"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_msg3", "back_victory", "side_msg3", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "cm_after"]
 
@@ -643,7 +637,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after"
 file   = "wram"
 start  = 0x61e2
 end    = 0x61e2
-reason = """Wie $61C2, Figur 1."""
+reason = """Like $61C2, character 1."""
 routes = ["r05", "r06", "r13", "r14", "r42", "r43"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_after", "back_victory", "side_after", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "cm_after", "back_msg1", "back_msg2", "back_msg3", "side_msg1", "side_msg2", "side_msg3"]
 
@@ -651,7 +645,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after"
 file   = "wram"
 start  = 0x6202
 end    = 0x6202
-reason = """Wie $61C2, Figur 2."""
+reason = """Like $61C2, character 2."""
 routes = ["r05", "r06", "r13", "r14", "r42", "r43"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_msg1", "back_victory", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "cm_after", "back_after", "back_msg2", "back_msg3", "side_after", "side_msg1", "side_msg2", "side_msg3"]
 
@@ -659,7 +653,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after"
 file   = "wram"
 start  = 0x64bb
 end    = 0x64cb
-reason = """Magitek-Zustand ($64BA-$64CC, notes/battle-ram.txt:1655-1666): Kachelnummern des aktuellen Animationsbilds je Figur, im Wechsel $C030/$C034/$C038."""
+reason = """Magitek state ($64BA-$64CC, notes/battle-ram.txt:1655-1666): tile numbers of the current animation frame per character, alternating between $C030/$C034/$C038."""
 routes = ["r05"]
 tags   = ["b_t01", "b_t03", "b_victory"]
 
@@ -667,7 +661,7 @@ tags   = ["b_t01", "b_t03", "b_victory"]
 file   = "wram"
 start  = 0x7b68
 end    = 0x7b68
-reason = """Grafikmodul-Zustand (btlgfx_ram.inc w7e7b68), wechselt zwischen den Dumps auf beiden Seiten."""
+reason = """Graphics module state (btlgfx_ram.inc w7e7b68), changes between the dumps on both sides."""
 routes = ["r05", "r06", "r13", "r14", "r42"]
 tags   = ["b_t01", "b_t03", "b_victory", "m04", "m05", "m07", "m08", "m09", "m10", "slot", "victory", "msg1", "msg2", "msg3", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "back_msg1", "back_msg2", "back_msg3", "back_victory", "hb_z1", "hb_z2", "hb_z3", "side_msg1", "side_msg2", "side_msg3"]
 
@@ -675,7 +669,7 @@ tags   = ["b_t01", "b_t03", "b_victory", "m04", "m05", "m07", "m08", "m09", "m10
 file   = "wram"
 start  = 0x7b78
 end    = 0x7b78
-reason = """Figur fuer Statuswechsel-Animationen (notes/battle-ram.txt:1843), laeuft als Zaehler (beide Seiten +1 versetzt)."""
+reason = """Character for status change animations (notes/battle-ram.txt:1843), runs as a counter (the two sides are 1 apart)."""
 routes = ["r06"]
 tags   = ["m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3"]
 
@@ -683,7 +677,7 @@ tags   = ["m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot",
 file   = "wram"
 start  = 0x7b99
 end    = 0x7b9d
-reason = """Figur, deren HP/MP-Text als naechstes aktualisiert wird (notes/battle-ram.txt:1868), reihum je Frame."""
+reason = """Character whose HP/MP text is updated next (notes/battle-ram.txt:1868), in turn each frame."""
 routes = ["r05", "r06", "r14", "r43"]
 tags   = ["b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "back_msg1", "back_msg2", "back_msg3", "side_after", "side_msg1", "side_msg2", "side_msg3", "cm_after"]
 
@@ -691,7 +685,7 @@ tags   = ["b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_
 file   = "wram"
 start  = 0x88d9
 end    = 0x88d9
-reason = """Grafikmodul-Zustand (btlgfx_ram.inc w7e88d9), rotiert durch $45/$5D/$75/$8D."""
+reason = """Graphics module state (btlgfx_ram.inc w7e88d9), rotates through $45/$5D/$75/$8D."""
 routes = ["r05", "r06", "r14", "r43"]
 tags   = ["b_t03", "m05", "m06", "m07", "m08", "m09", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "back_msg3", "side_after", "side_msg1", "side_msg2", "side_msg3", "cm_after", "back_msg1", "back_msg2"]
 
@@ -699,7 +693,7 @@ tags   = ["b_t03", "m05", "m06", "m07", "m08", "m09", "m11", "m12", "m13", "m14"
 file   = "wram"
 start  = 0xe9db
 end    = 0xe9db
-reason = """Zaehler der Condemned-Ziffern (notes/battle-ram.txt:2197); liegt nach dem Kampf in Zeile 0 der Field-BG3-Map, die das Field nicht beschreibt (VRAM gleich)."""
+reason = """Counter of the Condemned digits (notes/battle-ram.txt:2197); after the battle it lies in row 0 of the field's BG3 map, which the field does not write (VRAM is equal)."""
 routes = ["r05", "r06", "r14", "r43"]
 tags   = ["b_t03", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_victory", "cm_after", "mo_after", "wp_12", "wp_14", "wp_3", "wp_7", "back_msg1", "back_msg2", "back_msg3", "side_start"]
 
@@ -707,7 +701,7 @@ tags   = ["b_t03", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13"
 file   = "wram"
 start  = 0xe9ef
 end    = 0xe9ef
-reason = """Kampfzeit angehalten (notes/battle-ram.txt:2216), haengt an der Meldungsphase."""
+reason = """Battle time stopped (notes/battle-ram.txt:2216), depends on the phase of the message."""
 routes = ["r05", "r06"]
 tags   = ["b_victory", "victory"]
 
@@ -715,7 +709,7 @@ tags   = ["b_victory", "victory"]
 file   = "wram"
 start  = 0x0028
 end    = 0x0028
-reason = """Field-DP-Scratch ($0E-$3F, notes/field-ram.txt:24)."""
+reason = """Field DP scratch ($0E-$3F, notes/field-ram.txt:24)."""
 routes = ["r05"]
 tags   = ["b_after"]
 
@@ -723,35 +717,35 @@ tags   = ["b_after"]
 file   = "vram"
 start  = 0x4000
 end    = 0x47ff
-reason = """Figuren- und Statuskacheln. Der Kampf-NMI laedt je Frame einen Ausschnitt nach z98: Figur z98 & 3, Status zwei Kacheln nach z98 & 31 (btlgfx/interrupt.asm:960-990, Ziele in btlgfx/interrupt_2.asm:239-262). Die Quellen in Bank 7F sind gleich, nur die Upload-Phase weicht ab."""
+reason = """Character and status tiles. The battle NMI uploads one part per frame, chosen by z98: character z98 & 3, status two tiles by z98 & 31 (btlgfx/interrupt.asm:960-990, destinations in btlgfx/interrupt_2.asm:239-262). The sources in bank 7F are equal, only the upload phase differs."""
 routes = ["r05", "r06", "r13", "r14", "r18", "r42"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m05", "m06", "m08", "m09", "m10", "m12", "m13", "m14", "victory", "msg1", "msg2", "msg3", "c09", "c10", "c12", "c14", "c15", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "back_msg1", "back_msg2", "back_msg3", "back_victory", "side_msg1", "side_msg2", "side_msg3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end"]
 
 [[mask]]
 file   = "fb"
 rect   = [186, 40, 233, 131]
-reason = """Die drei Figuren (OAM der Referenz, OBSEL $61): Animationsbild nach der Upload-Phase der Figurenkacheln (siehe VRAM $4000-$47FF)."""
+reason = """The three characters (OAM of the reference, OBSEL $61): animation frame by the upload phase of the character tiles (see VRAM $4000-$47FF)."""
 routes = ["r05", "r06", "r13", "r42"]
 tags   = ["b_t03", "b_msg2", "b_msg3", "m05", "m08", "m12", "m14", "msg1", "c15", "c17", "c_msg3", "sc_end"]
 
 [[mask]]
 file   = "fb"
 rect   = [208, 178, 240, 180]
-reason = """Innenraum der ATB-Leiste von WEDGE, fuellt sich je Frame (siehe $2022)."""
+reason = """Inside of WEDGE's ATB gauge, fills each frame (see $2022)."""
 routes = ["r06"]
 tags   = ["m10"]
 
-# r06 (2026-11-05): Kampfbefehle. Gegen snes9x nur szenengekeyt (PLAN Phase 8, Entscheidung 11-05). Die
-# r05-Kampfmasken gelten klassenweise auch fuer r06 (Tags oben ergaenzt). Hier die r06-eigenen Bereiche: Schadens-
-# streuung ab m10 (Rand zur Ausfuehrungszeit, einige BattleLoop-Durchlaeufe nach dem gleichgesetzten zbe),
-# Animationsphase der vorigen Aktion bei Menue-Dumps, Siegerpose, Statuspruefung beim Tod der Wachen.
-# Erzeugt mit work/r06_masks_add.py aus work/ref/r06 und dem Recomp-Lauf r06L4.
+# r06 (2026-11-05): battle commands. Only scene-keyed against snes9x (PLAN phase 8, decision 11-05). The battle
+# masks of r05 apply class by class to r06 too (tags added above). Here the ranges of r06 itself: damage spread
+# from m10 on (Rand at execution time, some BattleLoop passes after zbe was set equal), animation phase of the
+# previous action at menu dumps, victory pose, status check at the death of the guards.
+# Generated with work/r06_masks_add.py from work/ref/r06 and the recomp run r06L4.
 
 [[mask]]
 file   = "wram"
 start  = 0x1214
 end    = 0x1214
-reason = """Kopie der Field-DP beim Kampfbeginn ($1200-$12FF, notes/field-ram.txt:843): $48 Zeiger in die Objekt-Animationsqueue (notes/field-ram.txt:29), $14 seine Kopie, $1B Scratch. Der Kampf startet ueber ein per poke gesetztes Event aus dem freien Field; die Referenz kommt mit einigen Lag-Frames Versatz an. Das Field liest die Kopie nach dem Kampf nicht mehr ($0014/$0048 selbst sind in `after` gleich)."""
+reason = """Copy of the field DP at the battle start ($1200-$12FF, notes/field-ram.txt:843): $48 pointer into the object animation queue (notes/field-ram.txt:29), $14 its copy, $1B scratch. The battle starts from the free field through an event set by poke; the reference arrives some lag frames apart. The field does not read the copy again after the battle ($0014/$0048 themselves are equal in `after`)."""
 routes = ["r06", "r14", "r41", "r42", "r43"]
 tags   = ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "bi_wave1", "bi_wave2", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "f3_a", "f3_b", "f3_c", "f3_d", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "hb_z1", "hb_z2", "hb_z3", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "te_circ1", "te_wave"]
 
@@ -759,7 +753,7 @@ tags   = ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", 
 file   = "wram"
 start  = 0x121b
 end    = 0x121b
-reason = """Kopie der Field-DP beim Kampfbeginn ($1200-$12FF, notes/field-ram.txt:843): $48 Zeiger in die Objekt-Animationsqueue (notes/field-ram.txt:29), $14 seine Kopie, $1B Scratch. Der Kampf startet ueber ein per poke gesetztes Event aus dem freien Field; die Referenz kommt mit einigen Lag-Frames Versatz an. Das Field liest die Kopie nach dem Kampf nicht mehr ($0014/$0048 selbst sind in `after` gleich)."""
+reason = """Copy of the field DP at the battle start ($1200-$12FF, notes/field-ram.txt:843): $48 pointer into the object animation queue (notes/field-ram.txt:29), $14 its copy, $1B scratch. The battle starts from the free field through an event set by poke; the reference arrives some lag frames apart. The field does not read the copy again after the battle ($0014/$0048 themselves are equal in `after`)."""
 routes = ["r06", "r14", "r41", "r43"]
 tags   = ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "bi_wave1", "bi_wave2", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "f3_a", "f3_b", "f3_c", "f3_d", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "te_circ1", "te_wave"]
 
@@ -767,7 +761,7 @@ tags   = ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", 
 file   = "wram"
 start  = 0x1248
 end    = 0x1248
-reason = """Kopie der Field-DP beim Kampfbeginn ($1200-$12FF, notes/field-ram.txt:843): $48 Zeiger in die Objekt-Animationsqueue (notes/field-ram.txt:29), $14 seine Kopie, $1B Scratch. Der Kampf startet ueber ein per poke gesetztes Event aus dem freien Field; die Referenz kommt mit einigen Lag-Frames Versatz an. Das Field liest die Kopie nach dem Kampf nicht mehr ($0014/$0048 selbst sind in `after` gleich)."""
+reason = """Copy of the field DP at the battle start ($1200-$12FF, notes/field-ram.txt:843): $48 pointer into the object animation queue (notes/field-ram.txt:29), $14 its copy, $1B scratch. The battle starts from the free field through an event set by poke; the reference arrives some lag frames apart. The field does not read the copy again after the battle ($0014/$0048 themselves are equal in `after`)."""
 routes = ["r06", "r14", "r41", "r42", "r43"]
 tags   = ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "back_msg1", "back_msg2", "back_msg3", "back_osmose", "back_start", "back_victory", "bi_wave1", "bi_wave2", "bio_a", "bio_b", "bio_c", "bio_d", "bz_a", "bz_b", "bz_c", "bz_end", "cm_after", "cr_circ1", "cr_circ2", "cr_m7a", "cr_m7b", "f3_a", "f3_b", "f3_c", "f3_d", "fx_after", "fx_msg1", "fx_msg2", "fx_msg3", "fx_msg4", "fx_start", "fx_victory", "hb_z1", "hb_z2", "hb_z3", "i3_a", "i3_b", "i3_c", "i3_d", "s2_a", "s2_b", "s2_c", "te_circ1", "te_wave"]
 
@@ -775,7 +769,7 @@ tags   = ["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09", "m10", 
 file   = "wram"
 start  = 0x15e5
 end    = 0x15e7
-reason = """Toter Stack direkt unter dem Warte-Frame des Kampf-Hauptloops, wie $1508-$15E4 in r05: die Werte sind Reste von Aufrufen und NMI-Rahmen und auf beiden Seiten unzusammenhaengend; $15E8-$15FF ist gleich und bleibt geprueft."""
+reason = """Dead stack directly below the wait frame of the battle's main loop, like $1508-$15E4 in r05: the values are residue of calls and NMI frames and unrelated on the two sides; $15E8-$15FF is equal and stays checked."""
 routes = ["r06", "r14"]
 tags   = ["m06", "m09", "m13", "m14", "back_osmose", "back_start"]
 
@@ -783,7 +777,7 @@ tags   = ["m06", "m09", "m13", "m14", "back_osmose", "back_start"]
 file   = "wram"
 start  = 0x2022
 end    = 0x2024
-reason = """ATB-Anzeige je Figur (notes/battle-ram.txt:433), fuellt sich je Frame. Die Referenz hat bei Animationen Lag-Frames (docs/STATUS.md, Route r06), die Leisten stehen beim Dump verschieden weit."""
+reason = """ATB gauge per character (notes/battle-ram.txt:433), fills each frame. The reference has lag frames during animations (docs/STATUS.md, route r06), so the gauges stand at different levels at the dump."""
 routes = ["r06", "r14"]
 tags   = ["m04", "m05", "m06", "m11", "m12", "m10", "back_msg2", "back_msg3", "side_msg2", "side_msg3"]
 
@@ -791,7 +785,7 @@ tags   = ["m04", "m05", "m06", "m11", "m12", "m10", "back_msg2", "back_msg3", "s
 file   = "wram"
 start  = 0x3c00
 end    = 0x3c02
-reason = """Aktuelle HP der Wachen (+$3BF4 je Ziel, notes/battle-ram.txt:959). Schadensstreuung: calc_dmg.asm ruft Rand zur Ausfuehrungszeit (Faktor 224-255, calc_dmg.asm:165-169). Die Route setzt zbe vor jedem bestaetigenden A gleich, die Aktion laeuft aber je nach Lag einige BattleLoop-Durchlaeufe spaeter (battle/main.asm:18 inc zbe). Ab m10 je Treffer wenige Punkte verschieden; m14 setzt beide Wachen per poke auf 1 HP."""
+reason = """Current HP of the guards (+$3BF4 per target, notes/battle-ram.txt:959). Damage spread: calc_dmg.asm calls Rand at execution time (factor 224-255, calc_dmg.asm:165-169). The route sets zbe equal before every confirming A, but depending on the lag the action runs some BattleLoop passes later (battle/main.asm:18 inc zbe). From m10 on a few points apart per hit; m14 sets both guards to 1 HP by poke."""
 routes = ["r06"]
 tags   = ["m10", "m11", "m12", "m13"]
 
@@ -799,7 +793,7 @@ tags   = ["m10", "m11", "m12", "m13"]
 file   = "wram"
 start  = 0x2d78
 end    = 0x2d80
-reason = """Schadenswert der letzten Aktion: Grafikskript-Queue $2D6E-$2E6D (notes/battle-ram.txt:498), Battle Script Command Byte 3 $3A2A (notes/battle-ram.txt:806), Produkt der Schadensformel in $E8/$E9 (calc_dmg.asm:167-192, battle/math.asm Mult24) und gleichlautend in $0216/$0217. Folge der Schadensstreuung, siehe $3C00."""
+reason = """Damage value of the last action: graphics script queue $2D6E-$2E6D (notes/battle-ram.txt:498), battle script command byte 3 $3A2A (notes/battle-ram.txt:806), product of the damage formula in $E8/$E9 (calc_dmg.asm:167-192, battle/math.asm Mult24) and the same value in $0216/$0217. Follows from the damage spread, see $3C00."""
 routes = ["r06"]
 tags   = ["m10", "m11", "m13", "m14"]
 
@@ -807,7 +801,7 @@ tags   = ["m10", "m11", "m13", "m14"]
 file   = "wram"
 start  = 0x3a2a
 end    = 0x3a2a
-reason = """Schadenswert der letzten Aktion: Grafikskript-Queue $2D6E-$2E6D (notes/battle-ram.txt:498), Battle Script Command Byte 3 $3A2A (notes/battle-ram.txt:806), Produkt der Schadensformel in $E8/$E9 (calc_dmg.asm:167-192, battle/math.asm Mult24) und gleichlautend in $0216/$0217. Folge der Schadensstreuung, siehe $3C00."""
+reason = """Damage value of the last action: graphics script queue $2D6E-$2E6D (notes/battle-ram.txt:498), battle script command byte 3 $3A2A (notes/battle-ram.txt:806), product of the damage formula in $E8/$E9 (calc_dmg.asm:167-192, battle/math.asm Mult24) and the same value in $0216/$0217. Follows from the damage spread, see $3C00."""
 routes = ["r06"]
 tags   = ["m10", "m13", "m14"]
 
@@ -815,7 +809,7 @@ tags   = ["m10", "m13", "m14"]
 file   = "wram"
 start  = 0x00e8
 end    = 0x00e9
-reason = """Schadenswert der letzten Aktion: Grafikskript-Queue $2D6E-$2E6D (notes/battle-ram.txt:498), Battle Script Command Byte 3 $3A2A (notes/battle-ram.txt:806), Produkt der Schadensformel in $E8/$E9 (calc_dmg.asm:167-192, battle/math.asm Mult24) und gleichlautend in $0216/$0217. Folge der Schadensstreuung, siehe $3C00."""
+reason = """Damage value of the last action: graphics script queue $2D6E-$2E6D (notes/battle-ram.txt:498), battle script command byte 3 $3A2A (notes/battle-ram.txt:806), product of the damage formula in $E8/$E9 (calc_dmg.asm:167-192, battle/math.asm Mult24) and the same value in $0216/$0217. Follows from the damage spread, see $3C00."""
 routes = ["r06"]
 tags   = ["m10", "m13", "m14"]
 
@@ -823,7 +817,7 @@ tags   = ["m10", "m13", "m14"]
 file   = "wram"
 start  = 0x0216
 end    = 0x0217
-reason = """Schadenswert der letzten Aktion: Grafikskript-Queue $2D6E-$2E6D (notes/battle-ram.txt:498), Battle Script Command Byte 3 $3A2A (notes/battle-ram.txt:806), Produkt der Schadensformel in $E8/$E9 (calc_dmg.asm:167-192, battle/math.asm Mult24) und gleichlautend in $0216/$0217. Folge der Schadensstreuung, siehe $3C00."""
+reason = """Damage value of the last action: graphics script queue $2D6E-$2E6D (notes/battle-ram.txt:498), battle script command byte 3 $3A2A (notes/battle-ram.txt:806), product of the damage formula in $E8/$E9 (calc_dmg.asm:167-192, battle/math.asm Mult24) and the same value in $0216/$0217. Follows from the damage spread, see $3C00."""
 routes = ["r06"]
 tags   = ["m10", "m13", "m14"]
 
@@ -831,7 +825,7 @@ tags   = ["m10", "m13", "m14"]
 file   = "wram"
 start  = 0x60b5
 end    = 0x6112
-reason = """Schadensziffern: Grafikpuffer $60B3-$6132 (notes/battle-ram.txt:1309) und Ziffern-Threads $6316-$632D (Bildzaehler $6322-$6325, notes/battle-ram.txt:1632-1640). Ab m10 andere Ziffern (Schadensstreuung), davor nur die Phase der Ziffern-Animation, die beim Dump noch laeuft."""
+reason = """Damage digits: graphics buffer $60B3-$6132 (notes/battle-ram.txt:1309) and digit threads $6316-$632D (frame counters $6322-$6325, notes/battle-ram.txt:1632-1640). From m10 on other digits (damage spread), before that only the phase of the digit animation that still runs at the dump."""
 routes = ["r06"]
 tags   = ["m13", "m14"]
 
@@ -839,7 +833,7 @@ tags   = ["m13", "m14"]
 file   = "wram"
 start  = 0x5c5e
 end    = 0x5c74
-reason = """Kacheln der ATB-Leisten im Menue-Kachelpuffer w7e5855, im Gauge-Textpuffer w7e5c45 und im Tilemap-Puffer w7e8d13 (btlgfx/btlgfx_ram.inc): Kachelnummer = Fuellstand ($F0-$F8), siehe $2022."""
+reason = """Tiles of the ATB gauges in the menu tile buffer w7e5855, the gauge text buffer w7e5c45 and the tilemap buffer w7e8d13 (btlgfx/btlgfx_ram.inc): tile number = fill level ($F0-$F8), see $2022."""
 routes = ["r06"]
 tags   = ["m13"]
 
@@ -847,7 +841,7 @@ tags   = ["m13"]
 file   = "wram"
 start  = 0x5c85
 end    = 0x5c85
-reason = """Kacheln der ATB-Leisten im Menue-Kachelpuffer w7e5855, im Gauge-Textpuffer w7e5c45 und im Tilemap-Puffer w7e8d13 (btlgfx/btlgfx_ram.inc): Kachelnummer = Fuellstand ($F0-$F8), siehe $2022."""
+reason = """Tiles of the ATB gauges in the menu tile buffer w7e5855, the gauge text buffer w7e5c45 and the tilemap buffer w7e8d13 (btlgfx/btlgfx_ram.inc): tile number = fill level ($F0-$F8), see $2022."""
 routes = ["r06"]
 tags   = ["m08"]
 
@@ -855,7 +849,7 @@ tags   = ["m08"]
 file   = "wram"
 start  = 0x5d17
 end    = 0x5d19
-reason = """MP-Textpuffer w7e5d15 (btlgfx/btlgfx_ram.inc): zuletzt gezeichneter MP-Wert, reihum je Frame wie $7B99."""
+reason = """MP text buffer w7e5d15 (btlgfx/btlgfx_ram.inc): the MP value drawn last, in turn each frame like $7B99."""
 routes = ["r06"]
 tags   = ["m10"]
 
@@ -863,7 +857,7 @@ tags   = ["m10"]
 file   = "wram"
 start  = 0x619e
 end    = 0x619e
-reason = """ATB-Anzeige je Figur (notes/battle-ram.txt:433), fuellt sich je Frame. Die Referenz hat bei Animationen Lag-Frames (docs/STATUS.md, Route r06), die Leisten stehen beim Dump verschieden weit."""
+reason = """ATB gauge per character (notes/battle-ram.txt:433), fills each frame. The reference has lag frames during animations (docs/STATUS.md, route r06), so the gauges stand at different levels at the dump."""
 routes = ["r06", "r14", "r43"]
 tags   = ["m06", "m12", "msg1", "msg3", "msg2", "cm_after", "back_msg3", "m09", "side_after", "side_msg2"]
 
@@ -871,7 +865,7 @@ tags   = ["m06", "m12", "msg1", "msg3", "msg2", "cm_after", "back_msg3", "m09", 
 file   = "wram"
 start  = 0x61c3
 end    = 0x61c4
-reason = """Aktuelles und vorheriges Animationsbild je Figur ($61C3/$61C4 + $20 je Figur, notes/battle-ram.txt:1468-1470). Die Siegerpose wechselt im Takt des Bildzaehlers $61C2, der Sieg kommt in der Referenz einige Lag-Frames spaeter. Bleibt nach dem Kampf stehen."""
+reason = """Current and previous animation frame per character ($61C3/$61C4 + $20 per character, notes/battle-ram.txt:1468-1470). The victory pose changes with the frame counter $61C2, and the victory comes some lag frames later in the reference. Keeps its value after the battle."""
 routes = ["r05", "r06"]
 tags   = ["b_after", "b_dlg_next", "b_msg3", "m14"]
 
@@ -879,7 +873,7 @@ tags   = ["b_after", "b_dlg_next", "b_msg3", "m14"]
 file   = "wram"
 start  = 0x61e3
 end    = 0x61e4
-reason = """Aktuelles und vorheriges Animationsbild je Figur ($61C3/$61C4 + $20 je Figur, notes/battle-ram.txt:1468-1470). Die Siegerpose wechselt im Takt des Bildzaehlers $61C2, der Sieg kommt in der Referenz einige Lag-Frames spaeter. Bleibt nach dem Kampf stehen."""
+reason = """Current and previous animation frame per character ($61C3/$61C4 + $20 per character, notes/battle-ram.txt:1468-1470). The victory pose changes with the frame counter $61C2, and the victory comes some lag frames later in the reference. Keeps its value after the battle."""
 routes = ["r14"]
 tags   = ["back_msg2", "back_msg3", "side_msg3"]
 
@@ -887,7 +881,7 @@ tags   = ["back_msg2", "back_msg3", "side_msg3"]
 file   = "wram"
 start  = 0x6203
 end    = 0x6204
-reason = """Aktuelles und vorheriges Animationsbild je Figur ($61C3/$61C4 + $20 je Figur, notes/battle-ram.txt:1468-1470). Die Siegerpose wechselt im Takt des Bildzaehlers $61C2, der Sieg kommt in der Referenz einige Lag-Frames spaeter. Bleibt nach dem Kampf stehen."""
+reason = """Current and previous animation frame per character ($61C3/$61C4 + $20 per character, notes/battle-ram.txt:1468-1470). The victory pose changes with the frame counter $61C2, and the victory comes some lag frames later in the reference. Keeps its value after the battle."""
 routes = ["r06", "r14"]
 tags   = ["msg1", "back_after", "back_msg3", "side_after"]
 
@@ -895,7 +889,7 @@ tags   = ["msg1", "back_after", "back_msg3", "side_after"]
 file   = "wram"
 start  = 0x1a040
 end    = 0x1a07f
-reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
+reason = """Graphics of the current animation frame per character, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), see $61C3. Bank $7F is not touched after the battle, hence also in `after`."""
 routes = ["r05", "r06", "r14"]
 tags   = ["side_msg2", "b_after", "b_dlg_next", "b_msg3", "back_msg1", "back_msg2", "m14"]
 
@@ -903,7 +897,7 @@ tags   = ["side_msg2", "b_after", "b_dlg_next", "b_msg3", "back_msg1", "back_msg
 file   = "wram"
 start  = 0x1a0c8
 end    = 0x1a0ff
-reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
+reason = """Graphics of the current animation frame per character, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), see $61C3. Bank $7F is not touched after the battle, hence also in `after`."""
 routes = ["r14"]
 tags   = ["back_msg2", "back_msg3", "side_msg3"]
 
@@ -911,7 +905,7 @@ tags   = ["back_msg2", "back_msg3", "side_msg3"]
 file   = "wram"
 start  = 0x1a148
 end    = 0x1a17f
-reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
+reason = """Graphics of the current animation frame per character, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), see $61C3. Bank $7F is not touched after the battle, hence also in `after`."""
 routes = ["r06", "r14"]
 tags   = ["msg1", "back_after", "side_after", "back_msg3"]
 
@@ -919,7 +913,7 @@ tags   = ["msg1", "back_after", "side_after", "back_msg3"]
 file   = "wram"
 start  = 0x1a200
 end    = 0x1a27d
-reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
+reason = """Graphics of the current animation frame per character, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), see $61C3. Bank $7F is not touched after the battle, hence also in `after`."""
 routes = ["r05", "r14"]
 tags   = ["b_msg3", "back_msg1", "back_msg2", "side_msg2"]
 
@@ -927,7 +921,7 @@ tags   = ["b_msg3", "back_msg1", "back_msg2", "side_msg2"]
 file   = "wram"
 start  = 0x1a2a0
 end    = 0x1a2fd
-reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
+reason = """Graphics of the current animation frame per character, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), see $61C3. Bank $7F is not touched after the battle, hence also in `after`."""
 routes = ["r14"]
 tags   = ["back_msg2", "back_msg3", "side_msg3"]
 
@@ -935,7 +929,7 @@ tags   = ["back_msg2", "back_msg3", "side_msg3"]
 file   = "wram"
 start  = 0x1a320
 end    = 0x1a37d
-reason = """Grafik des aktuellen Animationsbilds je Figur, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), siehe $61C3. Bank $7F bleibt nach dem Kampf unberuehrt, deshalb auch in `after`."""
+reason = """Graphics of the current animation frame per character, $7F:A000-$7F:A3FF (notes/battle-ram.txt:2275), see $61C3. Bank $7F is not touched after the battle, hence also in `after`."""
 routes = ["r06", "r14"]
 tags   = ["msg1", "back_after", "side_after", "back_msg3"]
 
@@ -943,7 +937,7 @@ tags   = ["msg1", "back_after", "side_after", "back_msg3"]
 file   = "wram"
 start  = 0x0320
 end    = 0x0361
-reason = """Sprite-Puffer $0300-$051F (notes/battle-ram.txt:175) bzw. OAM: Sprites der laufenden Animation (siehe Animationsphase) und der Siegerpose (Figuren wippen, siehe $61C3)."""
+reason = """Sprite buffer $0300-$051F (notes/battle-ram.txt:175) and OAM: sprites of the running animation (see the animation phase) and of the victory pose (the characters bob, see $61C3)."""
 routes = ["r05", "r06", "r14"]
 tags   = ["m12", "msg1", "back_msg1", "back_msg2", "back_msg3", "side_msg2", "side_msg3", "b_msg3"]
 
@@ -951,7 +945,7 @@ tags   = ["m12", "msg1", "back_msg1", "back_msg2", "back_msg3", "side_msg2", "si
 file   = "wram"
 start  = 0x61b0
 end    = 0x61d5
-reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). Bereiche (notes/battle-ram.txt): Animations-DP $5B-$78, BG1-Scroll-HDMA $43F5-$4650 (1223), Figuren-Ebenen $61B0-$61D5, Scrollwerte $64B4-$64ED (1648-1673), Animations-Threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 Zahl aktiver Threads), Paletten $7C00-$7FFF (1925-1945), grosse VRAM-DMA $8000-$800A (1947-1952), Positionen $800F-$81A6 (1955-1995), Bildschirmregister je Bereich $896F-$8BED (2089-2112), BG-Kachelpuffer $A97F-$AE3E (2169), Sprite-Animationsbilder $CE3F-$E33E (2172-2173), Animations-Sound $E9E7 (2208), BG-Paletten $EC11-$ECB3 (2242-2246), BG1-Animationskacheln $7F:C400-$7F:E3FF (2283)."""
+reason = """Animation of the previous action still runs at the menu dump and stands in a different phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06). Ranges (notes/battle-ram.txt): animation DP $5B-$78, BG1 scroll HDMA $43F5-$4650 (1223), character layers $61B0-$61D5, scroll values $64B4-$64ED (1648-1673), animation threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 number of active threads), palettes $7C00-$7FFF (1925-1945), large VRAM DMA $8000-$800A (1947-1952), positions $800F-$81A6 (1955-1995), screen registers per area $896F-$8BED (2089-2112), BG tile buffer $A97F-$AE3E (2169), sprite animation frames $CE3F-$E33E (2172-2173), animation sound $E9E7 (2208), BG palettes $EC11-$ECB3 (2242-2246), BG1 animation tiles $7F:C400-$7F:E3FF (2283)."""
 routes = ["r06", "r14"]
 tags   = ["m04", "back_msg1", "back_msg2", "side_after", "side_msg1", "side_msg2"]
 
@@ -959,7 +953,7 @@ tags   = ["m04", "back_msg1", "back_msg2", "side_after", "side_msg1", "side_msg2
 file   = "wram"
 start  = 0x67de
 end    = 0x67ef
-reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). Bereiche (notes/battle-ram.txt): Animations-DP $5B-$78, BG1-Scroll-HDMA $43F5-$4650 (1223), Figuren-Ebenen $61B0-$61D5, Scrollwerte $64B4-$64ED (1648-1673), Animations-Threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 Zahl aktiver Threads), Paletten $7C00-$7FFF (1925-1945), grosse VRAM-DMA $8000-$800A (1947-1952), Positionen $800F-$81A6 (1955-1995), Bildschirmregister je Bereich $896F-$8BED (2089-2112), BG-Kachelpuffer $A97F-$AE3E (2169), Sprite-Animationsbilder $CE3F-$E33E (2172-2173), Animations-Sound $E9E7 (2208), BG-Paletten $EC11-$ECB3 (2242-2246), BG1-Animationskacheln $7F:C400-$7F:E3FF (2283)."""
+reason = """Animation of the previous action still runs at the menu dump and stands in a different phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06). Ranges (notes/battle-ram.txt): animation DP $5B-$78, BG1 scroll HDMA $43F5-$4650 (1223), character layers $61B0-$61D5, scroll values $64B4-$64ED (1648-1673), animation threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 number of active threads), palettes $7C00-$7FFF (1925-1945), large VRAM DMA $8000-$800A (1947-1952), positions $800F-$81A6 (1955-1995), screen registers per area $896F-$8BED (2089-2112), BG tile buffer $A97F-$AE3E (2169), sprite animation frames $CE3F-$E33E (2172-2173), animation sound $E9E7 (2208), BG palettes $EC11-$ECB3 (2242-2246), BG1 animation tiles $7F:C400-$7F:E3FF (2283)."""
 routes = ["r06"]
 tags   = ["m12", "victory"]
 
@@ -967,7 +961,7 @@ tags   = ["m12", "victory"]
 file   = "wram"
 start  = 0x6d2e
 end    = 0x6d4a
-reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). Bereiche (notes/battle-ram.txt): Animations-DP $5B-$78, BG1-Scroll-HDMA $43F5-$4650 (1223), Figuren-Ebenen $61B0-$61D5, Scrollwerte $64B4-$64ED (1648-1673), Animations-Threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 Zahl aktiver Threads), Paletten $7C00-$7FFF (1925-1945), grosse VRAM-DMA $8000-$800A (1947-1952), Positionen $800F-$81A6 (1955-1995), Bildschirmregister je Bereich $896F-$8BED (2089-2112), BG-Kachelpuffer $A97F-$AE3E (2169), Sprite-Animationsbilder $CE3F-$E33E (2172-2173), Animations-Sound $E9E7 (2208), BG-Paletten $EC11-$ECB3 (2242-2246), BG1-Animationskacheln $7F:C400-$7F:E3FF (2283)."""
+reason = """Animation of the previous action still runs at the menu dump and stands in a different phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06). Ranges (notes/battle-ram.txt): animation DP $5B-$78, BG1 scroll HDMA $43F5-$4650 (1223), character layers $61B0-$61D5, scroll values $64B4-$64ED (1648-1673), animation threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 number of active threads), palettes $7C00-$7FFF (1925-1945), large VRAM DMA $8000-$800A (1947-1952), positions $800F-$81A6 (1955-1995), screen registers per area $896F-$8BED (2089-2112), BG tile buffer $A97F-$AE3E (2169), sprite animation frames $CE3F-$E33E (2172-2173), animation sound $E9E7 (2208), BG palettes $EC11-$ECB3 (2242-2246), BG1 animation tiles $7F:C400-$7F:E3FF (2283)."""
 routes = ["r06"]
 tags   = ["m12"]
 
@@ -975,7 +969,7 @@ tags   = ["m12"]
 file   = "wram"
 start  = 0x730b
 end    = 0x731b
-reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). Bereiche (notes/battle-ram.txt): Animations-DP $5B-$78, BG1-Scroll-HDMA $43F5-$4650 (1223), Figuren-Ebenen $61B0-$61D5, Scrollwerte $64B4-$64ED (1648-1673), Animations-Threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 Zahl aktiver Threads), Paletten $7C00-$7FFF (1925-1945), grosse VRAM-DMA $8000-$800A (1947-1952), Positionen $800F-$81A6 (1955-1995), Bildschirmregister je Bereich $896F-$8BED (2089-2112), BG-Kachelpuffer $A97F-$AE3E (2169), Sprite-Animationsbilder $CE3F-$E33E (2172-2173), Animations-Sound $E9E7 (2208), BG-Paletten $EC11-$ECB3 (2242-2246), BG1-Animationskacheln $7F:C400-$7F:E3FF (2283)."""
+reason = """Animation of the previous action still runs at the menu dump and stands in a different phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06). Ranges (notes/battle-ram.txt): animation DP $5B-$78, BG1 scroll HDMA $43F5-$4650 (1223), character layers $61B0-$61D5, scroll values $64B4-$64ED (1648-1673), animation threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 number of active threads), palettes $7C00-$7FFF (1925-1945), large VRAM DMA $8000-$800A (1947-1952), positions $800F-$81A6 (1955-1995), screen registers per area $896F-$8BED (2089-2112), BG tile buffer $A97F-$AE3E (2169), sprite animation frames $CE3F-$E33E (2172-2173), animation sound $E9E7 (2208), BG palettes $EC11-$ECB3 (2242-2246), BG1 animation tiles $7F:C400-$7F:E3FF (2283)."""
 routes = ["r06"]
 tags   = ["m12"]
 
@@ -983,7 +977,7 @@ tags   = ["m12"]
 file   = "wram"
 start  = 0x747e
 end    = 0x748d
-reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). Bereiche (notes/battle-ram.txt): Animations-DP $5B-$78, BG1-Scroll-HDMA $43F5-$4650 (1223), Figuren-Ebenen $61B0-$61D5, Scrollwerte $64B4-$64ED (1648-1673), Animations-Threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 Zahl aktiver Threads), Paletten $7C00-$7FFF (1925-1945), grosse VRAM-DMA $8000-$800A (1947-1952), Positionen $800F-$81A6 (1955-1995), Bildschirmregister je Bereich $896F-$8BED (2089-2112), BG-Kachelpuffer $A97F-$AE3E (2169), Sprite-Animationsbilder $CE3F-$E33E (2172-2173), Animations-Sound $E9E7 (2208), BG-Paletten $EC11-$ECB3 (2242-2246), BG1-Animationskacheln $7F:C400-$7F:E3FF (2283)."""
+reason = """Animation of the previous action still runs at the menu dump and stands in a different phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06). Ranges (notes/battle-ram.txt): animation DP $5B-$78, BG1 scroll HDMA $43F5-$4650 (1223), character layers $61B0-$61D5, scroll values $64B4-$64ED (1648-1673), animation threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 number of active threads), palettes $7C00-$7FFF (1925-1945), large VRAM DMA $8000-$800A (1947-1952), positions $800F-$81A6 (1955-1995), screen registers per area $896F-$8BED (2089-2112), BG tile buffer $A97F-$AE3E (2169), sprite animation frames $CE3F-$E33E (2172-2173), animation sound $E9E7 (2208), BG palettes $EC11-$ECB3 (2242-2246), BG1 animation tiles $7F:C400-$7F:E3FF (2283)."""
 routes = ["r06"]
 tags   = ["m12"]
 
@@ -991,7 +985,7 @@ tags   = ["m12"]
 file   = "wram"
 start  = 0x7aea
 end    = 0x7afb
-reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). Bereiche (notes/battle-ram.txt): Animations-DP $5B-$78, BG1-Scroll-HDMA $43F5-$4650 (1223), Figuren-Ebenen $61B0-$61D5, Scrollwerte $64B4-$64ED (1648-1673), Animations-Threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 Zahl aktiver Threads), Paletten $7C00-$7FFF (1925-1945), grosse VRAM-DMA $8000-$800A (1947-1952), Positionen $800F-$81A6 (1955-1995), Bildschirmregister je Bereich $896F-$8BED (2089-2112), BG-Kachelpuffer $A97F-$AE3E (2169), Sprite-Animationsbilder $CE3F-$E33E (2172-2173), Animations-Sound $E9E7 (2208), BG-Paletten $EC11-$ECB3 (2242-2246), BG1-Animationskacheln $7F:C400-$7F:E3FF (2283)."""
+reason = """Animation of the previous action still runs at the menu dump and stands in a different phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06). Ranges (notes/battle-ram.txt): animation DP $5B-$78, BG1 scroll HDMA $43F5-$4650 (1223), character layers $61B0-$61D5, scroll values $64B4-$64ED (1648-1673), animation threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 number of active threads), palettes $7C00-$7FFF (1925-1945), large VRAM DMA $8000-$800A (1947-1952), positions $800F-$81A6 (1955-1995), screen registers per area $896F-$8BED (2089-2112), BG tile buffer $A97F-$AE3E (2169), sprite animation frames $CE3F-$E33E (2172-2173), animation sound $E9E7 (2208), BG palettes $EC11-$ECB3 (2242-2246), BG1 animation tiles $7F:C400-$7F:E3FF (2283)."""
 routes = ["r05"]
 tags   = ["b_t03"]
 
@@ -999,7 +993,7 @@ tags   = ["b_t03"]
 file   = "wram"
 start  = 0x8001
 end    = 0x8013
-reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). Bereiche (notes/battle-ram.txt): Animations-DP $5B-$78, BG1-Scroll-HDMA $43F5-$4650 (1223), Figuren-Ebenen $61B0-$61D5, Scrollwerte $64B4-$64ED (1648-1673), Animations-Threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 Zahl aktiver Threads), Paletten $7C00-$7FFF (1925-1945), grosse VRAM-DMA $8000-$800A (1947-1952), Positionen $800F-$81A6 (1955-1995), Bildschirmregister je Bereich $896F-$8BED (2089-2112), BG-Kachelpuffer $A97F-$AE3E (2169), Sprite-Animationsbilder $CE3F-$E33E (2172-2173), Animations-Sound $E9E7 (2208), BG-Paletten $EC11-$ECB3 (2242-2246), BG1-Animationskacheln $7F:C400-$7F:E3FF (2283)."""
+reason = """Animation of the previous action still runs at the menu dump and stands in a different phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06). Ranges (notes/battle-ram.txt): animation DP $5B-$78, BG1 scroll HDMA $43F5-$4650 (1223), character layers $61B0-$61D5, scroll values $64B4-$64ED (1648-1673), animation threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 number of active threads), palettes $7C00-$7FFF (1925-1945), large VRAM DMA $8000-$800A (1947-1952), positions $800F-$81A6 (1955-1995), screen registers per area $896F-$8BED (2089-2112), BG tile buffer $A97F-$AE3E (2169), sprite animation frames $CE3F-$E33E (2172-2173), animation sound $E9E7 (2208), BG palettes $EC11-$ECB3 (2242-2246), BG1 animation tiles $7F:C400-$7F:E3FF (2283)."""
 routes = ["r06"]
 tags   = ["m12"]
 
@@ -1007,7 +1001,7 @@ tags   = ["m12"]
 file   = "wram"
 start  = 0x8067
 end    = 0x8067
-reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). Bereiche (notes/battle-ram.txt): Animations-DP $5B-$78, BG1-Scroll-HDMA $43F5-$4650 (1223), Figuren-Ebenen $61B0-$61D5, Scrollwerte $64B4-$64ED (1648-1673), Animations-Threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 Zahl aktiver Threads), Paletten $7C00-$7FFF (1925-1945), grosse VRAM-DMA $8000-$800A (1947-1952), Positionen $800F-$81A6 (1955-1995), Bildschirmregister je Bereich $896F-$8BED (2089-2112), BG-Kachelpuffer $A97F-$AE3E (2169), Sprite-Animationsbilder $CE3F-$E33E (2172-2173), Animations-Sound $E9E7 (2208), BG-Paletten $EC11-$ECB3 (2242-2246), BG1-Animationskacheln $7F:C400-$7F:E3FF (2283)."""
+reason = """Animation of the previous action still runs at the menu dump and stands in a different phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06). Ranges (notes/battle-ram.txt): animation DP $5B-$78, BG1 scroll HDMA $43F5-$4650 (1223), character layers $61B0-$61D5, scroll values $64B4-$64ED (1648-1673), animation threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 number of active threads), palettes $7C00-$7FFF (1925-1945), large VRAM DMA $8000-$800A (1947-1952), positions $800F-$81A6 (1955-1995), screen registers per area $896F-$8BED (2089-2112), BG tile buffer $A97F-$AE3E (2169), sprite animation frames $CE3F-$E33E (2172-2173), animation sound $E9E7 (2208), BG palettes $EC11-$ECB3 (2242-2246), BG1 animation tiles $7F:C400-$7F:E3FF (2283)."""
 routes = ["r06"]
 tags   = ["m12"]
 
@@ -1015,7 +1009,7 @@ tags   = ["m12"]
 file   = "oam"
 start  = 0x0020
 end    = 0x0061
-reason = """Sprite-Puffer $0300-$051F (notes/battle-ram.txt:175) bzw. OAM: Sprites der laufenden Animation (siehe Animationsphase) und der Siegerpose (Figuren wippen, siehe $61C3)."""
+reason = """Sprite buffer $0300-$051F (notes/battle-ram.txt:175) and OAM: sprites of the running animation (see the animation phase) and of the victory pose (the characters bob, see $61C3)."""
 routes = ["r05", "r06", "r14"]
 tags   = ["m12", "msg1", "back_msg1", "back_msg2", "back_msg3", "b_msg3"]
 
@@ -1023,7 +1017,7 @@ tags   = ["m12", "msg1", "back_msg1", "back_msg2", "back_msg3", "b_msg3"]
 file   = "cgram"
 start  = 0x0162
 end    = 0x017f
-reason = """CGRAM-Paletten der laufenden Animation (Kopie von $7E00-$7FFF, siehe Animationsphase)."""
+reason = """CGRAM palettes of the running animation (copy of $7E00-$7FFF, see the animation phase)."""
 routes = ["r06"]
 tags   = ["m11"]
 
@@ -1031,7 +1025,7 @@ tags   = ["m11"]
 file   = "vram"
 start  = 0x5806
 end    = 0x583f
-reason = """VRAM-Kacheln der Schadensziffern, aus $60B3-$6132 hochgeladen ($6316/$6317, notes/battle-ram.txt:1632-1633), siehe dort."""
+reason = """VRAM tiles of the damage digits, uploaded from $60B3-$6132 ($6316/$6317, notes/battle-ram.txt:1632-1633), see there."""
 routes = ["r06"]
 tags   = ["m11", "m12"]
 
@@ -1039,7 +1033,7 @@ tags   = ["m11", "m12"]
 file   = "vram"
 start  = 0x58a2
 end    = 0x58bf
-reason = """VRAM-Kacheln der Schadensziffern, aus $60B3-$6132 hochgeladen ($6316/$6317, notes/battle-ram.txt:1632-1633), siehe dort."""
+reason = """VRAM tiles of the damage digits, uploaded from $60B3-$6132 ($6316/$6317, notes/battle-ram.txt:1632-1633), see there."""
 routes = ["r06"]
 tags   = ["m11", "m12"]
 
@@ -1047,7 +1041,7 @@ tags   = ["m11", "m12"]
 file   = "vram"
 start  = 0x59c6
 end    = 0x59df
-reason = """VRAM-Kacheln der Schadensziffern, aus $60B3-$6132 hochgeladen ($6316/$6317, notes/battle-ram.txt:1632-1633), siehe dort."""
+reason = """VRAM tiles of the damage digits, uploaded from $60B3-$6132 ($6316/$6317, notes/battle-ram.txt:1632-1633), see there."""
 routes = ["r06"]
 tags   = ["m13", "m14", "victory", "msg1", "msg2", "msg3"]
 
@@ -1055,7 +1049,7 @@ tags   = ["m13", "m14", "victory", "msg1", "msg2", "msg3"]
 file   = "vram"
 start  = 0xd570
 end    = 0xd572
-reason = """BG1-/BG3-Map der ATB-Leisten (Kachel $F0-$F8 je Fuellstand, Attribut $29/$35 je nachdem, ob die Figur am Zug ist), siehe $2022. Bild an diesen Stellen in eigenen Rechtecken maskiert."""
+reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r06"]
 tags   = ["m10"]
 
@@ -1063,7 +1057,7 @@ tags   = ["m10"]
 file   = "vram"
 start  = 0xf076
 end    = 0xf07a
-reason = """BG1-/BG3-Map der ATB-Leisten (Kachel $F0-$F8 je Fuellstand, Attribut $29/$35 je nachdem, ob die Figur am Zug ist), siehe $2022. Bild an diesen Stellen in eigenen Rechtecken maskiert."""
+reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r06"]
 tags   = ["msg3"]
 
@@ -1071,7 +1065,7 @@ tags   = ["msg3"]
 file   = "vram"
 start  = 0xf0f3
 end    = 0xf0fd
-reason = """BG1-/BG3-Map der ATB-Leisten (Kachel $F0-$F8 je Fuellstand, Attribut $29/$35 je nachdem, ob die Figur am Zug ist), siehe $2022. Bild an diesen Stellen in eigenen Rechtecken maskiert."""
+reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r06"]
 tags   = ["victory", "m10"]
 
@@ -1079,7 +1073,7 @@ tags   = ["victory", "m10"]
 file   = "vram"
 start  = 0xf276
 end    = 0xf27a
-reason = """BG1-/BG3-Map der ATB-Leisten (Kachel $F0-$F8 je Fuellstand, Attribut $29/$35 je nachdem, ob die Figur am Zug ist), siehe $2022. Bild an diesen Stellen in eigenen Rechtecken maskiert."""
+reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r06"]
 tags   = ["msg3"]
 
@@ -1087,7 +1081,7 @@ tags   = ["msg3"]
 file   = "vram"
 start  = 0xf2f3
 end    = 0xf2fd
-reason = """BG1-/BG3-Map der ATB-Leisten (Kachel $F0-$F8 je Fuellstand, Attribut $29/$35 je nachdem, ob die Figur am Zug ist), siehe $2022. Bild an diesen Stellen in eigenen Rechtecken maskiert."""
+reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r06"]
 tags   = ["victory", "m10"]
 
@@ -1095,7 +1089,7 @@ tags   = ["victory", "m10"]
 file   = "vram"
 start  = 0xf476
 end    = 0xf47a
-reason = """BG1-/BG3-Map der ATB-Leisten (Kachel $F0-$F8 je Fuellstand, Attribut $29/$35 je nachdem, ob die Figur am Zug ist), siehe $2022. Bild an diesen Stellen in eigenen Rechtecken maskiert."""
+reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r06"]
 tags   = ["msg3"]
 
@@ -1103,35 +1097,35 @@ tags   = ["msg3"]
 file   = "vram"
 start  = 0xf4f3
 end    = 0xf4fd
-reason = """BG1-/BG3-Map der ATB-Leisten (Kachel $F0-$F8 je Fuellstand, Attribut $29/$35 je nachdem, ob die Figur am Zug ist), siehe $2022. Bild an diesen Stellen in eigenen Rechtecken maskiert."""
+reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r06"]
 tags   = ["victory", "m10"]
 
 [[mask]]
 file   = "fb"
 rect   = [205, 166, 242, 168]
-reason = """ATB-Leisten von TERRA (Zeilen 166-168) und WEDGE (178-180) samt Endkappen: Fuellstand je Frame und Palette der vollen Leiste, siehe $2022 und die BG3-Map-Maske."""
+reason = """ATB gauges of TERRA (lines 166-168) and WEDGE (178-180) with their end caps: fill level per frame and palette of the full gauge, see $2022 and the mask of the BG3 map."""
 routes = ["r06"]
 tags   = ["msg3"]
 
 [[mask]]
 file   = "fb"
 rect   = [205, 178, 242, 180]
-reason = """ATB-Leisten von TERRA (Zeilen 166-168) und WEDGE (178-180) samt Endkappen: Fuellstand je Frame und Palette der vollen Leiste, siehe $2022 und die BG3-Map-Maske."""
+reason = """ATB gauges of TERRA (lines 166-168) and WEDGE (178-180) with their end caps: fill level per frame and palette of the full gauge, see $2022 and the mask of the BG3 map."""
 routes = ["r06"]
 tags   = ["m10", "victory"]
 
 [[mask]]
 file   = "fb"
 rect   = [36, 108, 46, 112]
-reason = """Bolzen der AutoCrossbow-Animation, die beim Dump noch laeuft (siehe Animationsphase)."""
+reason = """Bolts of the AutoCrossbow animation that still runs at the dump (see the animation phase)."""
 routes = ["r06"]
 tags   = ["m12"]
 
 [[mask]]
 file   = "fb"
 rect   = [84, 86, 91, 90]
-reason = """Letzte Ziffer der Schadenszahl ueber der Wache (152 gegen 158), Schadensstreuung (siehe $3C00)."""
+reason = """Last digit of the damage number above the guard (152 against 158), damage spread (see $3C00)."""
 routes = ["r06"]
 tags   = ["m13"]
 
@@ -1139,7 +1133,7 @@ tags   = ["m13"]
 reg    = [0x2105, 0x210D, 0x2111]
 first  = 1
 last   = 129
-reason = """HDMA-Tabellen der Animation, die beim Menue-Dump noch laeuft (siehe Animationsphase): BG1-Scroll-HDMA $43F5-$4650 (notes/battle-ram.txt:1223), BG-Modus, Haupt-/Subscreen und Farbmathe je Zeile. Die Werte stehen im WRAM in derselben Phase verschieden; die Zeilenzahl und die Register sind gleich."""
+reason = """HDMA tables of the animation that still runs at the menu dump (see the animation phase): BG1 scroll HDMA $43F5-$4650 (notes/battle-ram.txt:1223), BG mode, main and sub screen and color math per line. The values in WRAM differ in the same phase; the number of lines and the registers are equal."""
 routes = ["r06"]
 tags   = ["m04"]
 
@@ -1147,20 +1141,20 @@ tags   = ["m04"]
 reg    = [0x212C]
 first  = 5
 last   = 101
-reason = """HDMA-Tabellen der Animation, die beim Menue-Dump noch laeuft (siehe Animationsphase): BG1-Scroll-HDMA $43F5-$4650 (notes/battle-ram.txt:1223), BG-Modus, Haupt-/Subscreen und Farbmathe je Zeile. Die Werte stehen im WRAM in derselben Phase verschieden; die Zeilenzahl und die Register sind gleich."""
+reason = """HDMA tables of the animation that still runs at the menu dump (see the animation phase): BG1 scroll HDMA $43F5-$4650 (notes/battle-ram.txt:1223), BG mode, main and sub screen and color math per line. The values in WRAM differ in the same phase; the number of lines and the registers are equal."""
 routes = ["r06"]
 tags   = ["m07", "m10"]
 
-# r13 (2026-11-06): Kampfbefehle, zweiter Teil. Szenengekeyt wie r06. Die r05-Kampfmasken gelten klassenweise
-# auch fuer r13 (Tags oben ergaenzt). Hier die r13-eigenen Bereiche, ueberwiegend die Animationsphase der vorigen
-# Aktion beim Menue-Dump (Lag-Frames der Referenz waehrend Animationen) und die Kampf-Zaehler wie in r06.
-# Erzeugt mit work/r13_masks_add.py aus work/ref/r13 und dem Recomp-Lauf r13x1.
+# r13 (2026-11-06): battle commands, second part. Scene-keyed like r06. The battle masks of r05 apply class by
+# class to r13 too (tags added above). Here the ranges of r13 itself, mostly the animation phase of the previous
+# action at the menu dump (lag frames of the reference during animations) and the battle counters as in r06.
+# Generated with work/r13_masks_add.py from work/ref/r13 and the recomp run r13x1.
 
 [[mask]]
 file   = "wram"
 start  = 0x1214
 end    = 0x1214
-reason = """Kopie der Field-DP beim Kampfbeginn ($1200-$12FF, notes/field-ram.txt:843): $48 Zeiger in die Objekt-Animationsqueue (notes/field-ram.txt:29), $14 seine Kopie, $1B Scratch. Der Kampf startet ueber ein per poke gesetztes Event aus dem freien Field; die Referenz kommt mit einigen Lag-Frames Versatz an. Das Field liest die Kopie nach dem Kampf nicht mehr ($0014/$0048 selbst sind in `after` gleich)."""
+reason = """Copy of the field DP at the battle start ($1200-$12FF, notes/field-ram.txt:843): $48 pointer into the object animation queue (notes/field-ram.txt:29), $14 its copy, $1B scratch. The battle starts from the free field through an event set by poke; the reference arrives some lag frames apart. The field does not read the copy again after the battle ($0014/$0048 themselves are equal in `after`)."""
 routes = ["r13"]
 tags   = ["c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after"]
 
@@ -1168,7 +1162,7 @@ tags   = ["c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", 
 file   = "wram"
 start  = 0x1248
 end    = 0x1248
-reason = """Kopie der Field-DP beim Kampfbeginn ($1200-$12FF, notes/field-ram.txt:843): $48 Zeiger in die Objekt-Animationsqueue (notes/field-ram.txt:29), $14 seine Kopie, $1B Scratch. Der Kampf startet ueber ein per poke gesetztes Event aus dem freien Field; die Referenz kommt mit einigen Lag-Frames Versatz an. Das Field liest die Kopie nach dem Kampf nicht mehr ($0014/$0048 selbst sind in `after` gleich)."""
+reason = """Copy of the field DP at the battle start ($1200-$12FF, notes/field-ram.txt:843): $48 pointer into the object animation queue (notes/field-ram.txt:29), $14 its copy, $1B scratch. The battle starts from the free field through an event set by poke; the reference arrives some lag frames apart. The field does not read the copy again after the battle ($0014/$0048 themselves are equal in `after`)."""
 routes = ["r13"]
 tags   = ["c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after"]
 
@@ -1176,7 +1170,7 @@ tags   = ["c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", 
 file   = "wram"
 start  = 0x15e5
 end    = 0x15e7
-reason = """Toter Stack direkt unter dem Warte-Frame des Kampf-Hauptloops, wie $1508-$15E4 in r05: die Werte sind Reste von Aufrufen und NMI-Rahmen und auf beiden Seiten unzusammenhaengend; $15E8-$15FF ist gleich und bleibt geprueft."""
+reason = """Dead stack directly below the wait frame of the battle's main loop, like $1508-$15E4 in r05: the values are residue of calls and NMI frames and unrelated on the two sides; $15E8-$15FF is equal and stays checked."""
 routes = ["r13"]
 tags   = ["c01", "c02", "c03", "c15", "c17"]
 
@@ -1184,7 +1178,7 @@ tags   = ["c01", "c02", "c03", "c15", "c17"]
 file   = "wram"
 start  = 0x631a
 end    = 0x6323
-reason = """Schadensziffern: Grafikpuffer $60B3-$6132 (notes/battle-ram.txt:1309) und Ziffern-Threads $6316-$632D (Bildzaehler $6322-$6325, notes/battle-ram.txt:1632-1640). Ab m10 andere Ziffern (Schadensstreuung), davor nur die Phase der Ziffern-Animation, die beim Dump noch laeuft."""
+reason = """Damage digits: graphics buffer $60B3-$6132 (notes/battle-ram.txt:1309) and digit threads $6316-$632D (frame counters $6322-$6325, notes/battle-ram.txt:1632-1640). From m10 on other digits (damage spread), before that only the phase of the digit animation that still runs at the dump."""
 routes = ["r05"]
 tags   = ["b_t03"]
 
@@ -1192,7 +1186,7 @@ tags   = ["b_t03"]
 file   = "wram"
 start  = 0x3af0
 end    = 0x3af4
-reason = """Zaehler fuer Schaden ueber Zeit je Ziel (notes/battle-ram.txt:934) und Vergeltungsflags $3E4C,x (notes/battle-ram.txt:1061): laufen frameweise."""
+reason = """Damage-over-time counters per target (notes/battle-ram.txt:934) and retaliation flags $3E4C,x (notes/battle-ram.txt:1061): they run by frames."""
 routes = ["r14"]
 tags   = ["side_msg2"]
 
@@ -1200,7 +1194,7 @@ tags   = ["side_msg2"]
 file   = "wram"
 start  = 0x3afc
 end    = 0x3afe
-reason = """Zaehler fuer Schaden ueber Zeit je Ziel (notes/battle-ram.txt:934) und Vergeltungsflags $3E4C,x (notes/battle-ram.txt:1061): laufen frameweise."""
+reason = """Damage-over-time counters per target (notes/battle-ram.txt:934) and retaliation flags $3E4C,x (notes/battle-ram.txt:1061): they run by frames."""
 routes = ["r06"]
 tags   = ["m06"]
 
@@ -1208,7 +1202,7 @@ tags   = ["m06"]
 file   = "wram"
 start  = 0x3e4c
 end    = 0x3e50
-reason = """Zaehler fuer Schaden ueber Zeit je Ziel (notes/battle-ram.txt:934) und Vergeltungsflags $3E4C,x (notes/battle-ram.txt:1061): laufen frameweise."""
+reason = """Damage-over-time counters per target (notes/battle-ram.txt:934) and retaliation flags $3E4C,x (notes/battle-ram.txt:1061): they run by frames."""
 routes = ["r14"]
 tags   = ["side_msg2"]
 
@@ -1216,7 +1210,7 @@ tags   = ["side_msg2"]
 file   = "wram"
 start  = 0x3e58
 end    = 0x3e5a
-reason = """Zaehler fuer Schaden ueber Zeit je Ziel (notes/battle-ram.txt:934) und Vergeltungsflags $3E4C,x (notes/battle-ram.txt:1061): laufen frameweise."""
+reason = """Damage-over-time counters per target (notes/battle-ram.txt:934) and retaliation flags $3E4C,x (notes/battle-ram.txt:1061): they run by frames."""
 routes = ["r06"]
 tags   = ["m06"]
 
@@ -1224,7 +1218,7 @@ tags   = ["m06"]
 file   = "wram"
 start  = 0x61ae
 end    = 0x61e1
-reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). Bereiche (notes/battle-ram.txt): Animations-DP $5B-$78, BG1-Scroll-HDMA $43F5-$4650 (1223), Figuren-Ebenen $61B0-$61D5, Scrollwerte $64B4-$64ED (1648-1673), Animations-Threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 Zahl aktiver Threads), Paletten $7C00-$7FFF (1925-1945), grosse VRAM-DMA $8000-$800A (1947-1952), Positionen $800F-$81A6 (1955-1995), Bildschirmregister je Bereich $896F-$8BED (2089-2112), BG-Kachelpuffer $A97F-$AE3E (2169), Sprite-Animationsbilder $CE3F-$E33E (2172-2173), Animations-Sound $E9E7 (2208), BG-Paletten $EC11-$ECB3 (2242-2246), BG1-Animationskacheln $7F:C400-$7F:E3FF (2283)."""
+reason = """Animation of the previous action still runs at the menu dump and stands in a different phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06). Ranges (notes/battle-ram.txt): animation DP $5B-$78, BG1 scroll HDMA $43F5-$4650 (1223), character layers $61B0-$61D5, scroll values $64B4-$64ED (1648-1673), animation threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 number of active threads), palettes $7C00-$7FFF (1925-1945), large VRAM DMA $8000-$800A (1947-1952), positions $800F-$81A6 (1955-1995), screen registers per area $896F-$8BED (2089-2112), BG tile buffer $A97F-$AE3E (2169), sprite animation frames $CE3F-$E33E (2172-2173), animation sound $E9E7 (2208), BG palettes $EC11-$ECB3 (2242-2246), BG1 animation tiles $7F:C400-$7F:E3FF (2283)."""
 routes = ["r13"]
 tags   = ["c09"]
 
@@ -1232,7 +1226,7 @@ tags   = ["c09"]
 file   = "wram"
 start  = 0x7dcc
 end    = 0x7dcf
-reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). Bereiche (notes/battle-ram.txt): Animations-DP $5B-$78, BG1-Scroll-HDMA $43F5-$4650 (1223), Figuren-Ebenen $61B0-$61D5, Scrollwerte $64B4-$64ED (1648-1673), Animations-Threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 Zahl aktiver Threads), Paletten $7C00-$7FFF (1925-1945), grosse VRAM-DMA $8000-$800A (1947-1952), Positionen $800F-$81A6 (1955-1995), Bildschirmregister je Bereich $896F-$8BED (2089-2112), BG-Kachelpuffer $A97F-$AE3E (2169), Sprite-Animationsbilder $CE3F-$E33E (2172-2173), Animations-Sound $E9E7 (2208), BG-Paletten $EC11-$ECB3 (2242-2246), BG1-Animationskacheln $7F:C400-$7F:E3FF (2283)."""
+reason = """Animation of the previous action still runs at the menu dump and stands in a different phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06). Ranges (notes/battle-ram.txt): animation DP $5B-$78, BG1 scroll HDMA $43F5-$4650 (1223), character layers $61B0-$61D5, scroll values $64B4-$64ED (1648-1673), animation threads $67DE-$7B1F (btlgfx_ram.inc ThreadIsActive, AttackerPos, LoopCounter, w7e7b14 number of active threads), palettes $7C00-$7FFF (1925-1945), large VRAM DMA $8000-$800A (1947-1952), positions $800F-$81A6 (1955-1995), screen registers per area $896F-$8BED (2089-2112), BG tile buffer $A97F-$AE3E (2169), sprite animation frames $CE3F-$E33E (2172-2173), animation sound $E9E7 (2208), BG palettes $EC11-$ECB3 (2242-2246), BG1 animation tiles $7F:C400-$7F:E3FF (2283)."""
 routes = ["r13"]
 tags   = ["c17"]
 
@@ -1240,7 +1234,7 @@ tags   = ["c17"]
 file   = "vram"
 start  = 0xf074
 end    = 0xf074
-reason = """BG1-/BG3-Map der ATB-Leisten (Kachel $F0-$F8 je Fuellstand, Attribut $29/$35 je nachdem, ob die Figur am Zug ist), siehe $2022. Bild an diesen Stellen in eigenen Rechtecken maskiert."""
+reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r13"]
 tags   = ["c_victory"]
 
@@ -1248,7 +1242,7 @@ tags   = ["c_victory"]
 file   = "vram"
 start  = 0xf0b3
 end    = 0xf0bd
-reason = """BG1-/BG3-Map der ATB-Leisten (Kachel $F0-$F8 je Fuellstand, Attribut $29/$35 je nachdem, ob die Figur am Zug ist), siehe $2022. Bild an diesen Stellen in eigenen Rechtecken maskiert."""
+reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r13", "r14"]
 tags   = ["c_victory", "back_victory"]
 
@@ -1256,7 +1250,7 @@ tags   = ["c_victory", "back_victory"]
 file   = "vram"
 start  = 0xf274
 end    = 0xf274
-reason = """BG1-/BG3-Map der ATB-Leisten (Kachel $F0-$F8 je Fuellstand, Attribut $29/$35 je nachdem, ob die Figur am Zug ist), siehe $2022. Bild an diesen Stellen in eigenen Rechtecken maskiert."""
+reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r13"]
 tags   = ["c_victory"]
 
@@ -1264,7 +1258,7 @@ tags   = ["c_victory"]
 file   = "vram"
 start  = 0xf474
 end    = 0xf474
-reason = """BG1-/BG3-Map der ATB-Leisten (Kachel $F0-$F8 je Fuellstand, Attribut $29/$35 je nachdem, ob die Figur am Zug ist), siehe $2022. Bild an diesen Stellen in eigenen Rechtecken maskiert."""
+reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r13"]
 tags   = ["c_victory"]
 
@@ -1272,14 +1266,14 @@ tags   = ["c_victory"]
 file   = "wram"
 start  = 0x1e401
 end    = 0x1f7ff
-reason = """Animation der vorigen Aktion laeuft beim Menue-Dump noch und steht auf beiden Seiten in verschiedener Phase (Lag-Frames der Referenz waehrend Animationen, docs/STATUS.md Route r06). r13: BG3-Animationskacheln $7F:E400-$7F:F7FF (notes/battle-ram.txt:2286) und ihr VRAM-Ziel, BG1-Animationsgrafik ab VRAM $0000 bis zur BG1-Map (notes/battle-ram.txt, Tabelle VRAM), beim Capture-Hieb (c05); Sound der Animation $E9E9-$E9EC (notes/battle-ram.txt:2210-2214); Paletten-Addition der BG1-Animation $88C5-$88C7 (2034) beim Cure aus X-Magic (c06)."""
+reason = """Animation of the previous action still runs at the menu dump and stands in a different phase on each side (lag frames of the reference during animations, docs/STATUS.md, route r06). r13: BG3 animation tiles $7F:E400-$7F:F7FF (notes/battle-ram.txt:2286) and their VRAM destination, BG1 animation graphics from VRAM $0000 up to the BG1 map (notes/battle-ram.txt, VRAM table), at the Capture strike (c05); sound of the animation $E9E9-$E9EC (notes/battle-ram.txt:2210-2214); palette addition of the BG1 animation $88C5-$88C7 (2034) at the Cure of X-Magic (c06)."""
 routes = ["r13"]
 tags   = ["c05"]
 
 [[mask]]
 file   = "fb"
 rect   = [205, 166, 242, 168]
-reason = """ATB-Leisten von TERRA (Zeilen 166-168) und WEDGE (178-180) samt Endkappen: Fuellstand je Frame und Palette der vollen Leiste, siehe $2022 und die BG3-Map-Maske."""
+reason = """ATB gauges of TERRA (lines 166-168) and WEDGE (178-180) with their end caps: fill level per frame and palette of the full gauge, see $2022 and the mask of the BG3 map."""
 routes = ["r13"]
 tags   = ["c_victory"]
 
@@ -1571,7 +1565,7 @@ tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3"]
 file   = "wram"
 start  = 0x1C822
 end    = 0x1C827
-reason = """BG1 animation tile data buffer $7F:C400-$7F:E3FF (notes/battle-ram.txt:2285) after Ramuh's summon, the action before m08: the animation of the previous action still runs at the menu dump and stands in a different phase on the two sides, the class of the masks with the reason "Animation der vorigen Aktion" (r06). Under the old timing $7F:CA20-$7F:CA27 differed at this dump instead."""
+reason = """BG1 animation tile data buffer $7F:C400-$7F:E3FF (notes/battle-ram.txt:2285) after Ramuh's summon, the action before m08: the animation of the previous action still runs at the menu dump and stands in a different phase on the two sides, the class of the masks with the reason "Animation of the previous action" (r06). Under the old timing $7F:CA20-$7F:CA27 differed at this dump instead."""
 routes = ["r06"]
 tags   = ["m08"]
 

@@ -114,7 +114,7 @@ class PromoteMissesTest(Layout, unittest.TestCase):
         self.tool("promote_misses.py", run)
         block = self.block()
         self.assertIn('name = "Sub_C04000"\naddr = "4000"\nbank = 0xc0\nemit = true\nentry_m = 1\nentry_x = 1\n'
-                      'note = "Miss-Promotion, 5 Treffer"', block)
+                      'note = "Promoted from a miss (promote_misses.py)"', block)
         self.assertIn((0xc0, "4000"), self.symbols()[1])          # symbols_sync ran
 
     def test_other_landings_wram_and_locked_targets_are_not_promoted(self):
@@ -127,7 +127,7 @@ class PromoteMissesTest(Layout, unittest.TestCase):
         self.assertNotIn('addr = "1234"', block)
         self.assertNotIn('addr = "3000"', block)   # emit = false by hand
         self.assertIn('name = "Alpha"', block)    # a known target keeps its name
-        self.assertIn("Landungen uebersprungen: C05000", out)
+        self.assertIn("landings skipped: C05000", out)
 
     def test_the_block_keeps_earlier_promotions(self):
         self.tool("promote_misses.py", self.run_dir([self.miss("C04000")]))
@@ -137,6 +137,14 @@ class PromoteMissesTest(Layout, unittest.TestCase):
         self.assertIn('addr = "4000"', block)
         self.assertIn('addr = "6000"', block)
         self.assertEqual(block.count("# >>> BEGIN"), 1)
+
+    def test_a_carried_over_entry_stays_as_it_was(self):
+        """Issue #17: its note must not change because this run did not observe the target."""
+        self.tool("promote_misses.py", self.run_dir([self.miss("C04000", mx="M0X1", hits=7)]))
+        before = self.block()
+        shutil.rmtree(Path(self._tmp.name) / "run")
+        self.tool("promote_misses.py", self.run_dir([]))
+        self.assertEqual(self.block(), before)
 
 
 if __name__ == "__main__":

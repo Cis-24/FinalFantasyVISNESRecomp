@@ -1,36 +1,38 @@
 #!/usr/bin/env python3
-"""Uebertraegt ROM-Misses (call_gap) aus einem Lauf als emit-Promotionen in
-tools/ff6/symbols_overrides.toml (generierter Block) und synchronisiert symbols.toml.
+"""Turns the ROM misses (call_gap) of a run into emit promotions in
+tools/ff6/symbols_overrides.toml (generated block) and syncs symbols.toml.
 
-Aufruf: python tools/ff6/promote_misses.py [--callees [--dispatch-leaves]] work/run/<r> [work/run/<r2> ...]
+Usage: python tools/ff6/promote_misses.py [--callees [--dispatch-leaves]] work/run/<r> [work/run/<r2> ...]
 
---callees: zusaetzlich die Ziele aller `unproven_call_at_<site>_to_<ziel>_m<M>x<X>`-Gruende
-der Miss-Varianten (src/gen/program_manifest.json) promoten; sie machen die Variante
-sonst LLE-only (unbelegte Callee-Exit-Breite). Zusaetzlich der Abschluss ueber alle
-`lle_exact`-Direktaufrufe (direct_call/direct_tail_call) blockierter Varianten, soweit deren
-Zielvariante noch nie analysiert wurde (nicht beobachtet, aber statisch belegt).
+--callees: also promote the targets of every `unproven_call_at_<site>_to_<target>_m<M>x<X>` reason
+of the missed variants (src/gen/program_manifest.json); they keep the variant LLE-only otherwise
+(unproven exit width of the callee). Also the closure over every `lle_exact` direct call
+(direct_call/direct_tail_call) of blocked variants whose target variant was never analyzed (not
+observed, but statically proven).
 
---dispatch-leaves: zusaetzlich die `lle_exact`-Sprungtabellenziele (static_dispatch) der
-Blaetter dieser Kette promoten, also AOT-faehiger Callees ohne bewiesene Exit-Breite. Nur
-diese Blaetter, nicht alle Dispatch-Ziele blockierter Varianten (das bricht den Boot,
-s. docs/STATUS.md).
+--dispatch-leaves: also promote the `lle_exact` jump table targets (static_dispatch) of the leaves of
+that chain, i.e. callees that can be AOT but have no proven exit width. Only these leaves, not every
+dispatch target of blocked variants (that breaks the boot, see docs/STATUS.md).
 
-Ziel = Miss-Ziel, entry_m/entry_x = beobachtetes M/X (haeufigstes je Ziel). Unbekannte
-Ziele bekommen den Namen Sub_<PC24>. Goto-Landungen (goto_gap) werden nicht promotet,
-sondern aufgelistet: sie brauchen eine Funktionsgrenze, keinen Einstieg. WRAM-Ziele
-bleiben Interpreter. Der Block wird bei jedem Aufruf aus allen uebergebenen Laeufen neu
-geschrieben; er ersetzt keine handgepflegten Eintraege davor.
+Target = target of the miss, entry_m/entry_x = observed M/X (the most frequent per target). Unknown
+targets get the name Sub_<PC24>. Goto landings (goto_gap) are listed instead of promoted: they need a
+function boundary, not an entry. WRAM targets stay in the interpreter. Each call writes the block
+anew: the targets of the given runs plus those already in the block, which keep their M/X unless
+a given run observed the target. The notes carry no hit count: it would describe one run only, and
+the next call could not know it for the targets it carries over (issue #17). Hand-maintained entries
+before the block are not touched.
 
-Ziele mit `emit = false` im handgepflegten Teil werden nie promotet (auch nicht ueber den
-Callee-Abschluss) und fallen aus dem Block. Sonst wuerde der Block, der in symbols_sync.py
-nach dem Handteil kommt, die Sperre ueberschreiben.
+Targets with `emit = false` in the hand-maintained part are never promoted (nor through the callee
+closure) and leave the block. Otherwise the block, which symbols_sync.py reads after the hand part,
+would override the lock.
 """
 import json, os, re, subprocess, sys, tomllib
 
 GR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OVR = os.path.join(GR, "tools", "ff6", "symbols_overrides.toml")
-BEGIN = "# >>> BEGIN promote_misses (generiert, nicht von Hand aendern)"
+BEGIN = "# >>> BEGIN promote_misses (generated, do not edit by hand)"
 END = "# <<< END promote_misses"
+NOTE = "Promoted from a miss (promote_misses.py)"
 
 
 def main():
@@ -71,8 +73,8 @@ def main():
                 continue
             nxt = []
             if n["disposition"] != "lle_only":
-                # Blatt: AOT-faehig, Exit unbewiesen, weil Sprungtabellenziele LLE sind oder
-                # (schon promotet, `aot_exact`) selbst noch lle_only; dann dort weitergehen.
+                # Leaf: can be AOT, exit unproven because jump table targets are LLE or (already
+                # promoted, `aot_exact`) still lle_only themselves; then go on from there.
                 if not (dispatch_leaves and k not in exits):
                     continue
                 for dmd in n.get("demands", []):
@@ -92,7 +94,7 @@ def main():
                 if 0x7E0000 <= t < 0x800000:
                     continue
                 kk = "%06X:M%dX%d" % (t, m, x)
-                if kk not in nodes:                 # Variante nie analysiert: als Root anbieten
+                if kk not in nodes:                 # variant never analyzed: offer it as a root
                     best[(t, m, x)] = best.get((t, m, x), 0) + 1
                 else:
                     todo.append(kk)
@@ -106,7 +108,7 @@ def main():
             continue
         if t not in chosen or h > chosen[t][2]:
             chosen[t] = (m, x, h)
-    # Kumulativ: bereits promotete Ziele aus dem vorhandenen Block bleiben bestehen.
+    # Cumulative: targets already promoted in the present block stay.
     old = open(OVR, encoding="utf-8").read()
     if BEGIN in old:
         block = old[old.index(BEGIN):]
@@ -116,19 +118,19 @@ def main():
                 chosen.setdefault(t, (f["entry_m"], f["entry_x"], 0))
     lines = [BEGIN]
     for t in sorted(chosen):
-        m, x, h = chosen[t]
+        m, x, _ = chosen[t]
         lines += ["[[func]]", f'name = "{names.get(t, "Sub_%06X" % t)}"',
                   f'addr = "{t & 0xFFFF:04x}"', f"bank = 0x{t >> 16:02x}", "emit = true",
-                  f"entry_m = {m}", f"entry_x = {x}", f'note = "Miss-Promotion, {h} Treffer"', ""]
+                  f"entry_m = {m}", f"entry_x = {x}", f'note = "{NOTE}"', ""]
     lines.append(END)
     text = open(OVR, encoding="utf-8").read()
     if BEGIN in text:
         text = text[:text.index(BEGIN)].rstrip() + "\n"
     open(OVR, "w", encoding="utf-8", newline="\n").write(text.rstrip() + "\n\n" + "\n".join(lines) + "\n")
-    print(f"{len(chosen)} Ziele promotet, {len(skipped)} Landungen uebersprungen:",
+    print(f"{len(chosen)} targets promoted, {len(skipped)} landings skipped:",
           ", ".join(f"{t:06X}" for t in sorted(skipped)))
     if locked:
-        print(f"{len(locked)} Ziele von Hand gesperrt (emit = false):", ", ".join(f"{t:06X}" for t in sorted(locked)))
+        print(f"{len(locked)} targets locked by hand (emit = false):", ", ".join(f"{t:06X}" for t in sorted(locked)))
     subprocess.check_call([sys.executable, os.path.join(GR, "tools", "ff6", "symbols_sync.py")])
 
 
