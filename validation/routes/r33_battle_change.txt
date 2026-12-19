@@ -30,7 +30,7 @@
 # Fights: without it the co-sim split for good in the boss death (checkpoint 39705, $47 at the frame cut, a lag frame
 # on one side only, docs/STATUS.md "Co-sim of the battle routes (12-16 night)"); 10 frames more before the presses
 # that close the dialog left the split where it was.
-# Generated with work/routes/r33_gen.py (not versioned).
+# Generated with tools/ff6/routes/r33_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

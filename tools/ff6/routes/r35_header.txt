@@ -1,0 +1,21 @@
+# r35: Gau on the Veldt (PLAN phase 8). Three battles against the Narshe guards, entered through the battle event at
+# $7E:1FF7 like r16 to r34 (event battle 1, guards in monster slots 2 and 3). An event battle sets the Veldt flags
+# $11E4 from $1ED7 (field/event.asm), so they are forced through `pokefor 11E4` (bit 1: on the Veldt, Leap enabled;
+# bit 0: Gau may return after the battle). The party byte of a character record ($1850 + record) has a copy in its
+# field object ($0867 + $29 * record) that the field writes back (field/obj.asm PushCharFlags); the route restores both.
+# Battle leap: Wedge's record carries Gau (actor and graphics $0B, Leap as first command, $1EDF bit 3 set), $11E4 at
+# $02; only his ATB is released, A selects Leap, which hides him and ends the battle through BattleEnd_02 (his record
+# leaves the party, LearnRage); Wedge is restored afterwards.
+# Battle return: record 11 is Gau (actor $0B) outside the party, $1EDF bit 3 clear, $11E4 at $03 and battle switch 13
+# bit 1 (Gau obtained, $1DD2) set, so the battle adds him as a hidden enemy character in slot 3 (character AI $0A,
+# AI script GAU_VELDT). The party (slots 0 to 2) is held at ATB 0, the guards get the dead status, and the RNG index
+# zbe ($BE) is held at $66 for 180 frames: the next 14 entries of RNGTbl are below $A0, so the 3/8 roll of
+# CheckBattleEnd lets Gau appear (battle event 27). On his turn he recruits himself (AI effect $03) and ends the
+# battle with end_veldt (AI effect $09, BattleEnd_05). Gau's slot is never forced: a forcepoke cannot be undone, and
+# with his ATB held at $FFFF he started a new turn before his actions ran.
+# Battle hit: as the return with switch 13 clear (Gau not obtained) and his ATB held at 0; once he has appeared,
+# Terra's ATB is released and her Fight hits him, his counter runs battle event 28 (Gau runs away) and ends the
+# battle. Record 11, the party bytes, $1EDF and $1DD2 are set back after each battle. A wait of 40 frames precedes
+# each battle start, 30 before the leap battle: with 40 or 50, or with 20 frames between the menu and the press, the
+# return to the field after the leap diverged in the co-sim (A one frame ahead, the phase class of r17).
+# Generated with tools/ff6/routes/r35_gen.py (see make_routes.py there).

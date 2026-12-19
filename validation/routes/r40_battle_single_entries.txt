@@ -20,7 +20,7 @@
 # the girl's ATB is held by a forcepoke: the first Fight hits her before her first turn, and with the RNG index $BE
 # held at $19 her counter draws Phantasm (TARGET_EFFECT $3E) on the party; the battle ends after the dead status
 # poke only when Phantasm has hit. A wait of 40 frames precedes each monster battle.
-# Generated with work/routes/r40_gen.py (not versioned).
+# Generated with tools/ff6/routes/r40_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

@@ -15,7 +15,7 @@
 # between the A presses as in r29. The guards are held at ATB 0, their HP is refreshed and they are immune to the
 # dead and petrify status. The battle ends with the dead status poked on the guards, seen by CheckBattleEnd after the
 # next action. A wait of 30 frames precedes the battle start (see docs/STATUS.md, "r17 battle start phase").
-# Generated with work/routes/r38_gen.py (not versioned).
+# Generated with tools/ff6/routes/r38_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

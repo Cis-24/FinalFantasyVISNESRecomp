@@ -11,7 +11,7 @@
 # Spell 36 is followed by 410 instead of 400 frames: with 400 the co-sim A vs B splits for good in the animation of
 # the next spell, one side lagging a frame the other does not (docs/STATUS.md, "Pin session 12-16 (HDMA time, APU
 # frame clock)").
-# Generated with work/routes/r16v2_gen.py (not versioned).
+# Generated with tools/ff6/routes/r16_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

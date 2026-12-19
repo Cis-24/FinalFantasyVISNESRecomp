@@ -8,7 +8,7 @@
 # Jeder Schritt beginnt auf einem $CF-Stand (beide Seiten in derselben Phase, siehe r04), danach zaehlen Frames:
 # `press <t> 1` haelt einen Frame und laesst einen los, die Dumps folgen im Abstand von einem Frame.
 # Tags s_<liste><schritt>_<n>: it Item, mg Magie, eq Waffen, sh Shop; d/u ab/auf scrollen, hd/hu halten.
-# Erzeugt von work/r12_gen.py.
+# Generated with tools/ff6/routes/r12_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

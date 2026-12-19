@@ -1,0 +1,10 @@
+# r20: boss battles with scripted dialog (PLAN phase 8). Six battles entered like r15 (event at $7E:1FF7, battle type
+# forced to normal): Ultros, Sr. Behemoth, Umaro, three Magitek-era bosses and one more Ultros-class monster (battle ids
+# 387, 452, 444, 462, 440, 460 of BattleMonsters), picked by scanning the monster AI scripts for conditions, commands and
+# targets that r05 to r19 never ran. The party's ATB is held at 0 by forcepoke and A is pressed once a second, so the
+# bosses run their AI scripts and dialog alone (the party never opens a menu). Then Ultros is beaten with Fights
+# (ATB released, monster at 1 HP); the others get the dead status by poke, which ends the battle through
+# CheckBattleEnd. The victory messages and the return to the field are pressed through. Party HP is 9999 and its
+# status is cleared before every press. A wait of 30 frames precedes each battle start (see docs/STATUS.md, "r17 battle
+# start phase").
+# Generated with tools/ff6/routes/r20_gen.py (see make_routes.py there).

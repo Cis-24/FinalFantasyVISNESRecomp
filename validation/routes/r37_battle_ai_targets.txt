@@ -6,7 +6,7 @@
 # and status are refreshed with each press. A battle ends through a dead status poke on all monster slots (Phunbaba
 # and Vargas with their boss death and without the victory fanfare); the final battle's first statue tier ends
 # through the end of battle event 4 ($3A6E = 8 with $3EE0 = 1), as the AI command $FB $02 sets it.
-# Generated with work/routes/r37_gen.py (not versioned).
+# Generated with tools/ff6/routes/r37_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

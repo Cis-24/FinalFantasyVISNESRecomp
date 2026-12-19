@@ -1,0 +1,18 @@
+# r25: random actions of a muddled member, the commands Shock, Health and Possess, the target cursor in the back,
+# pincer and side attack, and running away (PLAN phase 8). Three battles against the two Narshe guards, entered like
+# r16 to r24 (event at $7E:1FF7), with the battle type forced through `forcepoke 201F` to back (1), pincer (2) and
+# side (3). Battle 1 (back): Terra uses Shock and Health, Wedge and Vicks fight once, Terra uses an Elixir with the
+# target cursor moved right, left, left, right, right, left, left, right. Battle 2 (pincer): Vicks uses an Elixir with
+# the same cursor moves, Wedge (Ashura) enters Blitz Pummel, Terra casts Aqua Rake; then Terra alone is muddled (status
+# poked once a second) for 60 seconds. RandCharAction runs the RandCmdTbl entry of each of her four commands (Magic,
+# X-Magic, Morph, Lore); after 20 seconds her battle command list ($7E:202E) is poked to Bushido, Blitz, Magitek and
+# Tools, after 40 seconds to Rage, Dance, Fight and Fight. Battle 3 (side): Vicks and Wedge fight, Terra uses an
+# Elixir with the cursor and Possess on a guard, then the party holds L and R and runs (the run difficulty $3A3B is 0
+# in a side attack). Possess removes the possessor from the party after the battle (battle_end.asm RemoveChar, as for
+# the ghosts), so it comes in the last battle. Battles 1 and 2 end with the dead status poked on the guards and one
+# more action (Terra's Elixir, Terra's next random action), after which CheckBattleEnd sees the poke. Wedge and Vicks
+# are held at ATB 0 after their first menu: a gauge forced full stays full after the input and sets $3AA0.2 again
+# (atb.asm @11ea), so the advance wait of that member never ends; only Terra's gauge runs. Morph is enabled through
+# $1DD1.2. The menu order (who opens first) is checked with `until 62CA`. A wait of 30 frames precedes each battle
+# start (see docs/STATUS.md, "r17 battle start phase").
+# Generated with tools/ff6/routes/r25_gen.py (see make_routes.py there).

@@ -23,7 +23,7 @@
 # Battle 2: Warp (51) sets the mosaic for BG1 and BG2 in 14 steps (HDMA channel 3 writes $2106 from w7e8970 in the
 # battlefield region) and leaves the battle; keyed on the mosaic value (wp_3, wp_7, wp_12, wp_14 by size - 1);
 # mo_after is the field after it.
-# Generated with work/routes/r43_gen.py and work/routes/r43_keys.json (not versioned).
+# Generated with tools/ff6/routes/r43_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

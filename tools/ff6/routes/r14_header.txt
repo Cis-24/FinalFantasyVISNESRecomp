@@ -1,0 +1,9 @@
+# r14: battle types and the MP damage path (PLAN phase 8). Three battles against the two Narshe guards, entered
+# like r06 and r13 (prefix until $106A == 21, event at $7E:1FF7). The battle type ($201F, chosen at random in
+# battle/init_2.asm ChooseBattleType) is forced per battle with a forcepoke: back attack (1), pincer attack (2),
+# side attack (3), which reaches the CalcMonsterPos targets and the type dependent InitTarget handlers that r05,
+# r06 and r13 never take. In the first battle Terra casts Osmose (spell $29 added to her list), which takes the
+# MP damage branch of ApplyDmg. Then the guards go to 1 HP and Wedge and Vicks (Fight) end the battle. Each battle
+# is followed by the victory messages and the return to the field (message count differs: 3, 1, 3 because of
+# level ups). Guard ATB is held at 0 and $BE is set before every confirming A, as in r06 and r13.
+# Generated with tools/ff6/routes/r14_gen.py (see make_routes.py there).

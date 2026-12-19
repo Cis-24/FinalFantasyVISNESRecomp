@@ -12,7 +12,7 @@
 # fight. Party HP is 9999 and its status is cleared once a second; monster HP is set to 20000. Battles 1, 2 and 4 end
 # with the dead status poked on the monsters. A wait of 30 frames precedes each battle start (see docs/STATUS.md, "r17
 # battle start phase").
-# Generated with work/routes/r31_gen.py (not versioned).
+# Generated with tools/ff6/routes/r31_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

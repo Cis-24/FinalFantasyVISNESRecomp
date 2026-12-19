@@ -7,7 +7,7 @@
 # forcepoke auf 0, zbe bei jedem Menue und vor jedem bestaetigenden A gleichgesetzt; nach Jump bleibt zbe 1000 Bilder
 # fest. Die Reihenfolge der Menues ist nicht reihum (nach Morph und Revert kommt Terra sofort wieder dran), sie ist
 # auf Referenz und Recomp gleich und steht deshalb fest in der Route.
-# Erzeugt mit work/routes/r13_gen.py (nicht versioniert).
+# Generated with tools/ff6/routes/r13_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

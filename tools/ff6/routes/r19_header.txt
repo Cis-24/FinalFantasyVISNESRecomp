@@ -1,0 +1,9 @@
+# r19: monster AI and enemy attacks (PLAN phase 8). Five battles entered like r15 (event at $7E:1FF7, battle type forced
+# to normal), chosen by scanning the monster AI scripts for conditions, commands and targets that r05 to r18 never ran:
+# three Pugs-like monsters (battle 235), battle 64, battle 17 (two monsters), battle 38 and the three monsters of battle
+# 158. In each battle the party (HP 9999 in battle, refreshed before every action) fights four menus against monsters at
+# 5000 HP, then the monsters drop to 1 HP and one Fight per monster ends it; the victory messages (none, one, one, four,
+# four) and the return to the field follow. Party level and experience are reset before each battle so that the
+# number of victory messages does not depend on the battles before it. A wait of 30 frames precedes each battle start
+# (see docs/STATUS.md, "r17 battle start phase").
+# Generated with tools/ff6/routes/r19_gen.py (see make_routes.py there).

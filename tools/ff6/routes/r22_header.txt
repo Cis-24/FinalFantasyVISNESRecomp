@@ -1,0 +1,22 @@
+# r22: special effects of weapons, tools, items and lores (PLAN phase 8). Three battles against the two Narshe guards,
+# entered like r16 to r21 (event at $7E:1FF7, battle type forced to normal). Terra has Fight, Lore, Item and Tools, all
+# 24 lores ($1D29) and an inventory of Elixir, Megalixir, Super Ball, Magicite, Smoke Bomb and the eight tools. Each
+# member carries a weapon with a special effect in each hand (the battle attacks with both, no relic needed): battle 1
+# Thief Knife, Valiant Knife, Man Eater, Rune Edge, Drainer, Soul Sabre; battle 2 Ogre Nix, Atma Weapon, Tempest, Heal
+# Rod, Dice; battle 3 Scimitar, Assassin, Sniper, Hawk Eye. Each battle opens with Terra's Fight and the one Fight of
+# Wedge and Vicks, who are then held at ATB 0 (forcepoke $321A; before battles 2 and 3 it is set to $FFFF for the
+# start, as in r20, so that their first turn comes); the guards stay at ATB 0, their HP is restored after each action.
+# Battle 1: Terra casts 22 lores (Roulette kills Wedge, L.5 Doom guard 6), then Exploder on guard 7 at full HP with
+# Life 3 set on Terra ($3EF9 bit 2): she falls and is raised again (battle/action_1.asm ReraiseEffect); Aqua Rake on
+# guard 7 at 1 HP wins. (With Exploder on guard 7 at 1 HP as the last action, the co-sim splits at the victory song
+# transfer, see docs/STATUS.md.)
+# Battle 2: the eight tools (guard 7 falls after Air Anchor), Elixir, Megalixir, Super Ball, then Pep Up, which removes
+# Terra; Vicks' ATB is released (forcepoke $321C, as in r20), guard 6 is set to 1 HP and falls (it is poisoned since
+# Bio Blaster). Battle 3: Fight, Magicite, Smoke Bomb: the party escapes to the field.
+# Before each action the route waits for the command menu ($7BC2 == $05): after a death (Roulette) the menu opens and
+# closes once more. Lore list: row $8927, scroll $891F; item list: row $894F, scroll $8947; tools: column $8963, row
+# $8967 (each plus the character). A wait of 30 frames precedes each battle start (docs/STATUS.md, "r17 battle start
+# phase"). Battle 1 waits 420 instead of 400 frames after the opening Fights: with 400 (and 410) the co-sim A vs B
+# splits for good in a lore animation, one side lagging a frame the other does not (docs/STATUS.md, "Pin session
+# 12-16 (HDMA time, APU frame clock)").
+# Generated with tools/ff6/routes/r22_gen.py (see make_routes.py there).

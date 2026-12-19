@@ -17,7 +17,7 @@
 # then it is forced back to 0. The party's battle HP is 9999. Each battle ends with the dead status poked on the
 # monsters and A presses (the open menus fight). The last dump, m7_after, is the field after battle 3; it has a tag of
 # its own because validation/masks.toml keys masks by tag, and b3_after is a dump of other routes.
-# Generated with work/routes/r42_gen.py and work/routes/r42_keys.json (not versioned).
+# Generated with tools/ff6/routes/r42_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

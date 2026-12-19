@@ -1,0 +1,23 @@
+# r40: the single entries left in the battle dispatch coverage that some code path of the game reaches (PLAN phase
+# 8). Four battles, entered through the battle event at $7E:1FF7 like r16 to r39. A scan of the battle text, the
+# battle menu text templates, the AI scripts, the battle event scripts and the esper bonuses (docs/
+# battle_dispatch_coverage.md, the update after r40) found nine such targets; everything else left is used by nothing.
+# Battle 1, the guards with a party of four: record 1 carries Vicks' record with Locke's actor and graphics in battle
+# slot 4 of party 1 ($1851 and its copy in the field object $0890), so the battle menus draw the fourth slot
+# (DrawCharSlot4Info). Terra holds a shield in the right hand and her Dirk in the left, Wedge his MithrilBlade in the
+# left hand with the right hand empty, Vicks a shield in each hand: the weapon hand values 2, 18 and 0 of
+# UpdateEquip_C20E77 (battle/equip.asm). Wedge gets the zombie status by poke and Terra's Revivify removes it
+# (REMOVE_STATUS ZOMBIE); then her Slot is held at 7, 7, 7 (reel positions $04, as r32 holds the airships), which
+# gives Joker Doom on the monsters (attack name type 7). Terra's ATB is forced full for each of her two menus and
+# held at 0 once a menu is open, the others are held at 0; after the dead status poke on the guards the fourth
+# member's Fight ends the battle (with Terra's Fight the co-sim split at the victory song transfer, docs/STATUS.md),
+# and the fourth member leaves the party afterwards.
+# Battles 2 to 4 force the formation through pokefor 11E0 as in r27 and r37; the party's ATB is full until the first
+# menu opens and then held at 0, A is pressed once a second, party HP and status are refreshed with each press, and
+# a dead status poke on all monster slots ends the battle. Ice Dragon (366): its first turn draws N.Cross, which
+# freezes the characters it hits (SET_STATUS FROZEN). Ifrit (439) with battle variable 3 at 5: his first turn hides
+# him without allowing the battle to end (MONSTER_ENTRY_EXIT $04) and brings Shiva in. Chadarnook (456), last because
+# the girl's ATB is held by a forcepoke: the first Fight hits her before her first turn, and with the RNG index $BE
+# held at $19 her counter draws Phantasm (TARGET_EFFECT $3E) on the party; the battle ends after the dead status
+# poke only when Phantasm has hit. A wait of 40 frames precedes each monster battle.
+# Generated with tools/ff6/routes/r40_gen.py (see make_routes.py there).

@@ -1,0 +1,20 @@
+# r42: the monster side of the Mode 7 attacks against the snes9x reference (PLAN phase 8, effects with HDMA, Mode 7
+# and color math; the esper side is r41). Three battles. Each pokes $E9F0 to 0 at its start; LoadMode7AnimGfx
+# (btlgfx/anim_init.asm) sets it to $FF once the attack's Mode 7 graphics are loaded, and the dumps are keyed on the
+# Mode 7 state after that.
+# Battle 1: H-Bomb through Terra's Slot against the Narshe guards (entered and played as in r32). Keys on the x zoom
+# $E9C4 while the bomb grows (hb_z1 to hb_z3).
+# Battle 2: Doom Dragon (formation 300), S. Cross. Its AI picks one of S. Cross, Battle, Battle with RandA (AIRand3),
+# so the RNG index $BE is held at $7F around its turn: the next eight RNGTbl values are below $56, the first pick.
+# Keys on $E9C4 in the three zoom cycles of the cross (sc_c1a, sc_c1b, sc_c2; sc_c3 once the x position $E9CC is
+# $0020; sc_end).
+# Battle 3: Goddess (formation 469), Overcast with battle variable 3 above 8 (as in r24). Animation command $80/$5E
+# (magic_init_94) rotates the Mode 7 plane by -2 * $0E, the battle frame counter, which counts main loop frames and
+# so differs between the two sides by their lag history: $0E is poked to 0 at the first rotation step ($E9F0 = $F9).
+# Keys on the amplitude $E9F0 (oc_1 to oc_4). The RNG index is held at $7F around her turn as well.
+# Battles 2 and 3 are entered like r30 (event at $7E:1FF7, formation forced through `pokefor 11E0`). The monster in
+# slot 0 is held at ATB 0 by forcepoke ($3220) and gets exactly one turn: its gauge forced to $FFFF overflows once,
+# then it is forced back to 0. The party's battle HP is 9999. Each battle ends with the dead status poked on the
+# monsters and A presses (the open menus fight). The last dump, m7_after, is the field after battle 3; it has a tag of
+# its own because validation/masks.toml keys masks by tag, and b3_after is a dump of other routes.
+# Generated with tools/ff6/routes/r42_gen.py (see make_routes.py there).

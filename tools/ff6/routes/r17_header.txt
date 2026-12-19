@@ -1,0 +1,14 @@
+# r17: spells, second part (PLAN phase 8). Terra casts the magic list entries 28 to 53 that r16 does not, one spell per
+# menu, in three battles against the two Narshe guards (entered like r16). Setup as in r16: all spells known, MP and HP
+# kept up, Wedge and Vicks held at ATB 0 after their one queued Fight, guards at ATB 0. Battle 1 casts 28 to 41 and ends
+# with the guards at 1 HP and two Fights. Battle 2 casts 43 to 50, 52, 53 and Berserk (42) last: it lands on Terra, who
+# then has no menu and attacks the guards (at 1 HP) on her own, which ends the battle. Battle 3 casts Warp (51), which
+# leaves the battle for the field. Victory messages and the return to the field follow (3 and 1 messages).
+# A wait of 30 frames precedes battles 1 and 2 and one of 50 frames battle 3: without the first two the co-sim A vs B
+# diverges for good at the start of the second battle (docs/STATUS.md, "r17 battle start phase"); with 30 or 40 before
+# battle 3 it does at the start of that battle, in the transfer of the battle song, after one side's sound driver lost
+# a timer tick earlier in the route (docs/STATUS.md, "Victory song split: the SPC clock offset (12-03, 12-07)").
+# Spell 36 is followed by 410 instead of 400 frames: with 400 the co-sim A vs B splits for good in the animation of
+# the next spell, one side lagging a frame the other does not (docs/STATUS.md, "Pin session 12-16 (HDMA time, APU
+# frame clock)").
+# Generated with tools/ff6/routes/r16_gen.py (see make_routes.py there).

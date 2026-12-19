@@ -1,0 +1,18 @@
+# r39: Runic absorbing a spell and a dance that stumbles (PLAN phase 8, the last two entries of the attack command
+# animation table at C1B76F). The battle program queues the attack command animation $25 when Runic absorbs a spell
+# (battle/attack.asm, after RunicEffect: once per attack, through zb2 bit 6) and $20 when a dance does not match the
+# battle background and the roll in RandCarry fails (battle/battle_cmd.asm, command $13: carry clear, the dancer
+# stumbles and loses the dance status). One battle against the two Narshe guards, entered through the battle event at
+# $7E:1FF7 like r16 to r38, on the map default background NARSHE_EXT (its dance is Love Sonata). Commands: Terra Magic
+# (all spells known, the list starts with Cure), Wedge Runic (his MithrilBlade has the Runic flag), Vicks Dance (all
+# dances known). The ATB timers ($3218 + 2 * slot) are forced so that the menus open in a fixed order: $FFFF overflows
+# at the next tick and opens the member's menu, $0000 (high byte 0, battle/atb.asm) counts as a full gauge that never
+# overflows again. Wedge comes first (Runic), then Terra (Cure on herself, absorbed by Wedge), then Vicks (Wind Song)
+# once the Cure and absorb animations have ended (about 470 frames; his action waits for them). A press in the first
+# frames of a menu that is not the first of the battle is ignored, so each menu waits 20 frames before its first
+# press. The RNG index $BE is held at $27 while the dance runs: RNGTbl[$28] to RNGTbl[$2E] (C0/FD00) are all even, so
+# RandCarry returns carry clear on any of the first seven Rand calls of a frame (held at $49, where the next seven are
+# odd, Vicks does not stumble). The guards are held at ATB 0 and immune to the dead and petrify status; the battle
+# ends with the dead status poked on them, seen by CheckBattleEnd after Terra's next Cure. A wait of 30 frames
+# precedes the battle start (see docs/STATUS.md, "r17 battle start phase").
+# Generated with tools/ff6/routes/r39_gen.py (see make_routes.py there).

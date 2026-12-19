@@ -1,0 +1,12 @@
+# r23: Sabin's Blitzes, Man Eater and the target cursor moved left and right (PLAN phase 8). One battle against the
+# two Narshe guards, entered like r16 to r22 (event at $7E:1FF7, battle type forced to normal). Terra has Fight (Man
+# Eater in the right hand), Blitz, Item and Lore and knows all eight Blitzes ($1D28). The battle opens with Terra's
+# Fight and the one Fight of Wedge and Vicks, who are then held at ATB 0 as in r16; the guards stay at ATB 0, their HP
+# is restored after each action. Terra then enters seven Blitz codes (data/blitz_code.asm, each button alone with 4
+# frames between, then A): Pummel, Aura Bolt, Suplex, Fire Dance, Mantra, Air Blade, Bum Rush. She uses an Elixir and
+# moves the target cursor right, left, left and right before confirming (key_target_right and key_target_left of the
+# normal battle type). Last, the guards get the dead status by poke and Terra enters Spiraler, which removes her: the
+# Spiraler action is the action after which CheckBattleEnd sees the poke (without one it does not end the battle).
+# Victory, the messages and the return to the field are pressed through. A wait of 30 frames precedes the battle start
+# (docs/STATUS.md, "r17 battle start phase").
+# Generated with tools/ff6/routes/r23_gen.py (see make_routes.py there).

@@ -1,0 +1,20 @@
+# r34: the battle event animations (PLAN phase 8, the animation script gap). Four battles entered through the battle
+# event at $7E:1FF7 (group 1, battle type forced to normal before the event) with the formation forced through
+# `pokefor 11E0` as in r27, r30 and r33. A battle event script (btlgfx/battle_event_script.asm) finds the characters
+# of its animations by actor number, so the character records of Terra ($1600), Wedge ($1806) and Vicks ($182B) carry
+# the actor and graphics of the scene (offsets 0 and 1) and are set back to their field values after the battle.
+# Battle 447: Tritoch (monster 276) runs battle event 4, the intro scene with Terra, Wedge and Vicks (the sparkle,
+# event animation command $0D). Battle 385: the event monster 379 runs battle event 20, Kefka at the sealed gate
+# (Kefka, actor $2A, in Wedge's record and Locke in Vicks'; event animation commands $00, $08, $0C and $0E, the esper
+# animations through animation init $79). Battle 497: the esper (monster 378) casts Fire, Fira and Firaga on Kefka
+# (actor $2B in Terra's record) and runs battle event 26, where Kefka turns it into magicite (animation init $7A).
+# These three battles end by themselves (AI command $FB $02 after the event); the party's ATB is held at 0 from the
+# start, so no menu opens, and A is pressed once a second through the dialogs; no WRAM poke follows the battle start.
+# Battle 387: Ultros (monster 302) at 9000 HP; the first menu's Fight hits it and its counter runs battle event 22
+# (own HP below 10240, battle switch 0 bit 4 clear), where Relm (actor 8 in Vicks' record) is shown (event animation
+# command $10), with Strago in Wedge's record and Locke in Terra's. Then the dead status ends the battle. Party HP is
+# 9999 and its status is cleared once a second in this battle. A wait of 40 frames precedes each battle start, 50
+# before battle 447 and 30 before battle 385; other waits let a battle start hit the battle start phase of r17
+# (docs/STATUS.md) in the co-sim: 447 with 30, 40, 60 or 70 frames, 385 with 50, 497 when 385 had 40. In the three
+# event battles the first press follows the battle start by 120 frames.
+# Generated with tools/ff6/routes/r34_gen.py (see make_routes.py there).

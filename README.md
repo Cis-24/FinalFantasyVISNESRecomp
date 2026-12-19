@@ -212,6 +212,15 @@ than mis-executing ten frames in.
   route script against the rules of both script parsers (the game host and
   the reference oracle). The host skips a bad line, often without a message,
   so the suite runs this check first and fails a route that does not pass.
+- `python tools/ff6/routes/make_routes.py` checks the generated routes (r06,
+  r10, r12 to r43) against their generators in `tools/ff6/routes/`, and
+  `--write` rewrites them. Change the generator, not the route file.
+- `tools/ff6/reference/` makes the reference runs: `build_snes9x.sh` builds
+  snes9x with the framework's debug exports, `run_route.sh` runs a route on it.
+- `bash tools/ff6/build_disasm.sh` builds the ff6 disassembly (a checkout next
+  to this repository) and checks it against the ROM; `bash
+  tools/ff6/authority.sh` then derives `tools/ff6/symbols_import.toml` and
+  `recomp/disassembly-layout.json` from it and audits them.
 - `python tools/ff6/miss_report.py <run>` lists code a run reached that has no
   native translation yet. These misses are resolved before anything new. It
   reads the coverage captures in the run directory; for an interactive session
@@ -228,7 +237,12 @@ than mis-executing ten frames in.
   base ports in `COSIM_PORT`.
 - `patches/snesrecomp/` documents the framework fixes this port depends on.
   The submodule points at a fork that carries them on the branch `ff6/patches`.
-- `docs/STATUS.md` is the running development log.
+- `docs/STATUS.md` is the running development log. It and many comments cite a
+  "PLAN" with phases (3 scaffold, 4 first build, 5 title, 6 field, 7 menu,
+  8 battle, 9 world map, 10 sound, 11 save, 12 playthrough, 13 release). That
+  is the author's private work plan and not part of the repository; the log
+  holds the results. `work/` in the log is a scratch directory next to the
+  repository, for one-off scripts, runs and logs.
 
 Never synthesise a result to get past uncovered code, and never edit
 `src/gen/` by hand. Fix the config or the framework and regenerate.

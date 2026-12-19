@@ -1,0 +1,18 @@
+# r30: monster attacks with an animation init (ExecAnimType) or animation sub-commands (magic_code00) that no route
+# reached before (PLAN phase 8, the animation script gap): TekBarrier, Soul Out, WaveCannon, the monster side of
+# Shock Wave, Delta Hit, Goner and Hyperdrive. Six battles entered through the battle event at $7E:1FF7 (group 1,
+# battle type forced to normal before the event) with the formation forced through `pokefor 11E0` as in r27:
+# HeavyArmor (64; TekBarrier once Celes, actor 6, is in the party: Wedge's battle actor number $3EDA is set to $06),
+# Powerdemon (247; Soul Out in its second turn), IO (137; WaveCannon in its fourth turn), Hemophyte and Retainer
+# (427; the Retainer is killed by poke, Hemophyte alone uses Shock Wave), Curley, Larry and Moe (460; Delta Hit once
+# Strago, actor 7, is present and the battle timer $3A44 is past 30: Vicks' $3EDC is set to $07, $3A44 by poke) and
+# Final Kefka (514; at 20000 HP his turn brings Goner, and a Fight against him draws Hyperdrive as the counter). The
+# actor numbers are restored before a battle ends. The AI picks one of three attacks with RandA (battle/ai_cmd.asm
+# AIRand3), so the RNG index $BE is held where a pick is needed: at $19 for Powerdemon and for Kefka's Fights (the
+# next six RNGTbl values are $AB or more, third pick) and at $A7 for IO (the next eight are below $AB, first or second
+# pick). The party's ATB is held at 0 once the first menu is open; for Kefka, A is pressed so the open menus fight.
+# Party HP is 9999 and its status is cleared once a second; monster HP is set to 20000. Each battle ends with the
+# dead status poked on the monsters; Final Kefka's battle then fades out without a victory sequence. A wait of 30
+# frames precedes each battle start, 40 before IO: with 30 the co-sim diverged for good at the start of the IO battle
+# (checkpoint 19559, `$628C` set on A one checkpoint before B; see docs/STATUS.md, "r17 battle start phase").
+# Generated with tools/ff6/routes/r30_gen.py (see make_routes.py there).

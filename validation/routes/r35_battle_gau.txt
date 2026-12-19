@@ -18,7 +18,7 @@
 # battle. Record 11, the party bytes, $1EDF and $1DD2 are set back after each battle. A wait of 40 frames precedes
 # each battle start, 30 before the leap battle: with 40 or 50, or with 20 frames between the menu and the press, the
 # return to the field after the leap diverged in the co-sim (A one frame ahead, the phase class of r17).
-# Generated with work/routes/r35_gen.py (not versioned).
+# Generated with tools/ff6/routes/r35_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

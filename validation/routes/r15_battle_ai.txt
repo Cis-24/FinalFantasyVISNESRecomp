@@ -5,7 +5,7 @@
 # 1 HP and one more Fight ends it; victory messages and the return to the field follow (three messages for the guards,
 # one for the armor). Reaches AI script and dispatch sites that r05 to r14 never run (docs/battle_dispatch_coverage.md).
 # $BE is set before every confirming A as in r06 and r13.
-# Generated with work/routes/r15m_gen.py (not versioned).
+# Generated with tools/ff6/routes/r15_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

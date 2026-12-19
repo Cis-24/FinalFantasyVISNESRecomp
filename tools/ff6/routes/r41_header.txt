@@ -1,0 +1,14 @@
+# r41: summon effects against the snes9x reference (PLAN phase 8: effects with HDMA, Mode 7 and color math). One
+# battle against the two Narshe guards, entered like r21 (event at $7E:1FF7). Terra summons Crusader, Bismark and
+# Terrato the r21 way (Magic, up opens the esper window, A, target select, A); the first esper is equipped via $161E,
+# each further one is written into the battle state. The guards' HP is restored after each summon, Wedge and Vicks
+# pass once after the first one. With the guards at 1 HP, Terra's Fight and then Wedge's end the battle (ended by
+# Terra's Fight, the co-sim splits at the victory song transfer, docs/STATUS.md); the guards drop two Tonics.
+# The effect dumps are keyed on the effect state, not on frames: the reference has more lag frames while an effect
+# runs (Crusader's circle grows from size $14 to $4A in 31 frames here and in 45 in the reference). Crusader: circle
+# size $7E:9613 at $14 and $4A (window HDMA), Mode 7 matrix $7E:E9C4 at $00A8 and $0028. Bismark: BG2 wave phase
+# $7E:609D at $40 and $E0 (BG2 scroll HDMA). Terrato: its circle while the animation thread counter $7E:74AB is at $6B
+# (window HDMA, BG2 scroll from animation command $D6), then its wave phase $609D at $40.
+# Against work/ref/r41 the framebuffer and the HDMA write stream of every effect dump are equal; the masks in
+# validation/masks.toml cover the lag classes of the battle routes and the buffers A has already rewritten for the
+# next frame (docs/STATUS.md, "Summon effects against the reference").

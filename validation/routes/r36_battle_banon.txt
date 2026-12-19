@@ -12,7 +12,7 @@
 # Banon wounded and sets the end of battle event 3, and CheckBattleEnd runs BattleEnd_03: LoseBattle with the message
 # "Banon fell" and the game over flag (battle switch byte 8 bit 0, $1DD1 in the field), which the route clears after
 # the battle.
-# Generated with work/routes/r36_gen.py (not versioned).
+# Generated with tools/ff6/routes/r36_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

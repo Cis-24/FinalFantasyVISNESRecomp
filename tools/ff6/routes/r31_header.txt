@@ -1,0 +1,15 @@
+# r31: block animations, the boomerang hit, the long Atma Weapon, a monster's Steal and a monster's Jump (PLAN phase
+# 8, the animation script gap). Four battles entered through the battle event at $7E:1FF7 (group 1, battle type
+# forced to normal before the event). Battle 1, the Narshe guards: Terra holds a Main Gauche, Wedge a Rune Edge and
+# Vicks wears the Zephyr Cape (equipment set in SRAM before the event), and each member's MagicEvade ($3B55 + 2 *
+# slot) is held at 0, so every attack of the guards misses and shows the knife, sword or cape block animation. The
+# hit check reads MagicEvade for physical attacks as well (battle/check_hit.asm, BUGFIX_EVADE off), so Evade itself
+# does nothing. Battle 2, the guards: Terra fights with a Boomerang, Wedge with the Atma Weapon at level 99 ($3B1A,
+# full HP: more than 1000 damage selects the long blade, battle/calc_dmg.asm UltimaEffect) and Vicks with a Full
+# Moon. Battle 3, Ursus alone (formation 265, forced through `pokefor 11E0` as in r27): Steal in its first turn,
+# Escape in its second, which ends the battle. Battle 4, four Reach Frogs (324), three killed by poke: Jump in the
+# second turn. The party's ATB is held at 0 once the first menu is open; in battle 2, A is pressed so the open menus
+# fight. Party HP is 9999 and its status is cleared once a second; monster HP is set to 20000. Battles 1, 2 and 4 end
+# with the dead status poked on the monsters. A wait of 30 frames precedes each battle start (see docs/STATUS.md, "r17
+# battle start phase").
+# Generated with tools/ff6/routes/r31_gen.py (see make_routes.py there).

@@ -1,0 +1,12 @@
+# r24: monster special attacks (PLAN phase 8). Six boss battles entered like r20 (event at $7E:1FF7, battle type
+# forced to normal), picked by scanning the monster AI scripts for the attacks whose special effects no route before
+# r24 reached: Atma Weapon (Mind Blast, Flare Star), the Tentacles (Seize, Discard), Doom (R.Polarity, Targetting,
+# N.Cross), Goddess (Overcast, Love Token), Dullahan (Reflect???, N.Cross) and Number 024 (Wall Change). The party's
+# ATB is held at 0 by forcepoke once the first menu is open, and A is pressed once a second, so the first member to
+# act fights once and then the bosses act alone; that Fight sets Doom's monster switch 0 and draws Goddess' Love
+# Token counter. Some AI conditions are set by poke: Atma's HP below 12800, Slow on Terra for Seize, battle variable 3
+# above 8 for R.Polarity and Overcast, Doom's monster switches cleared for N.Cross, Goddess' HP at 40000 (her Charm
+# sequence; Charm was not drawn in this course), Reflect on the party and battle variable 1 above 8 for Dullahan.
+# Each battle ends with the dead status poked on the monsters. Party HP is 9999 and its status is cleared before
+# every press. A wait of 30 frames precedes each battle start (see docs/STATUS.md, "r17 battle start phase").
+# Generated with tools/ff6/routes/r24_gen.py (see make_routes.py there).

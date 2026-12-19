@@ -1,0 +1,8 @@
+# r15: monster AI (PLAN phase 8). Two battles in which the monsters are not held back and act from their AI scripts,
+# entered like r06, r13 and r14 (event at $7E:1FF7): the two Narshe guards (event battle group 1), then a Magitek armor
+# (group $0F, a monster with battle switch and command conditions in its script). The battle type is forced to normal
+# ($201F). In each battle the party fights for eight menus with the monsters at 5000 HP, then the monsters drop to
+# 1 HP and one more Fight ends it; victory messages and the return to the field follow (three messages for the guards,
+# one for the armor). Reaches AI script and dispatch sites that r05 to r14 never run (docs/battle_dispatch_coverage.md).
+# $BE is set before every confirming A as in r06 and r13.
+# Generated with tools/ff6/routes/r15_gen.py (see make_routes.py there).

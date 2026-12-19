@@ -10,7 +10,7 @@
 # snes9x hat waehrend Animationen Lag-Frames, der Recomp nicht. Deshalb: Wachen-ATB per forcepoke auf 0 (sie
 # handeln nie), zbe bei jedem Menue und vor jedem bestaetigenden A gleichgesetzt. Ab m10 weichen trotzdem
 # Schadenswerte ab (Streuung per Rand zur Ausfuehrungszeit); die Masken dafuer stehen in validation/masks.toml.
-# Erzeugt mit work/routes/r06_gen.py (nicht versioniert).
+# Generated with tools/ff6/routes/r06_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

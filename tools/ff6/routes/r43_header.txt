@@ -1,0 +1,26 @@
+# r43: color math HDMA (animation command $D4 and $80/$37) and mosaic ($BE) against the snes9x reference (PLAN phase
+# 8, effects with HDMA, Mode 7 and color math; r41 and r42 cover the circles, waves and Mode 7). Two battles against
+# the Narshe guards, entered and set up as in r16 and r17: Terra knows every spell, HP and MP are kept up, Wedge and
+# Vicks are held at ATB 0 after their one queued Fight, the guards at ATB 0. The magic list is in the default order
+# (healing, attack, effect); entry n is n / 2 downs and n % 2 rights.
+# The dumps are keyed on the script pointer of the effect's animation thread (wAnimThread::ScriptPtr, $6A31 + 16 i,
+# btlgfx/btlgfx_ram.inc) at values right after a `frame` command, where the thread waits, or on the mosaic value. A
+# runs the effects some frames ahead of the reference (lag), so fixed waits would compare different animation frames.
+# Where the reference has a lag frame at the key, it shows the palette or HDMA step the main loop has just written one
+# frame later than A (CGRAM and the WRAM tables are equal at the key): those dumps wait one frame after the key
+# (`wait 1`). Where the step changes every frame (the Slow 2 BG3 scroll, the Bserk rainbow), the thread is held at the
+# key by poking its frame counter (wAnimThread::AnimFrameCounter, $6A35 + 16 i, which the interpreter counts down once
+# a frame; btlgfx/anim_cmd.asm) to wait + 3, and the dump waits two frames.
+# Battle 1: Fire 3 (entry 18, thread 56: color math off through $D4 00 00 00 during the explosion, then back on;
+# f3_a to f3_d), Ice 3 (19, thread 56: subscreen add on BG1 with sprites only, $D4 02 01 10; i3_a to i3_d), Bio (17,
+# threads 56 and 57: color math off under the BG1 wave; bio_a to bio_d), Slow 2 (49, BG3 thread 81: color math on BG3
+# with the subscreen BG2 and sprites, $D4 02 04 12; s2_a to s2_c), then Bserk (42), which lands on Terra (thread 0:
+# fixed color add on BG1, $D4 00 01 00, with the rainbow gradient of $80/$33 in the fixed color HDMA table, cleared
+# by $80/$37 at the end; bz_a to bz_end). The guards are then set to 1 HP and Terra's own attack ends the battle;
+# cm_after is the field after it. Bserk follows a wait of 390 frames, not 400 as the other spells: with 400, 410 or
+# 420 the co-sim A vs B diverges for good three frames before the victory, in the transfer of the victory song
+# (docs/STATUS.md, "Victory song split: the SPC clock offset (12-03, 12-07)").
+# Battle 2: Warp (51) sets the mosaic for BG1 and BG2 in 14 steps (HDMA channel 3 writes $2106 from w7e8970 in the
+# battlefield region) and leaves the battle; keyed on the mosaic value (wp_3, wp_7, wp_12, wp_14 by size - 1);
+# mo_after is the field after it.
+# Generated with tools/ff6/routes/r43_gen.py (see make_routes.py there).

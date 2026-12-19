@@ -15,7 +15,7 @@
 # Dobermans' battle ends with A presses as a victory does: the killed one's rare drop (Potion, one in eight,
 # battle/win.asm) shows a message that waits for a button, which the timing since the HDMA charge draws. Doom Drgn's
 # battle waits 33 frames: with 30, 31 or 32 under that timing none of its three counters drew Fallen One.
-# Generated with work/routes/r27_gen.py (not versioned).
+# Generated with tools/ff6/routes/r27_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

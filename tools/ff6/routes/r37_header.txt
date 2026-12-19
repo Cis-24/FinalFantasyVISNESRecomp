@@ -1,0 +1,9 @@
+# r37: the monster AI that is left (PLAN phase 8). Eight battles entered through the battle event at $7E:1FF7 like
+# r16 to r36 with the formation forced through `pokefor 11E0`. The battles were chosen by scanning the AI scripts
+# (battle/ai_script.asm, checked against the ROM) for the AI conditions, targets and misc. effects no route had used;
+# the ones no script uses at all are left out. The party's ATB is full until the first menu opens, then held at 0:
+# the open menu's Fight hits a monster, the monsters then act alone, A is pressed once a second, and the party's HP
+# and status are refreshed with each press. A battle ends through a dead status poke on all monster slots (Phunbaba
+# and Vargas with their boss death and without the victory fanfare); the final battle's first statue tier ends
+# through the end of battle event 4 ($3A6E = 8 with $3EE0 = 1), as the AI command $FB $02 sets it.
+# Generated with tools/ff6/routes/r37_gen.py (see make_routes.py there).

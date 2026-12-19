@@ -1,0 +1,12 @@
+# r32: H-Bomb through the Slot, list scrolling and the equip window of the battle item menu (PLAN phase 8, the
+# animation script gap and the battle menu states). One battle against the two Narshe guards, entered through the
+# battle event at $7E:1FF7 (group 1) like r16 to r31. Terra has Fight, Slot and Item; Wedge and Vicks have Fight.
+# Terra's ATB is forced full before the battle so that her menu comes first, and held at 0 once it is open; the guards
+# are held at ATB 0 with 65535 HP. In the item list Terra scrolls down eight rows and back up (SCROLL_UP), up from the
+# top opens the equip window (EQUIP_OPEN, EQUIP_SELECT), B in it redraws the item rows (ITEM_REOPEN), down closes it
+# (EQUIP_CLOSE) and B leaves the list. Then the Slot: the reels are held by poke 4 above the airship positions (reel
+# icon = table[position >> 4], btlgfx/cursor_2.asm; a reel moves 4 down per frame and stops on the next position with
+# the low nibble 0 once its press is in) and the Rand value of the first press ($6179) is set to 0, so the rate checks
+# of the second and third press pass and reel 3 does not slip past the match; three airships give H-Bomb
+# (GetSlotAttack). After H-Bomb the guards get the dead status and Wedge's Fight ends the battle.
+# Generated with tools/ff6/routes/r32_gen.py (see make_routes.py there).

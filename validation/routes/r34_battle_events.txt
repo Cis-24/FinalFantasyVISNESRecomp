@@ -17,7 +17,7 @@
 # before battle 447 and 30 before battle 385; other waits let a battle start hit the battle start phase of r17
 # (docs/STATUS.md) in the co-sim: 447 with 30, 40, 60 or 70 frames, 385 with 50, 497 when 385 had 40. In the three
 # event battles the first press follows the battle start by 120 frames.
-# Generated with work/routes/r34_gen.py (not versioned).
+# Generated with tools/ff6/routes/r34_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

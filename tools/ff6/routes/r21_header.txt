@@ -1,0 +1,17 @@
+# r21: summons, all 27 espers (PLAN phase 8). Three battles against the two Narshe guards, entered like r17 (prefix
+# until $106A == 21, event at $7E:1FF7); guards at 65535 HP (restored after each summon), Terra's HP and MP held at 999,
+# Wedge and Vicks held at ATB 0. Terra summons the usual way: Magic, up at the top of the list opens the esper window
+# ($7BC2 == $16), A, target select ($38), A. The first esper of a battle is equipped via $161E before the battle starts
+# (ValidateSpellList reads it once at battle init); each further esper is set in the battle state the way
+# ValidateSpellList fills it at init: $3344/$3345 (equipped esper and its targeting byte) and the genju entry of slot 0
+# at $208E (esper, enabled, targeting and MP cost from MagicProp), and the "esper used" mask $3F2E is cleared (one
+# summon per battle otherwise). Battle 1: Ramuh, Ifrit, Shiva, Siren, Terrato, Maduin, Bismark, Stray, then Shoat,
+# whose petrify ends it. Battle 2: Palidor, Tritoch, Bahamut, Alexandr, Crusader, Kirin, ZoneSeek, then Odin, whose
+# instant death ends it. Battle 3: Carbunkl, Phantom, Sraphim, Golem, Unicorn, Fenrir, Startlet, Phoenix, Ragnarok
+# (removes one guard), Raiden (does not kill the other), then one Fight with the guard at 1 HP. Victory messages and the
+# return to the field follow (3, 1 and 4 messages). A wait of 30 frames precedes battles 1 and 3, 40 frames battle 2 (see
+# docs/STATUS.md, "r17 battle start phase").
+# Odin's summon, the last of battle 2, follows a wait of 410 frames instead of 400: with 400 the co-sim A vs B
+# splits for good at the victory song, where one side's sound driver has lost a timer tick earlier in the route
+# (docs/STATUS.md, "Victory song split: the SPC clock offset (12-03, 12-07)").
+# Generated with tools/ff6/routes/r21_gen.py (see make_routes.py there).

@@ -1,0 +1,16 @@
+# r29: battle backgrounds with an effect and two desperation attacks (PLAN phase 8, UpdateBattleBG and the
+# animation script gap). Seven battles against the two Narshe guards, entered through the battle event at $7E:1FF7
+# (group 1) like r16 to r28, each with the battle background set in the event (4D 01 <bg>: the low six bits of the
+# second byte, field/event.asm EventCmd_4d) to one of the backgrounds with an update function in UpdateBattleBGTbl
+# (btlgfx/battle_bg_2.asm): $07 falling through the clouds, $0D raft on a river, $0F top of the train car ($21 shares
+# its function), $1F waterfall, $2C Magitek train car, $2E Cyan's dream world, $36 final Kefka. Everyone has Fight as
+# the only command. In the first battle Wedge and Vicks are made Locke and Sabin for the desperation attack (battle
+# actor number $3ED8 + slot set by poke to $01 and $05 once the battle runs, restored before it ends), are held near
+# fatal (HP 50 of 999 and the status bit, $3EE5 + slot) with the turn counter $3A3F at 3, and fight until Mirager and
+# TigerBreak have both fired (battle/battle_cmd.asm command $00: one in 16 per Fight, once per battle, $3F2F). Terra's
+# ATB is forced full before each battle so that her menu comes first, and held at 0 once it is open; she fights once.
+# Wedge's and Vicks' gauges are never touched (see docs/STATUS.md, r28 finding 2). The guards are held at ATB 0, their
+# HP is refreshed and they are immune to the dead and petrify status. A battle ends with the dead status poked on the
+# guards, seen by CheckBattleEnd after the next action. A wait of 30 frames precedes each battle start (see
+# docs/STATUS.md, "r17 battle start phase").
+# Generated with tools/ff6/routes/r29_gen.py (see make_routes.py there).

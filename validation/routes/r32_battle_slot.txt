@@ -9,7 +9,7 @@
 # the low nibble 0 once its press is in) and the Rand value of the first press ($6179) is set to 0, so the rate checks
 # of the second and third press pass and reel 3 does not slip past the match; three airships give H-Bomb
 # (GetSlotAttack). After H-Bomb the guards get the dead status and Wedge's Fight ends the battle.
-# Generated with work/routes/r32_gen.py (not versioned).
+# Generated with tools/ff6/routes/r32_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

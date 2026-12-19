@@ -1,0 +1,15 @@
+# r36: Banon's death and Kefka killing Gestahl (PLAN phase 8). Two battles entered through the battle event at
+# $7E:1FF7 like r16 to r35 (event battle 1, the Narshe guards in monster slots 2 and 3); the first one has its
+# formation forced through `pokefor 11E0`. A battle event script (btlgfx/battle_event_script.asm) finds the characters
+# of its animations by actor number, so the character records of Terra ($1600) and Wedge ($1806) carry the actor and
+# graphics of the scene (offsets 0 and 1) and are set back to their field values after the battle.
+# Battle gestahl: formation 393, the event monster 379 runs battle event 30 (AI script EVENT, battle id 393): Kefka is
+# actor 0 (Terra's record with Kefka's graphics $15), Gestahl actor 1 (Wedge's record, graphics $16); the three Fire 3
+# lines are messages in the top window (battle event command $00); the battle ends by itself. The party's ATB is held
+# at 0 from the start and A is pressed once a second through the dialogs; no WRAM poke follows the battle start.
+# Battle banon: Wedge's record carries Banon (actor $0E, graphics $11, slot 1); only Terra's ATB is released until her
+# menu opens, then Banon gets the wound status and Terra's Fight hits a guard. After her action AfterAction1 finds
+# Banon wounded and sets the end of battle event 3, and CheckBattleEnd runs BattleEnd_03: LoseBattle with the message
+# "Banon fell" and the game over flag (battle switch byte 8 bit 0, $1DD1 in the field), which the route clears after
+# the battle.
+# Generated with tools/ff6/routes/r36_gen.py (see make_routes.py there).

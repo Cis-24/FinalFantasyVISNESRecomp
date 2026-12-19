@@ -12,7 +12,7 @@
 # Spell 27, the last of battle 2, follows a wait of 410 frames instead of 400: with 400 the co-sim A vs B splits
 # for good at the victory song, where one side's sound driver has lost a timer tick earlier in the route
 # (docs/STATUS.md, "Victory song split: the SPC clock offset (12-03, 12-07)").
-# Generated with work/routes/r16v2_gen.py (not versioned).
+# Generated with tools/ff6/routes/r16_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2

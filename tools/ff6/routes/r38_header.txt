@@ -1,0 +1,18 @@
+# r38: ShadowFang in a back attack (PLAN phase 8, the animation script gap of magic_code06_b). The animation
+# commands $86 (move attacker) and $87 (move target) take a direction (dddxxxxx) and dispatch through MoveCharTbl
+# or MoveMonsterTbl (btlgfx/anim_cmd.asm, magic_code06_b), the second half of each table for a horizontally flipped
+# thread. Of the diagonal directions only one appears in any animation script: ShadowFang (Shadow's desperation
+# attack, script $01C6) moves the attacker up and forward. Unflipped this is MoveCharUpLeft (reached before);
+# flipped it is MoveCharUpRight, which no route had reached at the flipped site. A character attacker's thread is
+# flipped when the character faces right, i.e. when the target monster stands to its right (btlgfx/gfx_cmd.asm,
+# before the step forward), as in a back attack. One battle against the two Narshe guards, entered through the
+# battle event at $7E:1FF7 like r16 to r29, with the battle type forced to back attack ($201F = 1, as in r14; the
+# battle graphics place the party on the left and the guards on the right). Everyone has Fight as the only command.
+# Terra fights once; then Wedge is made Shadow for the desperation attack (battle actor number $3ED8 + slot set by
+# poke to $03 once the battle runs, restored before it ends), held near fatal (HP 50 of 999 and the status bit,
+# $3EE5 + slot) with the turn counter $3A3F at 3, and fights for eight seconds, in which ShadowFang fires
+# (battle/battle_cmd.asm command $00: one in 16 per Fight, once per battle, $3F2F); the RNG index $BE is held at $8B
+# between the A presses as in r29. The guards are held at ATB 0, their HP is refreshed and they are immune to the
+# dead and petrify status. The battle ends with the dead status poked on the guards, seen by CheckBattleEnd after the
+# next action. A wait of 30 frames precedes the battle start (see docs/STATUS.md, "r17 battle start phase").
+# Generated with tools/ff6/routes/r38_gen.py (see make_routes.py there).

@@ -1,0 +1,14 @@
+# r26: Umaro's attacks, Bushido levels 4 to 6 and a Rage with Charm (PLAN phase 8). One battle against the two
+# Narshe guards, entered like r16 to r25 (event at $7E:1FF7). Wedge's character slot carries actor 13 (Umaro,
+# graphics 13) and the relics Blizzard Orb and Rage Ring: the battle code branches on the actor number
+# (action_1.asm CheckPlayerAction gives Umaro no menu; battle_cmd.asm _1610 sends his Fight to UmaroAttackTbl, where
+# the relics enable Storm and Throw besides Fight and Tackle). Terra (Bushido, all eight known) charges the gauge to
+# level 4, 5 and 6 (Quadra Slam, Empowerer, Stunner; level = $7B82 / 32 at the A press, btlgfx/cursor.asm @7d35).
+# Vicks uses Rage with Nightshade, the only known rage ($1D2C), whose second attack is Charm
+# (data/monster_rage.asm); afterwards he acts on his own like Umaro. The guards are held at ATB 0 and their HP is
+# refreshed; Terra is held at ATB 0 after her third Bushido. The battle ends with the dead status poked on the
+# guards, seen by CheckBattleEnd after the next action. A wait of 30 frames precedes the battle start (see
+# docs/STATUS.md, "r17 battle start phase"). Terra's menu for level 5 waits 10 frames before the first press: without
+# it the co-sim A vs B splits for good in Empowerer's animation, one side lagging a frame the other does not
+# (docs/STATUS.md, "Pin session 12-16 (HDMA time, APU frame clock)").
+# Generated with tools/ff6/routes/r26_gen.py (see make_routes.py there).

@@ -4,6 +4,7 @@ authority.sh runs in a copy of the workspace layout where the exporter, the fram
 tools and authority_report.py are stand-ins; no ROM, ff6 build or framework is needed.
 Needs bash (MSYS2 or Git Bash) on PATH.
 """
+import json
 import os
 import shutil
 import subprocess
@@ -33,6 +34,10 @@ if name == "export_ca65_authority.py":
     sys.exit(int(os.environ.get("FAKE_EXPORT_RC", "0")))
 elif name == "audit_disassembly.py":
     open(opt("--report"), "w").write("{}")
+elif name == "disassembly_layout.py":
+    if os.environ.get("FAKE_LAYOUT") == "crash":
+        raise KeyError("schema")
+    open(opt("--out"), "w").write(os.environ.get("FAKE_LAYOUT", '{"entries": [1], "provenance": 1}'))
 elif name == "authority_report.py":
     print(open(opt("--export")).read(), end="")
 """
@@ -57,9 +62,14 @@ class AuthorityShTest(unittest.TestCase):
         rom = self.ws / "ff6" / "build" / "en" / "rom"
         for d in (ff6, snes, rom):
             d.mkdir(parents=True)
-        shutil.copy(TOOLS / "authority.sh", ff6 / "authority.sh")
+        for f in ("authority.sh", "layout_update.py"):
+            shutil.copy(TOOLS / f, ff6 / f)
+        self.layout = self.gr / "recomp" / "disassembly-layout.json"
+        self.layout.parent.mkdir()
+        self.layout.write_text('{"entries": [1], "provenance": 0}')
         for p in (ff6 / "export_ca65_authority.py", ff6 / "authority_report.py",
-                  snes / "ingest_disassembly_authority.py", snes / "v2_emit.py", snes / "audit_disassembly.py"):
+                  snes / "ingest_disassembly_authority.py", snes / "v2_emit.py", snes / "audit_disassembly.py",
+                  snes / "disassembly_layout.py"):
             p.write_text(STUB)
         for p in (rom / "ff6-en.dbg", rom / "ff6-en.sfc", self.ws / "rom.sfc"):
             p.write_bytes(b"")
@@ -84,6 +94,22 @@ class AuthorityShTest(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("fresh report", out)
         self.assertEqual(calls[-1], "authority_report.py", calls)
+
+    def test_the_layout_is_replaced_only_when_its_content_changes(self):
+        rc, out, _ = self.run_pipeline()
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(json.loads(self.layout.read_text())["provenance"], 0)
+        self.assertIn("disassembly-layout.json unchanged", out)
+        rc, out, _ = self.run_pipeline(FAKE_LAYOUT='{"entries": [2], "provenance": 1}')
+        self.assertEqual(rc, 0, out)
+        self.assertEqual(json.loads(self.layout.read_text()), {"entries": [2], "provenance": 1})
+        self.assertIn("rewritten, changed: entries", out)
+
+    def test_a_failing_layout_step_leaves_the_tracked_file(self):
+        before = self.layout.read_text()
+        for fake in ("crash", "{"):
+            self.assertNotEqual(self.run_pipeline(FAKE_LAYOUT=fake)[0], 0)
+            self.assertEqual(self.layout.read_text(), before)
 
     def test_conflicts_run_through(self):
         # Conflicts are findings for the report, not a failure of the pipeline.

@@ -19,7 +19,7 @@
 # phase"). Battle 1 waits 420 instead of 400 frames after the opening Fights: with 400 (and 410) the co-sim A vs B
 # splits for good in a lore animation, one side lagging a frame the other does not (docs/STATUS.md, "Pin session
 # 12-16 (HDMA time, APU frame clock)").
-# Generated with work/routes/r22_gen.py and work/routes/cfg22.json (not versioned).
+# Generated with tools/ff6/routes/r22_gen.py (see make_routes.py there).
 until 0019 == 09 6000
 wait 60
 press a 2
