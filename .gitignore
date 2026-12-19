@@ -6,6 +6,7 @@
 *.sfc
 *.smc
 *.srm
+*.srm.*
 
 # Build trees and packaged output
 /build/
@@ -35,13 +36,33 @@
 /work/
 *.authority.json
 /validation/out/
-*.jsonl
-*.wram.bin
-*.vram.bin
-*.sram.bin
-*.fb.*
-*.bgrx
 /cfg-overlay*/
+
+# What the game, the reference frontend and the debug server write during a run: memory, palette and
+# sprite dumps, frames, sound, save states, traces, coverage captures, crash dumps. All of it holds
+# game data, and without a dump directory it lands in the current directory. Whole file types on
+# purpose, so that a new kind of dump is covered too; tools/ff6/tests/test_gitignore.py compares the
+# list with the framework's writers. A file of such a type that belongs here needs `git add -f`.
+*.bin
+*.bgrx
+*.bmp
+*.fb.*
+*.ppm
+*.raw
+*.wav
+*.sav
+*.dmp
+*.tsv
+*.csv
+*.jsonl
+*.log
+*.info.json
+*.regs.json
+*.raster.json
+frame_*.json
+tier2_*.json
+crash_report_*.json
+finalfantasyvi_*.json
 
 # Lokale Coverage-Captures und die daraus erzeugte Recipe (regen.sh)
 /recomp/coverage/
