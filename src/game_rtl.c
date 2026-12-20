@@ -272,4 +272,11 @@ const RtlGameInfo kGameInfo = {
     .save_name_prefix = "save",
     .session_reset = &GameSessionReset,
     .hardware_reset = &GameHardwareReset,
+    /* CPU registers, clocks and the execution position are the driver's, not part of the
+     * device snapshot. A state without them is rejected before anything is restored. */
+    .state_save_extra = &snes_beam_frame_driver_state_save,
+    .state_load_extra = &snes_beam_frame_driver_state_load,
+    .on_state_loaded = &snes_beam_frame_driver_state_loaded,
+    .snapshot_guard_identity = &snes_beam_frame_driver_state_identity,
+    .snapshot_preflight = &snes_beam_frame_driver_state_preflight,
 };
