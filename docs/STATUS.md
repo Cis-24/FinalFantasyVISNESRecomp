@@ -7,6 +7,8 @@ Phase 8 (battle) completed: tag `m08-battle` (12-19), see "Battle milestone (12-
 
 Phase 7 (menu) completed: squash commit on `main`, tag `m07-menu` (11-02), intermediate states on `phase/07-menu`. Phase 8 (battle) started on `phase/08-battle`. Result of phase 7: menu tour `r04` in the quick suite (0 ROM misses, 101/101 dumps equal to the reference, see "Menu dispatch list"), `r12_menu_scroll` checks list scrolling frame by frame (112/112 equal, see "Menu interrupts, window HDMA, list scrolling"), manual test passed (see "Manual menu test"). Phase 6: tag `m06-field` (39a8a3b, 11-01). Phase 5: squash commit 6ac334c, tag `m05-title` (10-29). Phase 4: tag m04-first-build (767d33a).
 
+Summary (12-20, co-sim client, issue #45; upstream measured, issue #26): the part of the P3 group "Framework-Pin" that needs no pin change. Before it: no dispatch miss in the last run (`work/p3b/rows.txt`, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05). `route_cmp.py` speaks the co-sim protocol through its own client and no longer uses the inside of the framework's coordinator, and new tool tests run `coord.py` with the real coordinator of the pinned submodule. For #26 the distance to upstream was counted again: 642 commits, 14 of the 18 patches conflict. Quick suite in parts (`src/gen` unchanged `52ee59f8159c040b`): 217 tool tests OK, 375 PASS, 0 FAIL, 0 SKIP in the route rows, 0 ROM misses and 0 tripwires. See "Co-sim client and upstream distance (12-20)".
+
 Summary (12-20, authority and symbols, issues #8, #13 and #44): the P3 group "Authority und Symbole". Before it: no dispatch miss in the last run (`work/p3a/quick.txt`, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05). `regen.sh` now merges the hand entries into `recomp/symbols.toml` itself (#8). The export report names every dispatch site whose hand count differs from the table's length (#13; today none of 152 does) and counts the spans it skips and the bytes no span describes (#44: 0 in code segments). The authority is unchanged apart from the exporter's checksum. Quick suite in parts with regen and build (`src/gen` unchanged `52ee59f8159c040b`): 205 tool tests OK, 375 PASS, 0 FAIL, 0 SKIP in the route rows, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05 (`work/p3b/rows.txt`). See "Authority and symbols (12-20)".
 
 Summary (12-19, portability, issues #7, #36, #38 and #41): the P3 group "Portabilität". Before it: no dispatch miss in the last run (`work/p3a/rows.txt`, 0 ROM misses and 0 tripwires in all 41 routes). All four findings hold and are fixed. The scripts write into `FF6_WORK`, by default `work/` in the repository; `.gitattributes` gives LF in every clone; `cosim.sh` takes paths with spaces; `miss_report.py` takes a run on another drive. `regress.sh --quick` with regen and build (`src/gen` unchanged `52ee59f8159c040b`): 195 tool tests OK, 379 PASS, 0 FAIL, 0 SKIP, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05 (`work/p3a/quick.txt`). See "Portability (12-19)".
@@ -922,6 +924,30 @@ Done 11-05: r05 misses resolved, r05 in `validation/routes` and `QUICK` (see "r0
 - **Issue #48:** confirmed. Besides the five kinds it names (`cgram.bin`, `oam.bin`, `regs.json`, `ppuw.tsv`, `info.json`) the old list also let through `dma.tsv`, `apu.tsv`, `gsu.tsv`, save states (`.sav`), save backups outside `saves/` (`.srm.bak`), frames (`.bmp`, `.raw`, `.ppm`), sound (`.wav`), crash dumps, logs and coverage captures. `.gitignore` now lists whole file types, and JSON files by the names their writers give them. No tracked file has such a type, and none was ever committed in the history on GitHub.
 - **Test:** `tools/ff6/tests/test_gitignore.py` asks git about the names the writers form, reads the dump kinds out of the framework's `state_dump.c` and `snesref/frontend.cpp` (a new kind there fails the test until it is ignored), and checks that no tracked file matches a rule. Against the old list it fails.
 - **Limits:** PNG files are not ignored (documentation may need them), so a screenshot of the game converted to PNG must be kept out by hand, and `git add -f` overrides every rule.
+
+## Co-sim client and upstream distance (12-20)
+- **Issue #45:** confirmed, with one correction: upstream has not changed `snes_cosim.py` or `cosim.c` since our base, so nothing would break at today's upstream. `tools/ff6/cosim/side.py` is a client of our own for the protocol that the framework documents (`docs/COSIM.md`); `route_cmp.py` uses it and lost its first argument, the coordinator's directory. A side that does not answer for 60 s is FATAL (exit 2) now; before, 5 s without an answer ended in a traceback with exit 1, the code of a divergence.
+  - `coord.py` still runs the framework's coordinator, through its command line only. `test_cosim_protocol.py` runs it with the real `snes_cosim.py` of the submodule against a stand-in side that speaks the protocol, with the options `cosim.sh` passes. Three changes to a copy of the framework (an option renamed, the sides started in another way, a server command renamed) each turn the tests red.
+  - The same tests cover the checkpoint loop of `route_cmp.py` (grace, transients, dead stack, a side that dies), which had none; the old `route_cmp.py` passes them as well.
+  - Real run: pass 2 of r05 over 7000 checkpoints with the new and the old script at the same time, from the stored pass 1: reports equal (155 lines, 40 transients).
+- **Issue #26, measured again** against upstream `60d8b0d8` (12-18), nothing written to the submodule's branches. Base `147b55e252dc`:
+
+| | 11-28 | 12-20 |
+|---|---|---|
+| upstream commits ahead (without merges) | 314 (218) | 642 (460) |
+| of them in files our patches touch | 97 | 215 |
+| files with conflicts in a trial merge | 11 | 19 |
+| launcher pin behind its upstream | 300 | 458 |
+
+  - Each patch tried alone on upstream (`git merge-tree` with the patch's parent as base): 0001, 0002, 0009 and 0012 apply. The others conflict: 0003 (beam driver), 0004, 0007 and 0016 (`ppu.c`), 0005 and 0006 (beam driver), 0008 and 0011 (tests only), 0010 (beam driver, `common_rtl.c`, `snes.c`), 0013 and 0017 (`apu_frame_clock.h`), 0014 (code generator, `cpu_state.c`), 0015 (beam driver, debug server), 0018 (beam driver, `dma.c`, `snes.c`).
+  - Upstream commits that look like counterparts, by their titles only, not compared: `055ac768` (0004), `f09c1c30` (0005), `903fa51c` and `7cc6e1a8` (0010), `ee9cb738` and `b5cff528` (0015), `f3f70531` (0016, compared before), `07d92683` (0017), `89b92dbf` and `b568225d` (0018). `cef2e803` restores the execution position in snapshots, which #23 needs.
+  - Upstream reworked the timing of interrupts, HDMA, DRAM refresh and WAI in November and December. A new base therefore moves every route, like the HDMA pin of 12-16: new expectations, masks and co-sims.
+
+## Session end 12-20 (co-sim client)
+- Block: issue #45 and the measurement for #26. Result in "Co-sim client and upstream distance (12-20)" and the summary at the top.
+- State of the checkout: this repository on `main`; the submodule unchanged on `ff6/patches` (`a0e367312c28`), with `upstream/main` fetched. `build/` built from this tree (`src/gen` `52ee59f8159c040b`).
+- No running jobs.
+- Next step: #26 as a pin session of its own with a full regression, or phase 9 (world map and Mode 7) first; owner's decision.
 
 ## Authority and symbols (12-20)
 - **Issue #8:** confirmed. `regen.sh` runs `symbols_sync.py` after the ROM check and before it generates, so an edited override always takes effect and a broken override file stops the run. The other side of it: an entry edited in `recomp/symbols.toml` itself is now lost on the next regen. `recomp/README.md` and the head of `symbols.toml` still told the reader to edit that file; both name `tools/ff6/symbols_overrides.toml` now.
