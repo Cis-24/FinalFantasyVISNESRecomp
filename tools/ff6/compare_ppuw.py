@@ -13,21 +13,14 @@ then the visible lines.
 
 What is compared is the line a write affects first:
   HDMA in the reference at V     -> line V+1 (H-blank after line V)
-  HDMA in the recomp at line L   -> line L, the step before the loop (L=0) -> line 1
-  CPU in the reference at V<225  -> line V+1 (the journal replay works by lines)
+  CPU in the reference at V<225  -> line V+1 (the picture journal replays whole lines)
   CPU in the reference at V>=225 -> before the field (line 0)
-  CPU in the recomp: order from `cpu` (line -1), line from `replay`
+  The recomp's file already names the line a write affects, -1 for VBlank.
 
 INFO instead of a difference:
-  An HDMA step in the recomp behind the IRQ's HDMAEN write. The journal is exact to the line: the IRQ
-  writes at V=215 before the H-blank, in the recomp that takes effect only for line 216. Harmless as
-  long as the line lies in force blank; that is checked, otherwise it is a difference.
-
-  A CPU write up to 3 lines apart from the reference. Generated code charges all cycles of a straight
-  block at its start, so a write in the middle of the block sees the block's end time (FF6 DoTfr in
-  TfrBGAnimGfx: 484 cycles, $2100 = $80 two lines later). An NMI that runs past V=0 thereby lands on
-  the other side of the field border. Whether that becomes visible is decided by the framebuffer
-  comparison in compare_dumps.py.
+  A CPU write up to 2 lines apart from the reference. The NMI and the raster IRQ start some clocks apart
+  on the two sides, so a write near the end of a line can land behind it. Whether that becomes visible is
+  decided by the framebuffer comparison in compare_dumps.py.
 
   $211B/$211C/... on any line while Mode 7 is off. The menu uses them as a multiplier ($2134); without
   Mode 7 they have no effect on the picture, and the line only says how fast the CPU got there.
@@ -41,8 +34,7 @@ INFO instead of a difference:
   in the VRAM dump.
 
 Single HDMA values can be tolerated with [[ppuw]] in validation/masks.toml (reg, first, last, tags,
-reason): the recomp reads HDMA data at the end of the field, not at beam time. When the CPU changes
-them in the middle of the field, it sees the newer value. Structure and order stay checked.
+reason). Structure and order stay checked.
 
 --route (r01 or r01_boot_title) is required: an entry applies only to the routes and tags it names
 (tools/ff6/mask_config.py, issue #10). Exit 2 on a malformed masks file.
@@ -54,7 +46,7 @@ import mask_config  # noqa: E402
 
 PORTS = {0x2104, 0x2115, 0x2116, 0x2117, 0x2118, 0x2119, 0x2121, 0x2122}
 MODE7_REGS = range(0x211B, 0x2121)
-SPLIT_SLACK = 3
+SPLIT_SLACK = 2
 
 
 def load_ppuw_masks(route, tag, path=mask_config.MASKS):
@@ -86,14 +78,14 @@ def load_ref(path):
 
 
 def load_run(path):
-    hdma, cpu, replay = [], [], []
+    hdma, cpu = [], []
     for fr, line, a, val, src in rows(path):
         a = int(a, 16)
         if not display_reg(a):
             continue
-        e = (int(line), a, int(val, 16))
-        {"hdma": hdma, "cpu": cpu, "replay": replay}.get(src, cpu).append(e)
-    return hdma, cpu, replay
+        e = (max(int(line), 0), a, int(val, 16))
+        (hdma if src == "hdma" else cpu).append(e)
+    return hdma, cpu
 
 
 def collapse_hdmaen(ws):
@@ -104,18 +96,6 @@ def collapse_hdmaen(ws):
             continue
         out.append(w)
     return out, len(ws) - len(out)
-
-
-def force_blank_from(entries):
-    """First line from which INIDISP sets force blank and holds it to the end of the field. entries: (line, value)."""
-    start = None
-    for line, val in entries:
-        if val & 0x80:
-            if start is None:
-                start = line
-        else:
-            start = None
-    return start
 
 
 def uses_mode7(ref_dir, tag):
@@ -150,7 +130,7 @@ def main():
         print(f"{a.tag}: missing in the run, the reference has {os.path.basename(pr)}")
         return 1
     r_hdma, r_cpu = load_ref(pr)
-    u_hdma, u_cpu, u_replay = load_run(pu)
+    u_hdma, u_cpu = load_run(pu)
     bad = 0
 
     # 1. CPU writes: same order, same values
@@ -169,9 +149,9 @@ def main():
             q = f"${uc[k][0]:04X}={uc[k][1]:02X}" if k < len(uc) else "-"
             print(f"   [{k}] ref {p}  run {q}")
 
-    # 2. Split lines: all CPU writes except HDMAEN (it does not go through the replay), VBlank = line 0
+    # 2. Split lines: all CPU writes except HDMAEN (compared by its effect, the HDMA steps), VBlank = line 0
     rs = [(x[0] + 1 if x[0] < 225 else 0, x[2], x[3]) for x in r_cpu if x[2] != 0x420C]
-    us = u_replay
+    us = [x for x in u_cpu if x[1] != 0x420C]
     moved = [(p, q) for p, q in zip(rs, us) if p != q]
     mode7 = uses_mode7(a.ref_dir, a.tag)
     if rs == us:
@@ -187,7 +167,7 @@ def main():
 
     # 3. HDMA: per line the same writes in the same order
     rh = [(x[0] + 1, x[2], x[3]) for x in r_hdma]
-    uh = [(x[0] if x[0] > 0 else 1, x[1], x[2]) for x in u_hdma]
+    uh = u_hdma
     n = min(len(rh), len(uh))
 
     def tolerated(p, q):
@@ -205,18 +185,8 @@ def main():
     elif len(rh) == len(uh):
         print(f"hdma:  {len(rh)} writes equal")
     elif len(uh) > len(rh):
-        # Only the step behind the IRQ's HDMAEN may be left over, and only in force blank.
-        extra = uh[len(rh):]
-        lines = sorted({x[0] for x in extra})
-        ini = [(0, x[3]) for x in r_cpu if x[2] == 0x2100 and x[0] >= 225]
-        ini += [(x[0] + 1, x[3]) for x in r_cpu if x[2] == 0x2100 and x[0] < 225]
-        fb = force_blank_from(ini)
-        if fb is not None and lines[0] >= fb and len(lines) == 1:
-            print(f"hdma:  {len(rh)} writes equal, INFO: {len(extra)} writes of the step behind the "
-                  f"IRQ on line {lines[0]}, force blank from line {fb}")
-        else:
-            bad += 1
-            print(f"hdma:  DIFFERENCE, {len(extra)} extra writes on lines {lines}, force blank from {fb}")
+        bad += 1
+        print(f"hdma:  DIFFERENCE, {len(uh) - len(rh)} extra writes in the recomp, first: {fmt(uh[len(rh)])}")
     else:
         bad += 1
         print(f"hdma:  DIFFERENCE, {len(rh) - len(uh)} writes missing in the recomp, first: {fmt(rh[len(uh)])}")
