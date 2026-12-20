@@ -1,7 +1,7 @@
 """FF6 co-sim A-vs-B over a route with a dead-stack rule (tools/ff6/cosim/cosim.sh route).
 
-Steps A and B one frame at a time through the snesrecomp co-sim protocol (snes_cosim.py as a
-library) and compares the WRAM hash at every frame cut. On a mismatch both sides dump WRAM
+Steps A and B one frame at a time through the snesrecomp co-sim protocol (side.py) and compares
+the WRAM hash at every frame cut. On a mismatch both sides dump WRAM
 and each differing offset is classified:
   dead  inside the stack area $1508-$15FF and at or below the stack pointer of both sides.
         FF6 sets S = $15FF once at reset (field/reset.asm); $1500-$1507 hold the NMI and IRQ
@@ -18,7 +18,7 @@ A checkpoint with dead or beam differences only counts as equal. A run of checkp
 differences is logged as TRANSIENT when it ends within --grace checkpoints; otherwise the
 run halts with a report (differing ranges with both values, CPU of both sides).
 
-  python route_cmp.py <snes_cosim dir> --a-cmd CMD --b-cmd CMD [--a-env K=V ...]
+  python route_cmp.py --a-cmd CMD --b-cmd CMD [--a-env K=V ...]
          [--b-env K=V ...] --max N [--port BASE] [--grace G] [--dump-dir DIR] [--side-logs DIR]
          [--watch ADDR,... --watch-range LO-HI]
 
@@ -31,6 +31,7 @@ import sys
 import time
 
 from coord import check_ports, run_sides
+from side import Side, die, host_path, kv
 
 STACK_LO, STACK_HI = 0x1508, 0x15FF
 BEAM = set(range(0x0630, 0x0633)) | set(range(0xF230, 0xF233))
@@ -84,7 +85,6 @@ def fmt(offs, da, db, limit=12):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cosim_dir", help="directory of snesrecomp/tools/snes_cosim.py")
     ap.add_argument("--a-cmd", required=True)
     ap.add_argument("--b-cmd", required=True)
     ap.add_argument("--a-env", action="append", default=[])
@@ -121,29 +121,14 @@ def run(args):
     sub_changes = {k: 0 for k in subs}
     w_lo, w_hi = (int(x) for x in args.watch_range.split("-")) if args.watch_range else (0, -1)
 
-    sys.path.insert(0, args.cosim_dir)
-    import snes_cosim as sc
-
     os.makedirs(args.dump_dir, exist_ok=True)
     path = {s: os.path.join(args.dump_dir, f"route_cmp_{s}.bin") for s in "AB"}
-    real_popen = sc.subprocess.Popen
-
-    def popen_to(name):
-        def popen(*pargs, **kw):
-            out = open(os.path.join(args.side_logs, f"stderr_{name}.txt"), "wb")
-            kw["stderr"] = out
-            kw["stdout"] = out
-            return real_popen(*pargs, **kw)
-        return popen
-
+    log = dict.fromkeys("AB")
     if args.side_logs:
         os.makedirs(args.side_logs, exist_ok=True)
-        sc.subprocess.Popen = popen_to("A")
-    a = sc.Side("A", args.port, args.a_cmd, 1, 0, args.a_env)
-    if args.side_logs:
-        sc.subprocess.Popen = popen_to("B")
-    b = sc.Side("B", args.port + 1, args.b_cmd, 1, 0, args.b_env)
-    sc.subprocess.Popen = real_popen
+        log = {s: os.path.join(args.side_logs, f"stderr_{s}.txt") for s in "AB"}
+    a = Side("A", args.port, args.a_cmd, args.a_env, log["A"])
+    b = Side("B", args.port + 1, args.b_cmd, args.b_env, log["B"])
     a.connect()
     b.connect()
     print(f"connected: A:{args.port} B:{args.port + 1}, WRAM with the dead-stack rule "
@@ -168,27 +153,27 @@ def run(args):
     def snapshot():
         cpu = {s: side.cmd("cpu") for s, side in (("A", a), ("B", b))}
         for s, side in (("A", a), ("B", b)):
-            r = side.cmd(f"dumpram {sc._host_path(path[s])}")
+            r = side.cmd(f"dumpram {host_path(path[s])}")
             if not r.startswith("ok"):
-                sc.die(f"{s}: dumpram failed: {r!r}")
+                die(f"{s}: dumpram failed: {r!r}")
         da = open(path["A"], "rb").read()
         db = open(path["B"], "rb").read()
         return cpu, da, db
 
     for i in range(1, args.max + 1):
-        ra, rb = sc.kv(a.cmd("step 1")), sc.kv(b.cmd("step 1"))
+        ra, rb = kv(a.cmd("step 1")), kv(b.cmd("step 1"))
         if "cp" not in ra or "cp" not in rb:
-            sc.die(f"unparseable step reply A={ra} B={rb}")
+            die(f"unparseable step reply A={ra} B={rb}")
         cp = int(ra["cp"])
         if cp != int(rb["cp"]):
-            sc.die(f"cp index skew: A={ra['cp']} B={rb['cp']}")
-        sa, sb = sc.kv(a.cmd("sub")), sc.kv(b.cmd("sub"))
+            die(f"cp index skew: A={ra['cp']} B={rb['cp']}")
+        sa, sb = kv(a.cmd("sub")), kv(b.cmd("sub"))
         if "ram" not in sa or "ram" not in sb:
-            sc.die(f"sub without ram: A={sa} B={sb}")
+            die(f"sub without ram: A={sa} B={sb}")
         live = False
         for k in subs:
             if k not in sa or k not in sb:
-                sc.die(f"sub without {k}: A={sa} B={sb}")
+                die(f"sub without {k}: A={sa} B={sb}")
             differs = sa[k] != sb[k]
             if differs == (sub_since[k] is not None):
                 continue
@@ -215,8 +200,8 @@ def run(args):
             print(f"  watch cp {cp}: {vals}\n    A {cpu['A']}\n    B {cpu['B']}", flush=True)
         if sa["ram"] != sb["ram"]:
             cpu, da, db = snapshot()
-            s_a = int(sc.kv(cpu["A"]).get("S", "0"), 16)
-            s_b = int(sc.kv(cpu["B"]).get("S", "0"), 16)
+            s_a = int(kv(cpu["A"]).get("S", "0"), 16)
+            s_b = int(kv(cpu["B"]).get("S", "0"), 16)
             dead_offs, beam_offs, live_offs = classify(diff_offsets(da, db), s_a, s_b)
             if beam_offs:
                 beam_cps += 1

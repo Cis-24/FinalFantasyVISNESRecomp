@@ -192,7 +192,7 @@ if [ "$mode" = route ]; then
   # transient.
   cd "$W"; rm -rf "$RUN"; mkdir -p "$RUN"; cd "$RUN"
   python "$(cygpath -m "$GR/tools/ff6/cosim/route_cmp.py")" \
-    "$(cygpath -m "$GR/snesrecomp/tools")" --port "$PORT" --a-cmd "$A $SCR" --b-cmd "$B" "${AENV[@]}" \
+    --port "$PORT" --a-cmd "$A $SCR" --b-cmd "$B" "${AENV[@]}" \
     --b-env "FF6_REF_INPUT_FILE=$(cygpath -m "$IN")" \
     --b-env "FF6_REF_POKE_FILE=$(cygpath -m "$PK")" "${BENV[@]}" --max "$MAX" \
     --grace "${GRACE:-120}" ${ROUTE_CMP_ARGS:-} > "$LOG" 2>&1
