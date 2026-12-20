@@ -238,10 +238,10 @@ run to run; `FF6_WORK` names another place for it.
   pass `--capture-dir "$LOCALAPPDATA/snesrecomp-coverage/finalfantasyvi"`.
 - `recomp/symbols.toml` names routines and decides which ones become native
   code; `tools/regen.sh` syncs it into the bank configs. The file itself is
-  generated: `python tools/ff6/symbols_sync.py` merges
-  `tools/ff6/symbols_import.toml` (from the disassembly) with the hand
-  entries in `tools/ff6/symbols_overrides.toml`, so a new hand entry needs
-  a sync before the next regen.
+  generated: `tools/regen.sh` first runs `tools/ff6/symbols_sync.py`, which
+  merges `tools/ff6/symbols_import.toml` (from the disassembly) with the hand
+  entries in `tools/ff6/symbols_overrides.toml`. Edit the overrides; an entry
+  edited in `recomp/symbols.toml` is lost on the next regen.
 - `tools/ff6/cosim/` builds the reference side of the co-simulation and
   drives the comparison (`cosim.sh`); the game side is the normal build
   configured with `-DSNES_COSIM=ON`. Runs at the same time need different

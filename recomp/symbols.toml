@@ -1,5 +1,10 @@
 # Progressive symbol map for Final Fantasy VI.
 #
+# The entries below are generated: tools/regen.sh runs tools/ff6/symbols_sync.py,
+# which merges tools/ff6/symbols_import.toml (from the disassembly) with
+# tools/ff6/symbols_overrides.toml. Hand entries go into the overrides; an
+# entry edited here is lost on the next regen. Only this head is kept.
+#
 # Each [[func]] names an address the analyzer should treat as a function.
 # Set emit = true to promote one into ahead-of-time codegen; leave it false
 # to keep it interpreted. tools/regen.sh syncs labels and tier choices into

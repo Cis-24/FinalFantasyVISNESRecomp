@@ -2,7 +2,8 @@
 """recomp/symbols.toml = head (everything before the first [[func]]) + symbols_import.toml
 + symbols_overrides.toml (overrides win by bank+addr).
 
-Usage: python tools/ff6/symbols_sync.py
+Usage: python tools/ff6/symbols_sync.py   (tools/regen.sh runs it before it generates)
+An entry edited in symbols.toml itself is lost here; hand entries belong in the overrides.
 Every override key (emit, entry_m, entry_x, note, ...) is taken over.
 
 Names in C_CLASH get the suffix `_ff6` in symbols.toml: for each emitted function the codegen
