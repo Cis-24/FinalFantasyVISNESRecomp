@@ -37,7 +37,11 @@ wait 60
 # Same phase of the field animation, whose counters stand still while the world module runs
 until 106A == 21 60
 poke 10D1 0000
-poke 0045 0000
+poke 10E7 00
+poke 10E9 00
+poke 0045 000000
+# Game time: it counts every frame, and the battle takes its random numbers from it (battle/init.asm)
+poke 021B 00000000
 # World of Balance, on foot, south of the chocobo stable
 # No random battles
 poke 1EB9 20
