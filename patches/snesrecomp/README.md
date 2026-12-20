@@ -24,6 +24,7 @@ branch `ff6/rebase-upstream`. The branch is not in the upstream repository but i
 | `0015-fix-collect-a-beam-owned-field-s-register-writes-for.patch` | `bcdcaf14f57e1a2f1a19a6920878713c85ff9116` (0014) | `7daf55ac7d6565adb561e4ae041b1f59553235f7` | `61aa83f774a860e2596409fc9987d994cb1a5ef6` |
 | `0016-fix-tell-the-frame-driver-the-last-opcode-of-a-repla.patch` | `7daf55ac7d6565adb561e4ae041b1f59553235f7` (0015) | `1bceab247d999901327371ecff72bd22251cfb55` | `fe2c9f63f855214ccef296a3f4333d9e03a6e7b6` |
 | `0017-fix-keep-the-exit-widths-of-a-routine-that-moves-its.patch` | `1bceab247d999901327371ecff72bd22251cfb55` (0016) | `3683cc7ca3ff2f5ad739c9a60b76bfd0c9f2cc8c` | `b65bfef294a5dee5053c8a9ba5bd271c9a134893` |
+| `0018-fix-keep-a-dispatch-local-while-its-path-holds-any-p.patch` | `3683cc7ca3ff2f5ad739c9a60b76bfd0c9f2cc8c` (0017) | `31c677078fcf23635ff5d5ac5fd8d0e8d1d933c5` | `dd6ebaccca12e7ccc7fe928f520a8f676d662342` |
 
 The pin is the last commit.
 
@@ -80,6 +81,10 @@ taken. Without it some fields of FF6's field loop ended an instruction late. Tes
 it, `CheckHit`, `CheckPlayerAction` and others fell back to the interpreter. Test:
 `tests/v2/test_outer_caller_exit_modes.py` and the Rust test of the same name.
 
+0018: A `JMP (abs,X)` dispatch stays inside its function while the exit solver's stack model holds any push on its path,
+not only a PHP. The targets of C2:283C (`PHX; ...; JMP (tbl,X)`) end in `PLX; RTS`; split off, the dispatcher had no exit
+widths and `InitChars` and `LoadCharProp` fell back to the interpreter. Test: `tests/v2/test_held_php_dispatch_local.py`.
+
 Background and verification: `docs/STATUS.md`, section "Pin session 12-20 (upstream 60d8b0d8)".
 
 ## What became of the patches of the old pin
@@ -116,9 +121,9 @@ patches (cwd = repository root; point the submodule at the upstream repository f
 
 ```bash
 git -C snesrecomp switch -c ff6/rebase-upstream 60d8b0d816c3218528d26f62613ddcc0acc99732
-git -C snesrecomp am ../patches/snesrecomp/0001-*.patch ../patches/snesrecomp/0002-*.patch ../patches/snesrecomp/0003-*.patch ../patches/snesrecomp/0004-*.patch ../patches/snesrecomp/0005-*.patch ../patches/snesrecomp/0006-*.patch ../patches/snesrecomp/0007-*.patch ../patches/snesrecomp/0008-*.patch ../patches/snesrecomp/0009-*.patch ../patches/snesrecomp/0010-*.patch ../patches/snesrecomp/0011-*.patch ../patches/snesrecomp/0012-*.patch ../patches/snesrecomp/0013-*.patch ../patches/snesrecomp/0014-*.patch ../patches/snesrecomp/0015-*.patch ../patches/snesrecomp/0016-*.patch ../patches/snesrecomp/0017-*.patch
+git -C snesrecomp am ../patches/snesrecomp/0001-*.patch ../patches/snesrecomp/0002-*.patch ../patches/snesrecomp/0003-*.patch ../patches/snesrecomp/0004-*.patch ../patches/snesrecomp/0005-*.patch ../patches/snesrecomp/0006-*.patch ../patches/snesrecomp/0007-*.patch ../patches/snesrecomp/0008-*.patch ../patches/snesrecomp/0009-*.patch ../patches/snesrecomp/0010-*.patch ../patches/snesrecomp/0011-*.patch ../patches/snesrecomp/0012-*.patch ../patches/snesrecomp/0013-*.patch ../patches/snesrecomp/0014-*.patch ../patches/snesrecomp/0015-*.patch ../patches/snesrecomp/0016-*.patch ../patches/snesrecomp/0017-*.patch ../patches/snesrecomp/0018-*.patch
 git -C snesrecomp rev-parse HEAD^{tree}
 ```
 
 The commit hashes differ (committer and date); the tree is what counts. It must be
-`b65bfef294a5dee5053c8a9ba5bd271c9a134893` (intermediate states: see the table).
+`dd6ebaccca12e7ccc7fe928f520a8f676d662342` (intermediate states: see the table).
