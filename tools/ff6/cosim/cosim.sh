@@ -16,7 +16,11 @@
 # Generated code charges what the interpreter charges, with one known rest: the halt of a HDMA
 # step is placed on the interpreter's bus cycle, and takes a fixed 18 clocks in generated code
 # (snesrecomp runner/src/snes/snes.c, snes_hdma_halt). It moves a frame cut by an instruction now
-# and then, which route_cmp.py reports as a transient.
+# and then, which route_cmp.py reports as a transient. It can also move a CPU write to an APU port
+# by one SPC cycle (frame 58 of the boot: 18 clocks); the SPC then runs one cycle apart for good,
+# and a later handshake (`cmp $2140`) or `$4210` wait may end one pass apart on the two sides. So
+# every route with the new-game opening splits for good in frame 3519 (docs/STATUS.md, "Pin session
+# 12-20"); a stretch such as one battle compares from a save state both sides load.
 # Gates: 1 = A vs A, 2 = B vs B, 3a/3b = one WRAM byte flipped after cp 20 (must halt at cp 21
 # with only 'ram' split), 4a/4b = hash-vs-byte audit every 25 checkpoints. avb compares the full
 # state, avbram only the 128 KiB WRAM. Logs: <work>/logs/cosim_<mode>.txt, stride 1 frame.
