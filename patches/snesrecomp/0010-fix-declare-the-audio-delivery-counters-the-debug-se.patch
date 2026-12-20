@@ -1,0 +1,28 @@
+From 4fb5d11839275037e9babee8013a691957af8122 Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Sun, 20 Dec 2026 02:02:30 +0100
+Subject: [PATCH] fix: declare the audio delivery counters the debug server
+ prints
+
+debug_server.c called RtlAudioDeliveryStatsJson without a declaration,
+which GCC 14 and later reject, so no build with the debug server
+compiled.
+---
+ runner/src/debug_server.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/runner/src/debug_server.c b/runner/src/debug_server.c
+index 43c917f7..1cd56bd7 100644
+--- a/runner/src/debug_server.c
++++ b/runner/src/debug_server.c
+@@ -8536,6 +8536,7 @@ static void cmd_audio_stats(const char *args) {
+ /* audio_delivery — recomp-audio-core host delivery counters: output rate,
+  * bridge fill, servo correction, pushed/pulled frames, underruns, overflow
+  * drops, concealment, turbo drops and drained-bridge recoveries. */
++extern int RtlAudioDeliveryStatsJson(char *out, size_t capacity);
+ static void cmd_audio_delivery(const char *args) {
+     (void)args;
+     char stats[768];
+-- 
+2.56.0.windows.3
+

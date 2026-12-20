@@ -62,7 +62,7 @@ class GitignoreTest(unittest.TestCase):
 
     def test_generated_code_and_scratch(self):
         self.assertEqual(self.not_ignored(["src/gen/bank_c0.c", "recomp/funcs.h", "recomp/coverage/a.json",
-                                           "recomp/generate.toml", "work/a.txt", "saves/save.srm", "build/a.txt",
+                                           "work/a.txt", "saves/save.srm", "build/a.txt",
                                            "build-cosim/a.txt"]), [])
 
     def test_no_tracked_file_matches_a_rule(self):

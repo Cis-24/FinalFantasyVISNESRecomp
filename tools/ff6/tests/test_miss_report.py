@@ -62,7 +62,7 @@ class ManifestArgTest(unittest.TestCase):
 
 class SkippedDispatchTest(unittest.TestCase):
     def test_dispatch_oob_line(self):
-        # The line snesrecomp patch 0015 prints in every build; the wound handler case of r05.
+        # The line snesrecomp patch 0009 prints in every build; the wound handler case of r05.
         lines = ["[dispatch-oob] first hit site=$C243AC value=$004600 frame=12408 "
                  "(target missing from the generated dispatch; ...)\n"]
         self.assertEqual(mr.skipped_dispatches(lines), [("dispatch-oob", 0xC243AC, 0x4600, 12408)])

@@ -1,0 +1,308 @@
+From 3683cc7ca3ff2f5ad739c9a60b76bfd0c9f2cc8c Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Sun, 20 Dec 2026 16:47:10 +0100
+Subject: [PATCH] fix: keep the exit widths of a routine that moves its return
+ address
+
+A routine called behind pushed arguments can drop them itself: it loads
+its own return address, stores it above the arguments, pops and returns.
+The stack height at its RTS is negative like that of a return to an
+outer caller, so its exit widths were discarded and every caller fell
+back to the interpreter as a truncated call continuation. In FF6 that
+was the target check at C2:5864 and with it CheckHit, CheckPlayerAction,
+LoadCharProp and others, 52 variants in all.
+
+Both analyzers now recognize the 16-bit move when nothing between the
+store and the RTS can disturb the slot.
+---
+ recompiler-rs/src/decoder.rs             | 99 ++++++++++++++++++++++--
+ recompiler/v2/decoder.py                 | 76 ++++++++++++++++--
+ tests/v2/test_outer_caller_exit_modes.py | 21 +++++
+ 3 files changed, 186 insertions(+), 10 deletions(-)
+
+diff --git a/recompiler-rs/src/decoder.rs b/recompiler-rs/src/decoder.rs
+index 811f2c39..2379945f 100644
+--- a/recompiler-rs/src/decoder.rs
++++ b/recompiler-rs/src/decoder.rs
+@@ -2576,6 +2576,7 @@ fn return_frame_size(ins: &Insn) -> Option<i32> {
+ // belongs to an outer caller, not to the function being summarized. The same
+ // exclusion applies to a positive partial frame rewritten by RTS/RTL.
+ fn return_site_is_partial_nlr(
++    graph: &FunctionDecodeGraph,
+     ins: &Insn,
+     states_by_pc: &HashMap<u32, HashSet<Option<i32>>>,
+ ) -> bool {
+@@ -2585,10 +2586,80 @@ fn return_site_is_partial_nlr(
+     let Some(states) = states_by_pc.get(&(ins.addr & 0xFFFFFF)) else {
+         return false;
+     };
+-    !states.is_empty()
+-        && states.iter().all(
++    if states.is_empty()
++        || !states.iter().all(
+             |state| matches!(state, Some(value) if *value < 0 || (*value > 0 && *value < frame)),
+         )
++    {
++        return false;
++    }
++    match (states.len(), states.iter().next()) {
++        (1, Some(Some(delta))) => !return_site_relocates_own_frame(graph, ins, *delta),
++        _ => true,
++    }
++}
++
++/// Whether this RTS takes the function's own return address from a slot above
++/// it, having dropped arguments its caller pushed: `LDA 1,S; STA 5,S; PLA; PLA;
++/// RTS` with M=0 (FF6's target check at C2:5864, called behind two PEAs). The
++/// stack height is negative like that of a return to an outer caller, but the
++/// frame is this call's. Port of `_return_site_relocates_own_frame`.
++fn return_site_relocates_own_frame(graph: &FunctionDecodeGraph, ins: &Insn, delta: i32) -> bool {
++    if ins.mnem != "RTS" || delta >= 0 {
++        return false;
++    }
++    let mut predecessors: HashMap<&DecodeKey, HashSet<&DecodeKey>> = HashMap::new();
++    for di in graph.insns() {
++        for succ in &di.successors {
++            predecessors.entry(succ).or_default().insert(&di.key);
++        }
++    }
++    let sole_predecessor = |key: &DecodeKey| -> Option<&DecodedInsn> {
++        let preds = predecessors.get(key)?;
++        if preds.len() != 1 {
++            return None;
++        }
++        graph.get(preds.iter().next()?)
++    };
++    let relocates = |site: &DecodedInsn| -> bool {
++        let mut popped = 0i32;
++        let mut seen: HashSet<&DecodeKey> = HashSet::new();
++        let mut key = &site.key;
++        while seen.insert(key) {
++            let Some(di) = sole_predecessor(key) else {
++                return false;
++            };
++            key = &di.key;
++            let op = &di.insn;
++            let wide_m = (op.m_flag & 1) == 0;
++            if op.mnem == "STA" && op.mode == Mode::Stk && wide_m {
++                let Some(load) = sole_predecessor(key) else {
++                    return false;
++                };
++                let load = &load.insn;
++                return op.operand as i32 == popped + 1
++                    && load.mnem == "LDA"
++                    && load.mode == Mode::Stk
++                    && (load.m_flag & 1) == 0
++                    && load.operand as i32 == delta + popped + 1;
++            }
++            match op.mnem {
++                "PLA" => popped += if wide_m { 2 } else { 1 },
++                "PLX" | "PLY" => popped += if (op.x_flag & 1) == 0 { 2 } else { 1 },
++                // Nothing here writes memory or pushes.
++                "SEP" | "REP" | "CLC" | "SEC" | "CLV" | "NOP" | "TAX" | "TAY" | "TXA" | "TYA"
++                | "TXY" | "TYX" | "TDC" | "BRA" => {}
++                _ => return false,
++            }
++        }
++        false
++    };
++    let mut sites = graph
++        .insns()
++        .iter()
++        .filter(|di| (di.insn.addr & 0xFFFFFF) == (ins.addr & 0xFFFFFF))
++        .peekable();
++    sites.peek().is_some() && sites.all(relocates)
+ }
+ 
+ fn has_unproven_nonlocal_return(
+@@ -2634,7 +2705,7 @@ pub fn function_exit_mx_equation(
+     for di in graph.insns() {
+         let ins = &di.insn;
+         if matches!(ins.mnem, "RTS" | "RTL" | "RTI") {
+-            if return_site_is_partial_nlr(ins, &return_states) {
++            if return_site_is_partial_nlr(graph, ins, &return_states) {
+                 continue;
+             }
+             local_modes.insert((ins.m_flag & 1, ins.x_flag & 1));
+@@ -2773,7 +2844,7 @@ pub fn analyze_function_exit_mx(
+     for di in graph.insns() {
+         let ins = &di.insn;
+         if ins.mnem == "RTS" || ins.mnem == "RTL" || ins.mnem == "RTI" {
+-            if return_site_is_partial_nlr(ins, &return_states) {
++            if return_site_is_partial_nlr(graph, ins, &return_states) {
+                 continue;
+             }
+             accumulate(
+@@ -2898,7 +2969,7 @@ pub fn analyze_function_exit_mx_modes_with_sets(
+     for di in graph.insns() {
+         let ins = &di.insn;
+         if ins.mnem == "RTS" || ins.mnem == "RTL" || ins.mnem == "RTI" {
+-            if return_site_is_partial_nlr(ins, &return_states) {
++            if return_site_is_partial_nlr(graph, ins, &return_states) {
+                 continue;
+             }
+             modes.insert((ins.m_flag & 1, ins.x_flag & 1));
+@@ -5066,6 +5137,24 @@ mod tests {
+         assert_eq!(analyze_function_exit_mx_modes(&graph, None), Some(vec![]));
+     }
+ 
++    #[test]
++    fn return_address_moved_over_dropped_arguments_is_an_ordinary_exit() {
++        // FF6 C2:5864 behind two PEAs: LDA 1,S; STA 5,S; PLA; PLA; SEP #$20; RTS.
++        let body = [0xA3, 0x01, 0x83, 0x05, 0x68, 0x68, 0xE2, 0x20, 0x60];
++        let exits = |code: &[u8]| {
++            let rom = rom_at_8000(code);
++            let graph = decode_function(&rom, 0, 0x8000, 0, 1, None, &DecodeEnv::default());
++            analyze_function_exit_mx_modes(&graph, None)
++        };
++        assert_eq!(exits(&body), Some(vec![(1, 1)]));
++        // Another slot, another source, or a byte moved: still an outer return.
++        for (at, value) in [(3, 0x03), (1, 0x03), (2, 0x85)] {
++            let mut other = body;
++            other[at] = value;
++            assert_eq!(exits(&other), Some(vec![]), "byte {at} = {value:02X}");
++        }
++    }
++
+     #[test]
+     fn shared_return_site_preserves_its_normal_path() {
+         let rom = rom_at_8000(&[0xD0, 0x01, 0xFA, 0x60]);
+diff --git a/recompiler/v2/decoder.py b/recompiler/v2/decoder.py
+index aa9bf953..cbc38656 100644
+--- a/recompiler/v2/decoder.py
++++ b/recompiler/v2/decoder.py
+@@ -44,7 +44,7 @@ if str(_RECOMPILER_DIR) not in sys.path:
+ from snes65816 import (  # noqa: E402
+     decode_insn, lorom_offset, rom_bank_mirror, is_materialized_rom_address, Insn,
+     get_rom_mapping,
+-    ABS, INDIR, INDIR_X, LONG, IMM,
++    ABS, INDIR, INDIR_X, LONG, IMM, STK,
+ )
+ 
+ 
+@@ -3447,6 +3447,67 @@ def _return_frame_size(ins) -> Optional[int]:
+     return None
+ 
+ 
++# Pops and register moves that may stand between planting a return frame and
++# the RTS that takes it: none of them writes memory or pushes.
++_RELOCATED_RETURN_TAIL = frozenset((
++    'PLA', 'PLX', 'PLY', 'SEP', 'REP', 'CLC', 'SEC', 'CLV', 'NOP',
++    'TAX', 'TAY', 'TXA', 'TYA', 'TXY', 'TYX', 'TDC', 'BRA'))
++
++
++def _return_site_relocates_own_frame(graph: 'FunctionDecodeGraph', ins,
++                                     delta: int) -> bool:
++    """Whether this RTS takes the function's own return address from a slot
++    above it, having dropped arguments its caller pushed.
++
++    ``LDA 1,S; STA 5,S; PLA; PLA; RTS`` (M=0) moves the address over four
++    argument bytes and returns to the immediate caller with them gone (FF6's
++    target check at C2:5864, called behind two PEAs). The stack height at the
++    RTS is negative like that of a return to an outer caller, but the frame is
++    this call's. Strict: single predecessors from the RTS back to the store,
++    only `_RELOCATED_RETURN_TAIL` on the way, the 16-bit load of the function's
++    own frame right before the 16-bit store, and the store's slot is the one
++    the RTS reads."""
++    if ins.mnem != 'RTS' or delta >= 0:
++        return False
++    predecessors: Dict[DecodeKey, Set[DecodeKey]] = defaultdict(set)
++    for key, di in graph.insns.items():
++        for succ in di.successors:
++            predecessors[succ].add(key)
++
++    def sole_predecessor(key):
++        preds = predecessors.get(key, ())
++        return next(iter(preds)) if len(preds) == 1 else None
++
++    def relocates(key) -> bool:
++        popped = 0
++        seen = set()
++        while key is not None and key not in seen:
++            seen.add(key)
++            key = sole_predecessor(key)
++            if key is None:
++                return False
++            op = graph.insns[key].insn
++            if op.mnem == 'STA' and op.mode == STK and (op.m_flag & 1) == 0:
++                load_key = sole_predecessor(key)
++                if load_key is None or op.operand != popped + 1:
++                    return False
++                load = graph.insns[load_key].insn
++                return (load.mnem == 'LDA' and load.mode == STK
++                        and (load.m_flag & 1) == 0
++                        and load.operand == delta + popped + 1)
++            if op.mnem not in _RELOCATED_RETURN_TAIL:
++                return False
++            if op.mnem == 'PLA':
++                popped += 1 if op.m_flag & 1 else 2
++            elif op.mnem in ('PLX', 'PLY'):
++                popped += 1 if op.x_flag & 1 else 2
++        return False
++
++    sites = [key for key, di in graph.insns.items()
++             if (di.insn.addr & 0xFFFFFF) == (ins.addr & 0xFFFFFF)]
++    return bool(sites) and all(relocates(key) for key in sites)
++
++
+ def _return_site_is_partial_nlr(graph: 'FunctionDecodeGraph', ins,
+                                 states_by_pc=None) -> bool:
+     """Whether this site only performs a caller-crossing rewritten return.
+@@ -3457,16 +3518,21 @@ def _return_site_is_partial_nlr(graph: 'FunctionDecodeGraph', ins,
+     overflow handler that pops two return frames and restores outer PHP/PHB.
+     Neither path can resume the immediate compiled caller normally. Codegen
+     routes this runtime shape through the rewritten-return interpreter bridge,
+-    so it is not a callable M/X exit fact.
++    so it is not a callable M/X exit fact. The exception is a routine that
++    moved its own return address above the arguments it drops
++    (`_return_site_relocates_own_frame`).
+     """
+     frame = _return_frame_size(ins)
+     if frame is None:
+         return False
+     states = (states_by_pc or _return_stack_delta_states(graph)).get(
+         ins.addr & 0xFFFFFF, set())
+-    return bool(states) and all(
+-        state is not None and (state < 0 or 0 < state < frame)
+-        for state in states)
++    if not states or not all(
++            state is not None and (state < 0 or 0 < state < frame)
++            for state in states):
++        return False
++    return not (len(states) == 1 and _return_site_relocates_own_frame(
++        graph, ins, next(iter(states))))
+ 
+ 
+ def _has_unproven_nonlocal_return(graph: 'FunctionDecodeGraph') -> bool:
+diff --git a/tests/v2/test_outer_caller_exit_modes.py b/tests/v2/test_outer_caller_exit_modes.py
+index adfb011b..963c3843 100644
+--- a/tests/v2/test_outer_caller_exit_modes.py
++++ b/tests/v2/test_outer_caller_exit_modes.py
+@@ -50,3 +50,24 @@ def test_pha_tail_dispatch_consumes_synthetic_frame():
+ 
+ def test_literal_pha_is_still_an_unproven_return_frame():
+     assert exits([0xC2, 0x30, 0x48, 0xE2, 0x30, 0x60], 1, 1) is None
++
++
++# FF6 C2:5864, called behind two PEAs: LDA 1,S; STA 5,S; PLA; PLA; SEP #$20; RTS.
++RELOCATED = [0xA3, 0x01, 0x83, 0x05, 0x68, 0x68, 0xE2, 0x20, 0x60]
++
++
++def test_return_address_moved_over_dropped_arguments_is_an_ordinary_exit():
++    assert exits(RELOCATED, m=0, x=1) == {(1, 1)}
++
++
++def test_only_the_own_frame_in_the_slot_of_the_rts_counts():
++    for at, value in ((3, 0x03), (1, 0x03), (2, 0x85)):  # slot, source, STA dp
++        code = list(RELOCATED)
++        code[at] = value
++        assert exits(code, m=0, x=1) == set(), (at, value)
++
++
++def test_a_push_after_the_move_is_not_accepted():
++    # PHA would write below; the pops then take other bytes.
++    code = RELOCATED[:4] + [0x48, 0x68] + RELOCATED[4:]
++    assert exits(code, m=0, x=1) == set()
+-- 
+2.56.0.windows.3
+

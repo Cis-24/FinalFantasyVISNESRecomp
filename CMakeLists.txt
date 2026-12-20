@@ -41,6 +41,14 @@ set(SNESRECOMP_ENABLE_MODS ON CACHE BOOL
 # Must precede the include.
 set(SNESRECOMP_FRAME_HISTORY_SIZE 1200 CACHE STRING
     "Trace build: frames in the debug server's frame history (empty = 6000)")
+# The framework's build profile sets the optimization level, also against
+# CMAKE_BUILD_TYPE: "quick" (its default) is -O1, "release" is -O3. A Release
+# build is what players run, in the setup packs and in the launcher's Generate
+# & rebuild. Must precede the include.
+if(CMAKE_BUILD_TYPE STREQUAL "Release")
+    set(SNESRECOMP_BUILD_PROFILE release CACHE STRING
+        "quick: -O1 for development; release: -O3 for players")
+endif()
 include(${SNESRECOMP_ROOT}/runner/runner.cmake)
 
 add_executable(FinalFantasyViSNESRecomp

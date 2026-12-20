@@ -1,0 +1,12 @@
+# Generation recipe (snesrecomp/docs/GENERATION_RECIPES.md), read by tools/regen.sh and by the
+# launcher's Generate & rebuild.
+schema = 1
+identity_file = "rom_identity.txt"
+
+# Generated code keeps time like the interpreter (snesrecomp/docs/REGION_PACED_TIMING.md): every
+# bus access costs the speed of its region, every instruction is a boundary at which a frame ends
+# or an interrupt is taken, and code stopped there resumes compiled. FF6 paces battle animations
+# and sound commands on that time.
+instruction_blocks = true
+region_paced = true
+aot_resume = true

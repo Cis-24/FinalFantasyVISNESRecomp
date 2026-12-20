@@ -1,4 +1,4 @@
-/* Co-sim diagnostics only (build-cosim and the reference side, tools/ff6/cosim/cosim.sh): the
+/* Co-sim diagnostics only (build-cosim, tools/ff6/cosim/cosim.sh): the
  * SPC side of the APU at a frame cut, written the same way by both sides so that their states
  * can be compared where their SPC clocks are equal.
  *
@@ -8,8 +8,8 @@
  * ff6_apu_state_dump writes <dir>/apu_<cut>.bin for the cuts named by an environment variable
  * of the form "LO-HI:DIR" or "LO-HI/STEP:DIR": RAM (65536 bytes), DSP registers (128), then a, x, y, sp, pc low,
  * pc high, psw, cycles left, DSP phase, per timer cycles, divider, target, counter, enabled
- * (15), input ports (6), output ports (4). Callers: src/game_rtl.c (FF6_COSIM_APU_LOG,
- * FF6_COSIM_APU_DUMP), tools/ff6/cosim/ref_driver_ff6.patch (FF6_REF_APU_LOG, FF6_REF_APU_DUMP). */
+ * (15), input ports (6), output ports (4). Caller: src/game_rtl.c (FF6_COSIM_APU_LOG,
+ * FF6_COSIM_APU_DUMP). */
 #ifndef FF6_COSIM_APU_STATE_H
 #define FF6_COSIM_APU_STATE_H
 

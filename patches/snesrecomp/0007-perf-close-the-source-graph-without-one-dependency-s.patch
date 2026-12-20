@@ -1,0 +1,148 @@
+From 5f1eaec14e1eaa42448cdc089269f3c006524d15 Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Sun, 20 Dec 2026 01:59:04 +0100
+Subject: [PATCH] perf: close the source graph without one dependency set per
+ node
+
+build_source_graph kept the transitive closure of every node as its own
+set and grew all of them to a fixed point. In a game whose call graph is
+one large component that is quadratic in the program: FF6 (39,650 nodes)
+did not finish within eight minutes, and the closed span lists of the
+JSON would have taken gigabytes.
+
+Only the whole-image verdict is needed per node. It is now found by
+walking the dependency edges backwards from the whole-image nodes. The
+closed spans and their sources, which no generated code reads, are
+computed for one node on request (transitive_sources).
+---
+ docs/NATIVE_SOURCE_DEPENDENCIES.md |  7 +++-
+ recompiler/v2/source_graph.py      | 62 ++++++++++++++++++------------
+ tests/v2/test_source_provenance.py |  6 ++-
+ 3 files changed, 46 insertions(+), 29 deletions(-)
+
+diff --git a/docs/NATIVE_SOURCE_DEPENDENCIES.md b/docs/NATIVE_SOURCE_DEPENDENCIES.md
+index ff23c887..ba91d6ce 100644
+--- a/docs/NATIVE_SOURCE_DEPENDENCIES.md
++++ b/docs/NATIVE_SOURCE_DEPENDENCIES.md
+@@ -59,8 +59,11 @@ by a digest of an empty slice alone: later image growth may change its answer.
+ Length predicates retain their domain, threshold and answer. The original
+ cartridge length and a materialized analysis buffer are distinct domains.
+ 
+-The JSON includes own reads, direct dependencies and transitive dependencies
+-for inspection. The C data stores own spans and dependency indices, allowing
++The JSON includes own reads, direct dependencies and whether a node depends on
++the whole image through any chain of dependencies. `transitive_sources`
++(`recompiler/v2/source_graph.py`) lists one node's transitive spans and
++whole-image sources for inspection; stored for every node they grow with the
++square of the program. The C data stores own spans and dependency indices, allowing
+ a later plan-time evaluator to propagate invalidation without checking image
+ bytes at every guest call. Module constructors register pointers without
+ reading another constructor's initialized fields.
+diff --git a/recompiler/v2/source_graph.py b/recompiler/v2/source_graph.py
+index d1468e99..20ffd885 100644
+--- a/recompiler/v2/source_graph.py
++++ b/recompiler/v2/source_graph.py
+@@ -131,32 +131,31 @@ def build_source_graph(*, image, image_size, native, emitter_nodes, emitted,
+     for key, targets in tail_dependencies.items():
+         rows[key]["dependencies"] = sorted(set(rows[key]["dependencies"]) | targets)
+ 
+-    # This is generation-time closure, never a call-time check. Cycles close
+-    # the whole recursive/shared-tail component before digests are emitted.
+-    closure = {key: {key} for key in rows}
+-    changed = True
+-    while changed:
+-        changed = False
+-        for key, row in rows.items():
+-            before = len(closure[key])
+-            for dep in row["dependencies"]:
+-                closure[key].update(closure[dep])
+-            changed |= len(closure[key]) != before
++    # This is generation-time closure, never a call-time check. Only the
++    # whole-image verdict is closed here, by walking the dependency edges
++    # backwards from its sources. The closed spans of one node are the union
++    # over everything it reaches: in a game whose call graph is one large
++    # component (FF6: 39,650 nodes) that is most of the program for most
++    # nodes, so they are computed on request (transitive_sources).
++    consumers = defaultdict(list)
+     for key, row in rows.items():
+-        dependencies = closure[key]
+-        row["ranges"] = merged_ranges(span for dep in dependencies for span in rows[dep]["own_ranges"])
+-        row["effective_whole_image"] = any(rows[dep]["whole_image"] for dep in dependencies)
+-        row["whole_image_sources"] = sorted(dep for dep in dependencies if rows[dep]["whole_image"])
+-        row["own_range_digests"] = [
+-            hashlib.sha256(raw[offset:offset + length]).hexdigest()
+-            for offset, length in row["own_ranges"]
+-        ]
+-        row["range_digests"] = [
+-            {"offset": offset, "length": length,
+-             "available": max(0, min(length, image_size - offset)),
+-             "sha256": hashlib.sha256(raw[offset:offset + length]).hexdigest()}
+-            for offset, length in row["ranges"]
+-        ]
++        for dep in row["dependencies"]:
++            consumers[dep].append(key)
++    pending = [key for key, row in rows.items() if row["whole_image"]]
++    effective = set(pending)
++    while pending:
++        for key in consumers[pending.pop()]:
++            if key not in effective:
++                effective.add(key)
++                pending.append(key)
++    digests = {}
++    for key, row in rows.items():
++        row["effective_whole_image"] = key in effective
++        row["own_range_digests"] = []
++        for offset, length in row["own_ranges"]:
++            if (offset, length) not in digests:
++                digests[offset, length] = hashlib.sha256(raw[offset:offset + length]).hexdigest()
++            row["own_range_digests"].append(digests[offset, length])
+     result = {
+         "format_version": 1, "design": native["design"],
+         "module_id": module_id, "module_prefix": module_prefix or "",
+@@ -170,6 +169,19 @@ def build_source_graph(*, image, image_size, native, emitter_nodes, emitted,
+     return result
+ 
+ 
++def transitive_sources(rows, key):
++    """The spans `key` depends on through any chain of dependencies, merged,
++    and the nodes among them that depend on the whole image."""
++    reached, pending = {key}, [key]
++    while pending:
++        for dep in rows[pending.pop()]["dependencies"]:
++            if dep not in reached:
++                reached.add(dep)
++                pending.append(dep)
++    return (merged_ranges(span for dep in reached for span in rows[dep]["own_ranges"]),
++            sorted(dep for dep in reached if rows[dep]["whole_image"]))
++
++
+ def finalize_source_metadata(directory, image):
+     """Certify what postprocessing actually hands to the compiler.
+ 
+diff --git a/tests/v2/test_source_provenance.py b/tests/v2/test_source_provenance.py
+index c7dbede2..8a52c171 100644
+--- a/tests/v2/test_source_provenance.py
++++ b/tests/v2/test_source_provenance.py
+@@ -14,7 +14,8 @@ from test_inline_dispatch_table_parity import SHORT_HELPER
+ from v2_analyze import _load_cfgs, build_manifest_native
+ from v2.program_emit import emit_program
+ from v2.program_analysis import VariantKey
+-from v2.source_graph import build_source_graph, finalize_source_metadata
++from v2.source_graph import (
++    build_source_graph, finalize_source_metadata, transitive_sources)
+ from v2.translation_units import _TOP_LEVEL_CPU_FN_RE
+ from v2 import codegen
+ 
+@@ -96,7 +97,8 @@ def check_mutation(before, after, offsets, *, region_paced=True):
+     invalidated = {
+         key for key, row in graph['nodes'].items()
+         if row['effective_whole_image'] or any(
+-            start <= offset < start + length for start, length in row['ranges'] for offset in offsets)
++            start <= offset < start + length
++            for start, length in transitive_sources(graph['nodes'], key)[0] for offset in offsets)
+     }
+     missing = changed - invalidated
+     # Losing discovery is not changing a compiled body. Independently root
+-- 
+2.56.0.windows.3
+

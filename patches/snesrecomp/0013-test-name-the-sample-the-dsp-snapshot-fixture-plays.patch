@@ -1,0 +1,28 @@
+From 629fec6b01ab7a95058669b03540c0558c147fa0 Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Sun, 20 Dec 2026 16:16:15 +0100
+Subject: [PATCH] test: name the sample the dsp snapshot fixture plays
+
+The fixture keyed voices 0 and 1 on without writing SRCN and relied on
+0 after reset. The register file powers on with snes9x's values now, so
+the per-clock renderer looked up another directory entry and changing
+the BRR byte of entry 0 could not change the output.
+---
+ tests/audio/dsp_clock_snapshot_test.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/tests/audio/dsp_clock_snapshot_test.c b/tests/audio/dsp_clock_snapshot_test.c
+index a3956824..cecf7bd8 100644
+--- a/tests/audio/dsp_clock_snapshot_test.c
++++ b/tests/audio/dsp_clock_snapshot_test.c
+@@ -332,6 +332,7 @@ static void fallback_snapshot(Dsp *dsp, uint8_t *ram) {
+   for (unsigned v = 0; v < 2; ++v) {
+     dsp_write(dsp, v * 16, 127); dsp_write(dsp, v * 16 + 1, 127);
+     dsp_write(dsp, v * 16 + 3, 0x10); dsp_write(dsp, v * 16 + 7, 0x7f);
++    dsp_write(dsp, v * 16 + 4, 0); /* SRCN is undefined at power-on */
+     dsp_write(dsp, v * 16 + 5, 0); /* live GAIN source */
+   }
+   dsp_write(dsp, 0x20, 16); dsp_write(dsp, 0x21, 16);
+-- 
+2.56.0.windows.3
+

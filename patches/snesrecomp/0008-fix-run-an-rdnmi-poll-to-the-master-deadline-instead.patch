@@ -1,0 +1,85 @@
+From 5f95ac97bb098a831d1d7fde7a07f9a292d17e7b Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Sun, 20 Dec 2026 02:00:00 +0100
+Subject: [PATCH] fix: run an rdnmi poll to the master deadline instead of
+ parking it
+
+RDNMI rises at V=225, a moment before the CPU takes the NMI. A guest
+that polls $4210 while its handler acknowledges RDNMI first thing sees
+the flag only if the poll reads in that window. FF6's `lda $4210 / bpl`
+after a sound command (EventCmd_f0/ef/f1) waits for exactly this.
+
+The quiescent detector parked such a poll at a fixed place in the loop,
+so the resumed poll met V=225 at the same instruction in every field and
+could miss the window for good. Under a master deadline the read now
+counts as live and the loop runs on in step with the clock, as on
+hardware. Hosts without a deadline still get the yield.
+---
+ runner/src/snes/interp_bridge.c | 10 ++++++++++
+ tests/interp816/bridge_test.c   | 22 ++++++++++++++++++++++
+ 2 files changed, 32 insertions(+)
+
+diff --git a/runner/src/snes/interp_bridge.c b/runner/src/snes/interp_bridge.c
+index d6a147f5..41f873c9 100644
+--- a/runner/src/snes/interp_bridge.c
++++ b/runner/src/snes/interp_bridge.c
+@@ -447,6 +447,7 @@ static int bridge_idle_replay_allowed(const Interp816 *in, long period) {
+     return 1;
+ }
+ 
++static uint64_t s_lle_master_deadline;
+ static int bridge_continuous_read(uint32_t adr) {
+     uint8_t bank=(uint8_t)(adr>>16); uint16_t a=(uint16_t)adr;
+     if (!(bank<=0x3f || (bank>=0x80 && bank<=0xbf))) {
+@@ -468,6 +469,15 @@ static int bridge_continuous_read(uint32_t adr) {
+     if (a>=0x2134 && a<0x2180) return 1;       /* PPU counters + APU ports */
+     if (a>=0x3000 && a<0x3300) return 1;       /* GSU registers/cache */
+     if (a==0x4016 || a==0x4017 || a==0x4212) return 1;
++    /* RDNMI rises at V=225, a moment before the CPU takes the NMI. A guest
++     * whose handler acknowledges RDNMI first thing sees the flag only if its
++     * poll reads in that window: FF6's `lda $4210 / bpl` after a sound command
++     * (EventCmd_f0/ef/f1) waits for exactly this. Where in the loop V=225
++     * finds it decides that, so under a master deadline the poll runs on to
++     * the field's end instead of being parked at a fixed place in the loop,
++     * which can miss the window in every field. A host without a deadline
++     * still gets the yield it delivers its NMI on. */
++    if (a==0x4210) return s_lle_master_deadline != 0;
+     return 0;
+ }
+ 
+diff --git a/tests/interp816/bridge_test.c b/tests/interp816/bridge_test.c
+index 0152b157..49d1ed39 100644
+--- a/tests/interp816/bridge_test.c
++++ b/tests/interp816/bridge_test.c
+@@ -2434,6 +2434,28 @@ int main(int argc, char **argv) {
+               cases[k].what, r.steps, cases[k].expect);
+       }
+     }
++    /* S19b: an RDNMI poll. The flag rises at V=225, moments before the NMI whose
++     * handler clears it, so a host that runs to a master deadline needs the
++     * poll to arrive there in step with the clock. Parked by the detector it
++     * would resume at a fixed place of the loop in every field, possibly past
++     * the read. Without a deadline the poll still yields as a wait. */
++    printf("[S19b] RDNMI poll: runs to the deadline, yields without one\n");
++    { static const uint8_t poll[] = {0xAD,0x10,0x42, 0x10,0xFB};  /* LDA $4210 / BPL -5 */
++      const S19Run r = s19_run(poll, sizeof poll, 0);
++      printf("    deadline: rc=%d site=%d steps=%u resume=$%06X\n",
++             r.rc, r.site, r.steps, (unsigned)r.resume);
++      CHECK(r.site == INTERP_RESUME_SITE_DEADLINE, "RDNMI poll parked under a deadline: site=%d", r.site);
++      memset(RAM, 0, MEMSZ); init_cpu();
++      g_c.emulation = 0; cpu_mirrors_to_p(&g_c);
++      load(0x8A00, poll, sizeof poll);
++      interp_bridge_reset_dynamic_cache();
++      interp_bridge_set_master_deadline(0);
++      (void)interp_bridge_lle_took_quiescent();
++      const int rc = interp_bridge_run_until_quiescent(&g_c, 0x008A00);
++      const int quiescent = interp_bridge_lle_took_quiescent();
++      printf("    no deadline: rc=%d quiescent=%d\n", rc, quiescent);
++      CHECK(rc == 1 && quiescent == 1, "RDNMI poll without a deadline: rc=%d quiescent=%d", rc, quiescent);
++    }
+     /* S20: refresh tax owed at the compiled -> interpreted handover. Generated
+      * code settles the tax per block (WatchdogCheck) and the interpreter after
+      * each opcode, so clocks a compiled body charged after its last block
+-- 
+2.56.0.windows.3
+
