@@ -272,9 +272,10 @@ Never synthesise a result to get past uncovered code, and never edit
 | `validation/` | Input routes, expected results, masks and the miss allowlist |
 | `docs/` | Development log (`docs/STATUS.md`) and notes |
 | `patches/snesrecomp/` | Framework fixes carried by the submodule fork |
-| `scripts/` | `package_release.sh`, the player-facing zip |
+| `scripts/` | `package_release.sh`, the player-facing zip; `toolchain_pin.sh`, the toolchain check of a release run |
 | `mods/preloaded/` | Reviewed, default-disabled mod packages shipped with a build (none yet) |
 | `framework_pins.txt` | Exact framework commits this project builds against |
+| `toolchain_pins.txt` | Toolchain release and pack digests that a release is built with |
 
 ## Multiplayer
 

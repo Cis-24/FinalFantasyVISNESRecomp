@@ -1,0 +1,146 @@
+# r07: the world map on foot (PLAN phase 9): both worlds, the chocobo stable and back, the menu, the
+# change between the worlds and a random battle. Entry as in r03; the story reaches the world map only after Narshe,
+# so the party goes there by poke: $1F60/1 position in tiles, $1F64 map (0 or 1), $11FA vehicle (0 = on foot),
+# $84 = 1 makes the field loop load the map, which calls the world module for maps 0 and 1 (field/reset.asm).
+# $1EB9 bit 5 keeps random battles away except for the one that is wanted (world/move.asm MovePlayer).
+# Keys: $20 == 3 the world module runs on foot, $23 == $0F the fade in is over, $E0/$E2 position in tiles.
+# $7E:B850 grows by $10 in every pass of the world main loop (water animation, 16 passes per row of a tile);
+# the dumps wait for $80, so both sides have the same phase of the water tiles and their palette.
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+# Set $45/$46 equal on both sides, see r10.
+# Same phase of the field animation, whose counters stand still while the world module runs
+until 106A == 21 60
+poke 10D1 0000
+poke 0045 0000
+# World of Balance, on foot, south of the chocobo stable
+# No random battles
+poke 1EB9 20
+poke 1F60 3658
+poke 11FA 00
+poke 1F64 0000
+poke 0084 01
+wait 2
+until 0020 == 03 900
+until 0023 == 0F 900
+wait 8
+until B850 == 80 60
+dump wob_start
+# West: the coast stops the party at x = 51, the position must not change any more
+press left 80
+wait 20
+until B850 == 80 60
+dump wob_coast
+press right 40
+until 00E0 == 36 120
+wait 20
+# Start hides the minimap and shows it again
+press start 2
+wait 30
+until B850 == 80 60
+dump wob_nomap
+press start 2
+wait 30
+until B850 == 80 60
+dump wob_map
+# North into the forest: the lower half of the figure is drawn transparent
+press up 20
+until 00E2 == 56 120
+wait 20
+until B850 == 80 60
+dump wob_forest
+# The stable at (54,85), map $00E: entrance with bit $0200, which stores the world position as parent map
+press up 2
+until16 0082 == 000E 600
+until 0084 == 00 600
+wait 20
+until 0047 == 60 400
+poke 10D1 0000
+poke 053B 00
+wait 9
+dump stable_in
+# Out again: long trigger with target $1FF (LoadParentMap), back to the stored position
+press down 40
+until 0020 == 03 900
+until 0023 == 0F 900
+wait 8
+until B850 == 80 60
+dump wob_back
+# The menu and back: the world module loads its map again (ReloadMap)
+press x 2
+until 0026 == 05 300
+wait 60
+press b 2
+until 0020 == 03 900
+until 0023 == 0F 900
+wait 8
+until B850 == 80 60
+dump wob_menu
+# World change, as CheckEntrance sets it up: destination $1C, map $F4, event $EA, vehicle $F1
+poke 001C 70A7
+poke 00F4 0100
+poke 00F1 00
+poke 00EA 0000CA
+poke 0019 01
+until 1F64 == 01 900
+until 0023 == 00 900
+until 0023 == 0F 900
+wait 8
+until B850 == 80 60
+dump wor_start
+# North, east and south in the World of Ruin
+press up 2
+wait 30
+until B850 == 80 60
+dump wor_up
+press right 90
+wait 30
+until B850 == 80 60
+dump wor_right
+press down 60
+wait 30
+until B850 == 80 60
+dump wor_down
+# Random battle from the world map: random numbers and the step counter set, then one step to the right
+poke 1EB9 00
+poke 1FA1 00000000
+poke 1F6E 00FF
+press right 2
+until 7BCB == 00 3000
+until 7BC2 == 05 3000
+# The party runs: no monster gets a turn (ATB gauges $3220 held at 0), run difficulty $3A3B 0, L and R held
+forcepoke 3220 000000000000000000000000
+poke 3A3B 00
+press l+r 400
+until 0020 == 03 1800
+until 0023 == 0F 900
+poke 1EB9 20
+wait 8
+until B850 == 80 60
+dump wor_battle
+quit
