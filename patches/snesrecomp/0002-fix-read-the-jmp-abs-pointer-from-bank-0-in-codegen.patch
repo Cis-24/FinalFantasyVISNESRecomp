@@ -1,7 +1,7 @@
-From 0e747f99fc55c4027a5daf10b306beac8d4922ac Mon Sep 17 00:00:00 2001
+From cc144ee7e8cad8f22c37e054bc77a738c648380a Mon Sep 17 00:00:00 2001
 From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
 Date: Fri, 30 Oct 2026 00:01:52 +0100
-Subject: [PATCH 02/10] fix: read the jmp (abs) pointer from bank 0 in codegen
+Subject: [PATCH] fix: read the jmp (abs) pointer from bank 0 in codegen
 
 Opcode $6C fetches its 16-bit pointer from 00:abs; only the jump target
 lands in PB. _emit_indirect_dispatch read the pointer from PB:abs in two
@@ -29,10 +29,10 @@ _live_indirect_target_expr were already correct.
  create mode 100644 tests/v2/test_jmp_abs_pointer_bank.py
 
 diff --git a/recompiler/v2/codegen.py b/recompiler/v2/codegen.py
-index 163ba5a..6690d71 100644
+index b607eaa8..d71e9211 100644
 --- a/recompiler/v2/codegen.py
 +++ b/recompiler/v2/codegen.py
-@@ -1533,8 +1533,9 @@ def _emit_indirect_dispatch(insn) -> List[str]:
+@@ -1577,8 +1577,9 @@ def _emit_indirect_dispatch(insn) -> List[str]:
                  f"(uint16)(cpu->D + 0x{ptr:04x})) + 1u);"
                  "  /* PEI(dp); RTS consumes target-1 as an internal goto */")
          else:
@@ -43,7 +43,7 @@ index 163ba5a..6690d71 100644
                  "  /* absolute indirect dispatch: switch on the loaded pointer */")
          lines.append("  switch (_target) {")
          seen_cases = set()
-@@ -1631,8 +1632,9 @@ def _emit_indirect_dispatch(insn) -> List[str]:
+@@ -1675,8 +1676,9 @@ def _emit_indirect_dispatch(insn) -> List[str]:
                  "  uint16 _target = cpu_read16(cpu, cpu->PB, _ptr);"
                  "  /* switch on the loaded pointer */")
          else:
@@ -55,7 +55,7 @@ index 163ba5a..6690d71 100644
              )
          if is_rts_stack_dispatch:
 diff --git a/tests/v2/test_indirect_dispatch_parallel_tables.py b/tests/v2/test_indirect_dispatch_parallel_tables.py
-index 49eb43a..ed64456 100644
+index 49eb43a2..ed644565 100644
 --- a/tests/v2/test_indirect_dispatch_parallel_tables.py
 +++ b/tests/v2/test_indirect_dispatch_parallel_tables.py
 @@ -140,7 +140,7 @@ def test_absolute_indirect_dispatch_switches_on_loaded_pointer():
@@ -69,7 +69,7 @@ index 49eb43a..ed64456 100644
      assert 'case 0x9100:' in src
 diff --git a/tests/v2/test_jmp_abs_pointer_bank.py b/tests/v2/test_jmp_abs_pointer_bank.py
 new file mode 100644
-index 0000000..b73d296
+index 00000000..b73d2967
 --- /dev/null
 +++ b/tests/v2/test_jmp_abs_pointer_bank.py
 @@ -0,0 +1,109 @@
@@ -183,7 +183,7 @@ index 0000000..b73d296
 +    assert 'case 0x8020: goto L_8020_M1X1;' in src
 +    assert 'case 0x8029: goto L_8029_M1X1;' in src
 diff --git a/tests/v2/test_local_stride_runway_dispatch.py b/tests/v2/test_local_stride_runway_dispatch.py
-index 5f6c5bb..e23dd1e 100644
+index 5f6c5bb9..e23dd1eb 100644
 --- a/tests/v2/test_local_stride_runway_dispatch.py
 +++ b/tests/v2/test_local_stride_runway_dispatch.py
 @@ -60,7 +60,7 @@ def test_codegen_emits_local_gotos_not_handler_calls():

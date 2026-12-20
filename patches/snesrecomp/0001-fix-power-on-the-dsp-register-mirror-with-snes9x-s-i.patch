@@ -1,8 +1,8 @@
-From 0df8f701976b046f239f2f8e28a61e676fcad12a Mon Sep 17 00:00:00 2001
+From bb63cfe4cb43e4c6a90853991a8c432a1df4d43d Mon Sep 17 00:00:00 2001
 From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
 Date: Thu, 29 Oct 2026 22:31:25 +0100
-Subject: [PATCH 01/10] fix: power on the dsp register mirror with snes9x's
- initial values
+Subject: [PATCH] fix: power on the dsp register mirror with snes9x's initial
+ values
 
 The S-DSP register file reads back undefined values after power-on.
 dsp_reset zeroed it, so a driver that reads a register before writing
@@ -25,10 +25,10 @@ this core keeps pitchCounter across key-on where snes9x resets it.
  1 file changed, 27 insertions(+), 2 deletions(-)
 
 diff --git a/runner/src/snes/dsp.c b/runner/src/snes/dsp.c
-index 62f11be..c33b90d 100644
+index 22ef8b95..59b9dcf0 100644
 --- a/runner/src/snes/dsp.c
 +++ b/runner/src/snes/dsp.c
-@@ -57,6 +57,23 @@ const uint16_t gaussValues[512] = {
+@@ -147,6 +147,23 @@ const uint16_t gaussValues[512] = {
    0x513, 0x514, 0x514, 0x515, 0x516, 0x516, 0x517, 0x517, 0x517, 0x518, 0x518, 0x518, 0x518, 0x518, 0x519, 0x519
  };
  
@@ -50,11 +50,11 @@ index 62f11be..c33b90d 100644
 +};
 +
  static void dsp_cycleChannel(Dsp* dsp, int ch);
- static void dsp_handleEcho(Dsp* dsp, int* outputL, int* outputR, bool audit);
- static void dsp_handleGain(Dsp* dsp, int ch, bool liveGain);
-@@ -144,8 +161,16 @@ void dsp_reset(Dsp* dsp) {
+ static void dsp_handleEcho(Dsp* dsp, int* outputL, int* outputR, bool audit,
+                            int inL, int inR);
+@@ -277,8 +294,16 @@ void dsp_reset(Dsp* dsp) {
      filter->voices = (uint8_t)~voices;
-     (void)dsp_set_output_voices(dsp, voices);
+     (void)dsp_set_output_voices_owned(dsp, voices, owner);
    }
 -  memset(dsp->ram, 0, sizeof(dsp->ram));
 -  dsp->ram[0x7c] = 0xff; // set ENDx

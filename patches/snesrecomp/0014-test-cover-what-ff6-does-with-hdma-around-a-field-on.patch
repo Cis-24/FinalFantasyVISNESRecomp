@@ -1,0 +1,197 @@
+From bcdcaf14f57e1a2f1a19a6920878713c85ff9116 Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Sun, 20 Dec 2026 16:18:15 +0100
+Subject: [PATCH] test: cover what ff6 does with hdma around a field on the
+ real beam
+
+Arming a channel in vblank and disarming it near the bottom, reusing it
+for a VRAM upload on the same lines, registers that only HDMA writes,
+and a write on the last drawn line. Each was a fault while HDMA ran in
+the render walk.
+---
+ tests/dma/beam_field_test.c | 150 ++++++++++++++++++++++++++++++++++++
+ tests/run_c_tests.sh        |  11 +++
+ 2 files changed, 161 insertions(+)
+ create mode 100644 tests/dma/beam_field_test.c
+
+diff --git a/tests/dma/beam_field_test.c b/tests/dma/beam_field_test.c
+new file mode 100644
+index 00000000..50818439
+--- /dev/null
++++ b/tests/dma/beam_field_test.c
+@@ -0,0 +1,150 @@
++/* What FF6 does with HDMA around a field, on the real beam, DMA unit, PPU and
++ * picture journal (snes.c, dma.c, ppu.c, the driver's draw path); the CPU is a
++ * list of register writes at beam positions. Every case once failed under a
++ * driver that ran HDMA in its render walk:
++ *
++ *  - a table's first entry shows on lines 1..N, also when a vblank write arms
++ *    the channel and a raster IRQ near the bottom switches it off again;
++ *  - a channel that the IRQ reuses for a VRAM upload does not change the
++ *    picture of the lines above, and drawing uploads nothing;
++ *  - a register that only HDMA writes keeps its last value in later fields;
++ *  - a write on the last drawn line shows from the next field on. */
++#define SNES_TEST_PICTURE_NO_MAIN 1
++#include "frame_render_hdma_test.c"
++#include "../../runner/src/beam_frame_driver.c"
++
++static uint8_t line_wh0[225];
++static void observe_line(const Ppu *ppu, unsigned line, void *ctx) {
++  (void)ctx;
++  line_wh0[line] = ppu->window1left;
++}
++
++static int failures;
++static void expect(bool ok, const char *what) {
++  if (!ok) { fprintf(stderr, "FAIL: %s\n", what); ++failures; }
++}
++
++/* Hardware time up to line `v`, clock `h`; the beam always moves forward. */
++static void beam_to(unsigned v, unsigned h) {
++  Snes *s = g_snes;
++  uint32_t lines = (v + 262u - s->vPos) % 262u;
++  if (lines == 0 && h < s->hPos) lines = 262u;
++  park(lines * 1364u + h - s->hPos);
++  if (s->vPos != v || s->hPos != h) fprintf(stderr, "beam at V=%u H=%u, wanted V=%u H=%u\n", s->vPos, s->hPos, v, h);
++  REQUIRE(s->vPos == v && s->hPos == h);
++}
++
++static void write_reg(unsigned v, uint16_t reg, uint8_t val) {
++  beam_to(v, 100);
++  if (reg < 0x2200) snes_writeBBus(g_snes, (uint8_t)reg, val);
++  else if (reg >= 0x4300) dma_write(g_snes->dma, reg, val);
++  else snes_writeReg(g_snes, reg, val);
++}
++
++/* Runs the field out to V=225 and draws it. */
++static void end_field(void) {
++  beam_to(225, 0);
++  memset(line_wh0, 0, sizeof line_wh0);
++  snes_beam_frame_driver_draw_ppu_frame_observed(observe_line, NULL);
++  REQUIRE(!g_fail);
++}
++
++static void begin(Snes *s, const uint8_t *table, size_t size) {
++  Dma *dma = s->dma;
++  memset(s, 0, sizeof *s);
++  s->ppu = &p; s->ram = ram; s->dma = dma;
++  memset(&g_cpu, 0, sizeof g_cpu);
++  g_snesrecomp_last_hdmaen = 0;
++  dma_reset(dma); ppu_reset(&p); ppu_rasterReset();
++  p.renderBuffer = (uint8_t *)pixels; p.renderPitch = 256 * 4;
++  p.renderFlags = kPpuRenderFlags_NewRenderer;
++  ppu_write(&p, 0x26, 0xff);
++  s->vPos = 225;
++  snes_set_hdma_beam_enabled(s, true);
++  snes_set_ppu_beam_enabled(s, true);
++  memcpy(ram + 0x100, table, size);
++  channel(0, 0, 0x100, 0x26);
++  ppu_rasterBeginPicture(&p);
++}
++
++/* Two lines of $11 without repeat, then one of $22. */
++static const uint8_t kStep[] = {0x02, 0x11, 0x01, 0x22, 0x00};
++/* Two lines in repeat mode: $33, then $44. */
++static const uint8_t kRepeat[] = {0x82, 0x33, 0x44, 0x00};
++
++int main(void) {
++  Snes s = {0};
++  g_snes = &s; g_ppu = &p;
++  s.dma = dma_init(&s);
++  REQUIRE(s.dma);
++  snes_set_master_clock_charge_hook(charge_cpu);
++
++  /* FF6's frame: NMI arms the channel, the raster IRQ at V=215 disarms it. */
++  begin(&s, kStep, sizeof kStep);
++  for (int field = 0; field < 3; ++field) {
++    write_reg(230, 0x420c, 1);
++    write_reg(215, 0x420c, 0);
++    end_field();
++    expect(line_wh0[1] == 0x11 && line_wh0[2] == 0x11, "step table: lines 1 and 2 have the first entry");
++    expect(line_wh0[3] == 0x22 && line_wh0[224] == 0x22, "step table: the second entry from line 3 on");
++  }
++  begin(&s, kRepeat, sizeof kRepeat);
++  write_reg(230, 0x420c, 1);
++  end_field();
++  expect(line_wh0[1] == 0x33 && line_wh0[2] == 0x44, "repeat table: one byte a line from line 1");
++
++  /* The IRQ reuses the channel: general DMA of 32 bytes to the VRAM port. */
++  begin(&s, kStep, sizeof kStep);
++  for (int field = 0; field < 3; ++field) {
++    write_reg(230, 0x4300, 0x00); write_reg(230, 0x4301, 0x26);
++    write_reg(230, 0x4302, 0x00); write_reg(230, 0x4303, 0x01);
++    write_reg(231, 0x420c, 1);
++    write_reg(215, 0x420c, 0);
++    write_reg(215, 0x2100, 0x80);
++    write_reg(215, 0x2115, 0x80);
++    write_reg(215, 0x2116, 0x00); write_reg(215, 0x2117, 0x10);
++    write_reg(215, 0x4300, 0x01); write_reg(215, 0x4301, 0x18);
++    write_reg(215, 0x4302, 0x00); write_reg(215, 0x4303, 0x02);
++    write_reg(215, 0x4305, 32); write_reg(215, 0x4306, 0);
++    const uint32_t before = p.vramWriteCount;
++    write_reg(215, 0x420b, 1);
++    beam_to(225, 0);
++    const uint32_t uploaded = p.vramWriteCount - before;
++    write_reg(225, 0x2100, 0x0f);
++    const uint32_t count = p.vramWriteCount;
++    final_dma = *s.dma;
++    memset(line_wh0, 0, sizeof line_wh0);
++    snes_beam_frame_driver_draw_ppu_frame_observed(observe_line, NULL);
++    expect(uploaded == 32, "reused channel: the upload itself runs");
++    expect(line_wh0[1] == 0x11 && line_wh0[3] == 0x22, "reused channel: the lines above keep their table");
++    expect(p.vramWriteCount == count, "reused channel: drawing uploads nothing");
++    expect(!memcmp(s.dma, &final_dma, sizeof final_dma), "reused channel: drawing leaves the channels alone");
++  }
++
++  /* FF6's main menu drives a register by HDMA and then switches the channel
++   * off; nobody writes the register again. */
++  begin(&s, kStep, sizeof kStep);
++  write_reg(230, 0x420c, 1);
++  end_field();
++  write_reg(230, 0x420c, 0);
++  for (int field = 0; field < 4; ++field) {
++    end_field();
++    expect(line_wh0[1] == 0x22 && line_wh0[224] == 0x22, "hdma only: later fields keep the last value");
++    expect(p.window1left == 0x22, "hdma only: so does the register file");
++    beam_to(226, 0);
++  }
++
++  /* FF6's menu sets BG1SC on line 224. */
++  begin(&s, kStep, sizeof kStep);
++  write_reg(224, 0x2126, 0x44);
++  end_field();
++  expect(line_wh0[224] == 0xff && p.window1left == 0x44, "line 224: shows after the last drawn line");
++  beam_to(226, 0);
++  end_field();
++  expect(line_wh0[1] == 0x44 && line_wh0[224] == 0x44 && p.window1left == 0x44, "line 224: the next field starts with it");
++
++  dma_free(s.dma);
++  if (failures) { fprintf(stderr, "%d check(s) failed\n", failures); return 1; }
++  puts("beam_field_test: PASS");
++  return 0;
++}
+diff --git a/tests/run_c_tests.sh b/tests/run_c_tests.sh
+index 042f2c23..65733bd1 100644
+--- a/tests/run_c_tests.sh
++++ b/tests/run_c_tests.sh
+@@ -296,6 +296,17 @@ echo "=== live HDMA CPU stalls and mid-field channel/table changes ==="
+     $GC_SECTIONS_LINKER -o "$OUT/hdma_cpu_stall_test"
+ "$OUT/hdma_cpu_stall_test"
+ 
++echo "=== HDMA around a field: arming, reused channels, values that stay ==="
++# LTO drops the driver's CPU half, whose bridge is not linked here.
++"$CC" -std=c11 -O1 -DSNESRECOMP_REVERSE_DEBUG=0 -flto -fwhole-program \
++    -I "$ROOT/tests/dma" -I "$ROOT/runner/src" -I "$ROOT/runner/src/snes" \
++    "$ROOT/tests/dma/beam_field_test.c" \
++    "$ROOT/runner/src/snes/dma.c" "$ROOT/runner/src/snes/snes.c" \
++    "$ROOT/runner/src/snes/sdd1.c" "$ROOT/runner/src/snes/ppu.c" \
++    "$ROOT/runner/src/snes/hd_jobs.c" "$ROOT/runner/src/execution_mode.c" \
++    "$ROOT/runner/src/snes/ppu_legacy.c" -lm -o "$OUT/beam_field_test"
++"$OUT/beam_field_test"
++
+ echo "=== multiply/divide latency at the access clock ==="
+ "$CC" -std=c11 -Wall -Wextra -O1 -DSNESRECOMP_REVERSE_DEBUG=0 \
+     -ffunction-sections -fdata-sections \
+-- 
+2.56.0.windows.3
+

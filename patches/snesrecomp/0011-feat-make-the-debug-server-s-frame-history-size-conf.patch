@@ -1,0 +1,131 @@
+From b05d601edd8d22fd94963eeb5ef9eff235c7f7aa Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Sun, 20 Dec 2026 02:02:30 +0100
+Subject: [PATCH] feat: make the debug server's frame history size configurable
+
+The history is static storage of about 200 KB a frame. At 6000 frames
+it takes 1.2 GB of the image, and with the trace rings a Windows trace
+build passed the 2 GB image limit and did not start. The CMake cache
+variable SNESRECOMP_FRAME_HISTORY_SIZE sets it; empty keeps 6000.
+---
+ cmake/SnesDiagnostics.cmake                   | 17 ++++++++
+ runner/src/debug_server.c                     | 14 ++++++-
+ tests/debug_server/frame_history_size_test.sh | 40 +++++++++++++++++++
+ tests/run_c_tests.sh                          |  3 ++
+ 4 files changed, 73 insertions(+), 1 deletion(-)
+ create mode 100644 tests/debug_server/frame_history_size_test.sh
+
+diff --git a/cmake/SnesDiagnostics.cmake b/cmake/SnesDiagnostics.cmake
+index 6a38b177..0bceaf6d 100644
+--- a/cmake/SnesDiagnostics.cmake
++++ b/cmake/SnesDiagnostics.cmake
+@@ -54,3 +54,20 @@ set_property(SOURCE
+     "${SNESRECOMP_RUNNER_ROOT}/src/snes/superfx.c"
+     APPEND PROPERTY COMPILE_DEFINITIONS
+     SNESRECOMP_PRIVATE_REVIEW=$<BOOL:${SNESRECOMP_PRIVATE_REVIEW}>)
++
++# Frames kept by the debug server's frame history (debug_server.c). Each record
++# holds a WRAM and VRAM copy (about 200 KB) in static storage, so the default of
++# 6000 frames is 1.2 GB of image; with the trace rings a Windows trace build
++# passed the 2 GB image limit and did not start. Empty keeps the default.
++set(SNESRECOMP_FRAME_HISTORY_SIZE "" CACHE STRING
++    "Trace build: frames in the debug server's frame history (empty = 6000)")
++if(NOT SNESRECOMP_FRAME_HISTORY_SIZE STREQUAL "")
++    if(NOT SNESRECOMP_FRAME_HISTORY_SIZE MATCHES "^[1-9][0-9]*$")
++        message(FATAL_ERROR
++            "SNESRECOMP_FRAME_HISTORY_SIZE must be a positive integer, "
++            "got '${SNESRECOMP_FRAME_HISTORY_SIZE}'")
++    endif()
++    set_property(SOURCE "${SNESRECOMP_RUNNER_ROOT}/src/debug_server.c"
++        APPEND PROPERTY COMPILE_DEFINITIONS
++        SNESRECOMP_FRAME_HISTORY_SIZE=${SNESRECOMP_FRAME_HISTORY_SIZE})
++endif()
+diff --git a/runner/src/debug_server.c b/runner/src/debug_server.c
+index 1cd56bd7..a60688ea 100644
+--- a/runner/src/debug_server.c
++++ b/runner/src/debug_server.c
+@@ -1418,8 +1418,20 @@ void debug_server_profile_latch(int frame_num) {
+ // smaller big-state ring). The small-state ring still holds ~100s
+ // of every-frame CPU/PPU/DMA/CGRAM/OAM/zeropage/wram_1000 without
+ // the 196KB/frame adds.
++//
++// The ring is static, so it counts toward the executable image. With the
++// trace rings a Windows image passed the 2 GB limit at 6000 frames and no
++// longer loaded ("not a valid Win32 application"). A game sets a smaller ring
++// with the CMake cache variable SNESRECOMP_FRAME_HISTORY_SIZE
++// (cmake/SnesDiagnostics.cmake), which defines the macro of the same name.
+ #if SNESRECOMP_TRACE
+-#define FRAME_HISTORY_SIZE 6000
++#ifndef SNESRECOMP_FRAME_HISTORY_SIZE
++#define SNESRECOMP_FRAME_HISTORY_SIZE 6000
++#endif
++#if SNESRECOMP_FRAME_HISTORY_SIZE < 1
++#error "SNESRECOMP_FRAME_HISTORY_SIZE must be at least 1"
++#endif
++#define FRAME_HISTORY_SIZE SNESRECOMP_FRAME_HISTORY_SIZE
+ #else
+ /* Existing history command implementations can compile with the gameplay
+  * server, but no full-state history is allocated or recorded in that build. */
+diff --git a/tests/debug_server/frame_history_size_test.sh b/tests/debug_server/frame_history_size_test.sh
+new file mode 100644
+index 00000000..0696737b
+--- /dev/null
++++ b/tests/debug_server/frame_history_size_test.sh
+@@ -0,0 +1,40 @@
++#!/usr/bin/env bash
++# The trace build's debug server keeps a frame history of
++# SNESRECOMP_FRAME_HISTORY_SIZE records (default 6000) in static storage, each
++# with a copy of WRAM and VRAM (at least 192 KiB). At 6000 frames that alone is
++# 1.2 GB; with the trace rings a Windows trace build passed the 2 GB image limit
++# and no longer started ("not a valid Win32 application"). The size has to be
++# configurable, so a game can keep its trace build loadable.
++#
++# Compiles debug_server.c as a trace object twice, at the default and at 16
++# frames, and requires the static data to shrink by at least the WRAM and VRAM
++# copies of the dropped frames.
++# Usage: frame_history_size_test.sh <snesrecomp root> <out dir>   (env: CC, SIZE)
++set -euo pipefail
++ROOT=${1:?snesrecomp root}
++OUT=${2:?out dir}
++CC=${CC:-gcc}
++SIZE=${SIZE:-size}
++mkdir -p "$OUT"
++
++bss_of() { # frames ("" = default)
++  local def=() obj="$OUT/debug_server_history_${1:-default}.o"
++  [ -n "$1" ] && def=(-DSNESRECOMP_FRAME_HISTORY_SIZE="$1")
++  "$CC" -std=c11 -O1 -w -c -DSNESRECOMP_TRACE=1 -DSNESRECOMP_CONTROL_SERVER=1 \
++      -DSNESRECOMP_REVERSE_DEBUG=0 ${def[@]+"${def[@]}"} \
++      -I "$ROOT/runner/src" -I "$ROOT/runner/src/snes" \
++      "$ROOT/runner/src/debug_server.c" -o "$obj"
++  # Berkeley format: text data bss dec hex filename.
++  "$SIZE" "$obj" | awk 'NR == 2 { print $2 + $3 }'
++}
++
++full=$(bss_of "")
++small=$(bss_of 16)
++need=$(( (6000 - 16) * (0x20000 + 0x10000) ))
++echo "static data: default $full, 16 frames $small, difference $((full - small)), need >= $need"
++if [ $((full - small)) -ge "$need" ]; then
++  echo "frame_history_size_test: PASS"
++else
++  echo "FAIL: SNESRECOMP_FRAME_HISTORY_SIZE does not size the frame history"
++  exit 1
++fi
+diff --git a/tests/run_c_tests.sh b/tests/run_c_tests.sh
+index 7f9c58c8..042f2c23 100644
+--- a/tests/run_c_tests.sh
++++ b/tests/run_c_tests.sh
+@@ -646,6 +646,9 @@ echo "=== dispatch value missing from a generated switch (production build) ==="
+     -o "$OUT/dispatch_oob_test"
+ "$OUT/dispatch_oob_test" "$OUT/dispatch_oob_test.stderr.txt"
+ 
++echo "=== debug server frame history size (trace build) ==="
++bash "$ROOT/tests/debug_server/frame_history_size_test.sh" "$ROOT" "$OUT"
++
+ echo "=== rollback state digest ==="
+ "$CC" -std=c11 -Wall -Wextra -Werror -O1 \
+     -I "$ROOT/runner/src" -I "$ROOT/runner/src/snes" \
+-- 
+2.56.0.windows.3
+
