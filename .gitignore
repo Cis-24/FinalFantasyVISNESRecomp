@@ -64,7 +64,6 @@ tier2_*.json
 crash_report_*.json
 finalfantasyvi_*.json
 
-# Local coverage captures and the recipe made from them (regen.sh)
+# Local coverage captures (regen.sh)
 /recomp/coverage/
-/recomp/generate.toml
 __pycache__/
