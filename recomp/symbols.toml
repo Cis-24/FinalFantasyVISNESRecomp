@@ -2838,7 +2838,10 @@ emit = false
 name = "ObjCmd_c6"
 addr = "787b"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_c7"
@@ -2853,7 +2856,10 @@ note = "Landing by JMP from the ObjCmd dispatch (C077FE, obj.asm:4544); function
 name = "ObjCmd_c8"
 addr = "7891"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_cc"
@@ -2868,7 +2874,10 @@ note = "Landing by JMP from the ObjCmd dispatch (C077FE, obj.asm:4544); function
 name = "ObjCmd_cd"
 addr = "78b7"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_ce"
@@ -2892,55 +2901,82 @@ note = "Landing by JMP from the ObjCmd dispatch (C077FE, obj.asm:4544); function
 name = "ObjCmd_d0"
 addr = "78de"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_d1"
 addr = "7928"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_e1"
 addr = "7969"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_e2"
 addr = "7983"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_e3"
 addr = "799d"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_e4"
 addr = "79b7"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_e5"
 addr = "79d1"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_e6"
 addr = "79eb"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_c9"
 addr = "7a05"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_d5"
@@ -2955,19 +2991,28 @@ note = "Landing by JMP from the ObjCmd dispatch (C077FE, obj.asm:4544); function
 name = "ObjCmd_d7"
 addr = "7a65"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_dc"
 addr = "7a94"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_dd"
 addr = "7a9c"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_e0"
@@ -2982,7 +3027,10 @@ note = "Landing by JMP from the ObjCmd dispatch (C077FE, obj.asm:4544); function
 name = "ObjCmd_f9"
 addr = "7acf"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_fa"
@@ -2997,7 +3045,10 @@ note = "Landing by JMP from the ObjCmd dispatch (C077FE, obj.asm:4544); function
 name = "ObjCmd_fb"
 addr = "7b19"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_fc"
@@ -3012,7 +3063,10 @@ note = "Landing by JMP from the ObjCmd dispatch (C077FE, obj.asm:4544); function
 name = "ObjCmd_fd"
 addr = "7b4b"
 bank = 0xc0
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: object command, jmp ($002d) from ObjCmdTbl (field/obj.asm, ExecObjScript)"
 
 [[func]]
 name = "ObjCmd_ff"
@@ -8591,19 +8645,28 @@ note = "Landing by JMP from the InitCmdSelectTbl dispatch (C17CDE, cursor.asm:22
 name = "CloseBushidoWindow"
 addr = "5628"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: battle menu state, jmp (tbl,x) at C15529 (btlgfx/menu.asm)"
 
 [[func]]
 name = "InitRowSelect"
 addr = "5631"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: battle menu state, jmp (tbl,x) at C15529 (btlgfx/menu.asm)"
 
 [[func]]
 name = "InitDefSelect"
 addr = "563b"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: battle menu state, jmp (tbl,x) at C15529 (btlgfx/menu.asm)"
 
 [[func]]
 name = "OpenEquipWindow"
@@ -8618,25 +8681,37 @@ note = "Promoted from a miss (promote_misses.py)"
 name = "CloseEquipWindow"
 addr = "5669"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: battle menu state, jmp (tbl,x) at C15529 (btlgfx/menu.asm)"
 
 [[func]]
 name = "CloseDefendWindow"
 addr = "5673"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: battle menu state, jmp (tbl,x) at C15529 (btlgfx/menu.asm)"
 
 [[func]]
 name = "CloseRowWindow"
 addr = "567c"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: battle menu state, jmp (tbl,x) at C15529 (btlgfx/menu.asm)"
 
 [[func]]
 name = "CloseCmdWindow"
 addr = "5685"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: battle menu state, jmp (tbl,x) at C15529 (btlgfx/menu.asm)"
 
 [[func]]
 name = "CloseToolsWindow"
@@ -8660,13 +8735,19 @@ note = "Promoted from a miss (promote_misses.py)"
 name = "CloseMagicWindow"
 addr = "56e9"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: battle menu state, jmp (tbl,x) at C15529 (btlgfx/menu.asm)"
 
 [[func]]
 name = "CloseItemWindow"
 addr = "56f2"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: battle menu state, jmp (tbl,x) at C15529 (btlgfx/menu.asm)"
 
 [[func]]
 name = "CloseLoreWindow"
@@ -8708,7 +8789,10 @@ note = "Promoted from a miss (promote_misses.py)"
 name = "CloseSummonWindow"
 addr = "571f"
 bank = 0xc1
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: battle menu state, jmp (tbl,x) at C15529 (btlgfx/menu.asm)"
 
 [[func]]
 name = "set_scr_vram_poi"
@@ -18260,43 +18344,64 @@ note = "Landing by JMP from the UpdateBattleBG table dispatch (C2B27E), a single
 name = "UpdateBattleBG_36"
 addr = "b14e"
 bank = 0xc2
-emit = false
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: battle background animation, jmp (UpdateBattleBGTbl,x) (btlgfx/battle_bg_2.asm)"
 
 [[func]]
 name = "UpdateBattleBG_2e"
 addr = "b170"
 bank = 0xc2
-emit = false
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: battle background animation, jmp (UpdateBattleBGTbl,x) (btlgfx/battle_bg_2.asm)"
 
 [[func]]
 name = "UpdateBattleBG_07"
 addr = "b1ad"
 bank = 0xc2
-emit = false
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: battle background animation, jmp (UpdateBattleBGTbl,x) (btlgfx/battle_bg_2.asm)"
 
 [[func]]
 name = "UpdateBattleBG_21"
 addr = "b1b8"
 bank = 0xc2
-emit = false
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: battle background animation, jmp (UpdateBattleBGTbl,x) (btlgfx/battle_bg_2.asm)"
 
 [[func]]
 name = "UpdateBattleBG_2c"
 addr = "b1c3"
 bank = 0xc2
-emit = false
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: battle background animation, jmp (UpdateBattleBGTbl,x) (btlgfx/battle_bg_2.asm)"
 
 [[func]]
 name = "UpdateBattleBG_1f"
 addr = "b1e1"
 bank = 0xc2
-emit = false
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: battle background animation, jmp (UpdateBattleBGTbl,x) (btlgfx/battle_bg_2.asm)"
 
 [[func]]
 name = "UpdateBattleBG_0d"
 addr = "b218"
 bank = 0xc2
-emit = false
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: battle background animation, jmp (UpdateBattleBGTbl,x) (btlgfx/battle_bg_2.asm)"
 
 [[func]]
 name = "UpdateBattleBG"
@@ -22082,25 +22187,37 @@ emit = false
 name = "SelectMainMenuOption_05"
 addr = "2e7a"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: main menu option, jmp (tbl,x) at C32E69"
 
 [[func]]
 name = "SelectMainMenuOption_00"
 addr = "2e86"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: main menu option, jmp (tbl,x) at C32E69"
 
 [[func]]
 name = "SelectMainMenuOption_04"
 addr = "2e90"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: main menu option, jmp (tbl,x) at C32E69"
 
 [[func]]
 name = "SelectMainMenuOption_06"
 addr = "2eaa"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: main menu option, jmp (tbl,x) at C32E69"
 
 [[func]]
 name = "MainMenuLeftBtn"
@@ -27173,25 +27290,37 @@ emit = false
 name = "SelectEquipOption_00"
 addr = "9674"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: equip menu option, jmp (tbl,x) at C39669"
 
 [[func]]
 name = "SelectEquipOption_01"
 addr = "9685"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: equip menu option, jmp (tbl,x) at C39669"
 
 [[func]]
 name = "SelectEquipOption_02"
 addr = "968e"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: equip menu option, jmp (tbl,x) at C39669"
 
 [[func]]
 name = "SelectEquipOption_03"
 addr = "969f"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: equip menu option, jmp (tbl,x) at C39669"
 
 [[func]]
 name = "EquipRemoveAll"

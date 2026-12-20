@@ -83,3 +83,43 @@ target = 0xC24A76
 mx = "M1X1"
 reason = "CheckFinalBattle: the pla/pla exit drops its own return address and branches to BattleEnd_06 (pla/pla, jmp RestartBattle); there is no exit width for it, so all variants are LLE (src/gen dispatch entry without AOT variants)"
 resolve = "Same framework fact as CheckBattleEnd (exits that drop their own return address); tolerate until then"
+
+# Pin session 2026-12-20 (snesrecomp on upstream 60d8b0d8): region-paced code leaves every indirect jump to the
+# interpreter, so a target that has no compiled variant shows up as a miss where the generated code used to hand it
+# over itself. These are such targets with a reason of their own. C2570E belongs to C25704 above.
+
+[[miss]]
+target = 0xC2570E
+mx = "M1X0"
+reason = "Landing from jmp (AddToSpellListTbl,x) in ValidateSpellList, like C25704: region-paced code leaves the jump to the interpreter, which finishes the routine"
+resolve = "Tolerate: a function boundary would split the php/plp pair of ValidateSpellList"
+
+[[miss]]
+target = 0xC16D90
+mx = "M1X0"
+reason = "Battle menu state reached by the jmp (tbl,x) at C15529: unproven_call_at_C16E62_to_C16D70_m1x0"
+resolve = "Prove the exit width of C16D70"
+
+[[miss]]
+target = 0xC3011A
+mx = "M1X0"
+reason = "FieldMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC30121
+mx = "M1X0"
+reason = "ShopMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC3012B
+mx = "M1X0"
+reason = "PartyMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC3016F
+mx = "M1X0"
+reason = "GameLoadMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
