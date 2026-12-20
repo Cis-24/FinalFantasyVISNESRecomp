@@ -10,7 +10,8 @@ Outputs (all under work/ or tools/, none contain more than needed):
   --out-symbols     TOML [[func]] list (names/addresses only), the disassembly's symbols alone;
                     the overrides never go in here (tools/ff6/symbols_sync.py merges them)
   --out-merged      optional: the same list with --overrides applied, every override key kept
-  --out-report      text report: unknown spans, conflicts, label cross-check
+  --out-report      text report: unknown and skipped spans, bytes without a span, conflicts,
+                    dropped dispatch targets, differing table counts, label cross-check
 
 Exit status: 0 clean, 3 (CONFLICT_EXIT) when the report lists conflicts; anything else is a
 failure (1 for an uncaught exception). No output is written unless all of them were built.
@@ -44,6 +45,7 @@ sep sta stp stx sty stz tax tay tcd tcs tdc trb tsb tsc tsx txa txs txy tya tyx 
 ina dea swa tad tda tas tsa bge blt""".split())
 DATA_DIRS = {".byte", ".byt", ".word", ".addr", ".faraddr", ".dword", ".dbyt", ".lobytes",
              ".hibytes", ".bankbytes", ".res", ".incbin", ".asciiz", ".tag", ".align", ".literal"}
+CODE_SEGMENTS = ("_code", "_code_far")                  # name endings of the code segments
 # Opcodes after which execution never falls through to the next byte.
 TERMINATORS = {0x40, 0x4C, 0x5C, 0x60, 0x6B, 0x6C, 0x7C, 0x80, 0x82, 0xDC, 0xDB}
 WIDTH_BREAK = {0xC2, 0xE2, 0x28, 0xFB}                 # rep sep plp xce
@@ -283,15 +285,18 @@ def build(dbg, srcs, rom):
         for s in sp:
             if s in spans:
                 by_span.setdefault(s, []).append((fid, ln, lt))
-    rep = dict(unknown=[], conflicts=[], uncovered=0, containers=0)
+    finest = finest_spans(dbg)
+    # containers: macro/aggregate spans that finest_spans leaves out; skipped: spans without a byte in the ROM
+    rep = dict(unknown=[], conflicts=[], containers=len(spans) - len(finest), skipped=0)
     rows = {}                         # pc24 -> record
-    for sid in finest_spans(dbg):
+    for sid in finest:
         sp = spans[sid]
         seg = segs[sp["seg"]]
         pc = seg["start"] + sp["start"]
         off = seg["ooffs"] + sp["start"]
         size = sp["size"]
         if size <= 0 or off + size > len(rom):
+            rep["skipped"] += 1
             continue
         kinds, src = set(), None
         for fid, ln, lt in by_span.get(sid, []):
@@ -329,7 +334,7 @@ def build(dbg, srcs, rom):
             kind = "unknown"
         rows[pc] = dict(kind=kind, size=size, off=off, src=(src or "?") + via, seg=seg["name"])
 
-    instructions, entries_src = [], {}
+    instructions = []
     pcs = sorted(rows)
     # Data runs inside code segments directly after a fall-through instruction are not
     # provably data (BIT-skip trick, hand-coded opcodes): demote them to unknown.
@@ -345,7 +350,7 @@ def build(dbg, srcs, rom):
                 continue
             prev_code = (pc, op)
         elif r["kind"] == "data":
-            if prev_code and r["seg"].endswith(("_code", "_code_far")) and prev_code[0] + rows[prev_code[0]]["size"] == pc \
+            if prev_code and r["seg"].endswith(CODE_SEGMENTS) and prev_code[0] + rows[prev_code[0]]["size"] == pc \
                     and prev_code[1] not in TERMINATORS:
                 r["kind"] = "unknown"
                 r["why"] = "data after fall-through instruction in code segment"
@@ -367,7 +372,29 @@ def build(dbg, srcs, rom):
                 data.append(dict(start_pc24=f"0x{pc:06X}", end_pc24=f"0x{min(end, bank_end):06X}"))
         else:
             rep["unknown"].append((pc, r["size"], r["src"], r.get("why", "unclassified")))
+    rep["uncovered"] = uncovered_segments(segs, rows)
     return rows, instructions, data, rep
+
+
+def uncovered_segments(segs, rows):
+    """[(first such address, segment, uncovered bytes, size, holds code)] for every segment with
+    bytes that no span describes.
+
+    The authority says nothing about such bytes, not even that they are unknown. A segment whose
+    object was assembled without debug info is uncovered as a whole; it counts as code by its name.
+    """
+    covered = bytearray(max((s["ooffs"] + s["size"] for s in segs.values()), default=0))
+    for r in rows.values():
+        covered[r["off"]:r["off"] + r["size"]] = b"\1" * r["size"]
+    with_code = {r["seg"] for r in rows.values() if r["kind"] == "code"}
+    out = []
+    for s in sorted(segs.values(), key=lambda s: s["start"]):
+        lo, hi = s["ooffs"], s["ooffs"] + s["size"]
+        n = covered.count(0, lo, hi)
+        if n:
+            out.append((s["start"] + covered.find(0, lo, hi) - lo, s["name"], n, s["size"],
+                        s["name"] in with_code or s["name"].endswith(CODE_SEGMENTS)))
+    return out
 
 
 def find_entries(dbg, rows, rom):
@@ -479,7 +506,7 @@ def merge_overrides(funcs, overrides_path):
     return [merged[k] for k in sorted(merged)]
 
 
-def label_crosscheck(dbg, rows):
+def label_crosscheck(dbg):
     """`@xxxx:` source labels carry the original 16-bit address (PLAN 3.2)."""
     bad, n = [], 0
     for s in dbg["syms"]:
@@ -509,12 +536,13 @@ def export(dbg_path, source_root, rom_path, assembled_path, out_authority, out_s
     entries, partial = find_entries(dbg, rows, rom)
     imported = collect_symbols(dbg, rows)
     merged = merge_overrides(imported, overrides) if overrides else None
-    dispatches, dsites, dropped = [], 0, []
+    dispatches, dsites, dropped, counts = [], 0, [], []
     if sites:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         import dispatch_sites
-        dispatches, dsites, dropped = dispatch_sites.build_dispatches(dispatch_sites.load(sites), dbg, rows, rom)
-    n_lab, bad_lab = label_crosscheck(dbg, rows)
+        dispatches, dsites, dropped, counts = dispatch_sites.build_dispatches(
+            dispatch_sites.load(sites), dbg, rows, rom)
+    n_lab, bad_lab = label_crosscheck(dbg)
     auth = dict(schema=SCHEMA, rom_sha256=hashlib.sha256(rom).hexdigest(), instructions=instructions,
                 entries=entries, data_regions=data, dispatches=dispatches,
                 unknown_source_spans=[[f"{pc:06X}", n, s, why] for pc, n, s, why in rep["unknown"]],
@@ -526,12 +554,20 @@ def export(dbg_path, source_root, rom_path, assembled_path, out_authority, out_s
     texts = {out_authority: json.dumps(auth, indent=1) + "\n", out_symbols: toml_funcs(imported, IMPORT_HEADER)}
     if out_merged:
         texts[out_merged] = toml_funcs(imported if merged is None else merged, MERGED_HEADER)
+    # The summary ends at the first blank line; authority_report.py prints it.
     lines = [f"instructions {len(instructions)}", f"data_regions {len(data)}", f"entries {len(entries)} (partial M/X only: {partial})",
              f"funcs {len(imported)}" + (f" (merged with overrides {len(merged)})" if merged is not None else ""),
-             f"unknown spans {len(rep['unknown'])}", f"conflicts {len(rep['conflicts'])}",
+             f"unknown spans {len(rep['unknown'])}",
+             f"skipped spans {rep['containers']} containers, {rep['skipped']} empty or beyond the ROM (of {len(dbg['spans'])})",
+             f"uncovered bytes {sum(u[2] for u in rep['uncovered'])} in {len(rep['uncovered'])} of {len(dbg['segs'])} segments, "
+             f"{sum(u[2] for u in rep['uncovered'] if u[4])} in code segments",
+             f"conflicts {len(rep['conflicts'])}",
              f"@xxxx labels checked {n_lab}, mismatches {len(bad_lab)}",
-             f"dispatches {len(dispatches)} from {dsites} sites, {len(dropped)} targets dropped", ""]
+             f"dispatches {len(dispatches)} from {dsites} sites, {len(dropped)} targets dropped",
+             f"table counts unlike the source {len(counts)}", ""]
     lines += ["dropped: " + d for d in dropped[:200]]
+    lines += ["count: " + c for c in counts]
+    lines += [f"uncovered: {name} {n} of {size} bytes, first {pc:06X}" for pc, name, n, size, _ in rep["uncovered"]]
     lines += ["conflict: " + c for c in rep["conflicts"][:100]]
     lines += ["label: " + b for b in bad_lab[:50]]
     lines += [f"unknown {pc:06X} len {n} {s} ({why})" for pc, n, s, why in rep["unknown"][:300]]

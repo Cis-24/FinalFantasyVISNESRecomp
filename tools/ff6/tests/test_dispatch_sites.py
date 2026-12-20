@@ -78,10 +78,42 @@ class PtrListTest(unittest.TestCase):
                 0xC20020: {"kind": "code"}, 0xC30060: {"kind": "data"}}
         site = dict(file="menu/m.asm", line=7, proc="Exec", occurrence=1, op="jmp", kind="ptrlist",
                     ptr="zP", targets=["A", "B", "Dup", "Far", "Data", "Gone"])
-        out, n, dropped = ds.build_dispatches([site], dbg, rows, bytes(rom))
+        out, n, dropped, _ = ds.build_dispatches([site], dbg, rows, bytes(rom))
         self.assertEqual(n, 1)
         self.assertEqual(out, [dict(site_pc24="0xC30010", kind="ptrtail", targets=["0xC30020", "0xC30040"])])
         self.assertEqual(len(dropped), 4)
+
+
+class TableCountTest(unittest.TestCase):
+    """Issue #13: a hand count that differs from the table's length is named, not corrected."""
+    # C3:0010 jmp (Tbl,x); C3:0020 Tbl: .addr A, B; C3:0024 After, another word that names code.
+    ROM = bytearray(0x100)
+    ROM[0x10] = 0x7C
+    ROM[0x20:0x26] = bytes.fromhex("400050006000")
+    DBG = dict(files={0: "./src/menu/m.asm"}, mods={0: dict(name="m.o", file=0)}, scopes={},
+               lines={1: (0, 7, 0, [5])}, line_loc={}, ram_lines=set(),
+               segs={1: dict(name="menu_code", start=0xC30000, size=0x100, ooffs=0)},
+               spans={5: dict(seg=1, start=0x10, size=3, typed=False), 6: dict(seg=1, start=0x20, size=2, typed=True),
+                      7: dict(seg=1, start=0x22, size=2, typed=True)},
+               syms=[dict(name="Tbl", val=0xC30020), dict(name="After", val=0xC30024)])
+    ROWS = {0xC30040: {"kind": "code"}, 0xC30050: {"kind": "code"}, 0xC30060: {"kind": "code"}}
+
+    def build(self, count):
+        site = dict(file="menu/m.asm", line=7, proc="Run", occurrence=1, op="jmp", kind="table", table="Tbl",
+                    count=count, offset=0)
+        out, _, dropped, counts = ds.build_dispatches([site], self.DBG, self.ROWS, bytes(self.ROM))
+        self.assertEqual(dropped, [])
+        return out[0]["targets"], counts
+
+    def test_the_length_of_the_table_gives_no_note(self):
+        self.assertEqual(self.build(2), (["0xC30040", "0xC30050"], []))
+
+    def test_a_larger_count_is_kept_and_named(self):
+        self.assertEqual(self.build(3), (["0xC30040", "0xC30050", "0xC30060"],
+                                         ["C30010 menu/m.asm:7 Tbl count 3, the source has 2"]))
+
+    def test_a_smaller_count_is_named_too(self):
+        self.assertEqual(self.build(1), (["0xC30040"], ["C30010 menu/m.asm:7 Tbl count 1, the source has 2"]))
 
 
 if __name__ == "__main__":

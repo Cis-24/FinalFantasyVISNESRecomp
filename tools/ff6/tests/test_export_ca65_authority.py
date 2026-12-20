@@ -110,6 +110,34 @@ class ExportTest(unittest.TestCase):
         _, rep = self.run_export()
         self.assertTrue(any("length 4" in c for c in rep["conflicts"]))
 
+    def report(self):
+        summary, _, detail = (self.tmp / "out/r.txt").read_text().partition("\n\n")
+        return summary.splitlines(), detail.splitlines()
+
+    def test_a_complete_export_skips_nothing(self):
+        self.run_export()
+        summary, detail = self.report()
+        self.assertIn("skipped spans 0 containers, 0 empty or beyond the ROM (of 7)", summary)
+        self.assertIn("uncovered bytes 0 in 0 of 1 segments, 0 in code segments", summary)
+        self.assertIn("table counts unlike the source 0", summary)
+        self.assertFalse([d for d in detail if d.startswith(("uncovered", "count"))])
+
+    def test_skipped_spans_and_uncovered_bytes_are_counted(self):
+        # Span 4 (the nop at C0:0008) is gone, span 7 wraps spans 0 and 1, span 8 lies behind
+        # the ROM. pics_lz reads bytes the spans of test_code describe; far_code has no span at all.
+        (self.tmp / "t.dbg").write_text(DBG.replace("span\tid=4,seg=1,start=8,size=1\n", "")
+                                        + "span\tid=7,seg=1,start=0,size=5\nspan\tid=8,seg=1,start=12,size=9\n"
+                                        + 'seg\tid=2,name="pics_lz",start=0xC10000,size=0x0004,type=ro,ooffs=2\n'
+                                        + 'seg\tid=3,name="far_code",start=0xC20000,size=0x0003,type=ro,ooffs=12\n')
+        _, rep = self.run_export()
+        self.assertEqual((rep["containers"], rep["skipped"]), (1, 1))
+        summary, detail = self.report()
+        self.assertIn("skipped spans 1 containers, 1 empty or beyond the ROM (of 8)", summary)
+        self.assertIn("uncovered bytes 4 in 2 of 3 segments, 4 in code segments", summary)
+        self.assertEqual([d for d in detail if d.startswith("uncovered")],
+                         ["uncovered: test_code 1 of 11 bytes, first C00008",
+                          "uncovered: far_code 3 of 3 bytes, first C20000"])
+
     def test_overrides_stay_out_of_import(self):
         # --out-symbols is the tracked import file: overrides must not leak into it, or
         # removing an override would no longer remove the entry from recomp/symbols.toml.

@@ -166,16 +166,21 @@ def check(sites, dbg, rom):
 
 
 def build_dispatches(sites, dbg, rows, rom):
-    """Authority `dispatches` for all ROM sites. Returns (dispatches, n_sites, dropped_target_notes).
+    """Authority `dispatches` for all ROM sites.
+
+    Returns (dispatches, n_sites, dropped_target_notes, count_notes).
 
     jmp -> ptrtail, jsr -> ptrcall. Targets are the table words (nullslots skipped, entries
     below a positive `offset` unreachable) resolved in the site's execution bank. Targets that
     are not authoritative instruction starts are dropped and reported, never invented.
+    A site's `count` is taken as it is, since some tables go on past a label; where it differs
+    from the length table_info derives, count_notes says so: a larger one reads the words after
+    the table, a smaller one leaves targets out.
     kind = "ptrlist": a pointer in RAM with no table; `targets` names every label the source
     stores into it (each must be a unique label in the site's bank).
     """
     ok, _problems, _ram = check(sites, dbg, rom)
-    out, dropped = [], []
+    out, dropped, counts = [], [], []
     segs = list(dbg["segs"].values())
     for s, pc in ok:
         if s["kind"] == "ptrlist":
@@ -199,11 +204,13 @@ def build_dispatches(sites, dbg, rows, rom):
         if not info:
             dropped.append(f"{pc:06X} {s['file']}:{s['line']} table {s['table']} not found or ambiguous")
             continue
-        tpc, count = info
+        tpc, derived = info
+        if s["count"] != derived:
+            counts.append(f"{pc:06X} {s['file']}:{s['line']} {s['table']} count {s['count']}, the source has {derived}")
         first = max(0, s.get("offset", 0)) // 2
         seg = next(g for g in segs if g["start"] <= tpc < g["start"] + g["size"])
         targets = set()
-        for i in range(first, s.get("count", count)):
+        for i in range(first, s["count"]):
             o = seg["ooffs"] + tpc - seg["start"] + 2 * i
             word = rom[o] | rom[o + 1] << 8
             if word == 0:
@@ -216,7 +223,7 @@ def build_dispatches(sites, dbg, rows, rom):
         if targets:
             out.append(dict(site_pc24=f"0x{pc:06X}", kind="ptrcall" if s["op"] == "jsr" else "ptrtail",
                             targets=[f"0x{t:06X}" for t in sorted(targets)]))
-    return out, len(ok), dropped
+    return out, len(ok), dropped, counts
 
 
 def main():

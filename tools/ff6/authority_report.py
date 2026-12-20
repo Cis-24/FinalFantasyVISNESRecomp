@@ -21,7 +21,7 @@ def main():
     for k in ("export", "audit", "manifest", "baseline"):
         ap.add_argument("--" + k, required=True, type=Path)
     a = ap.parse_args()
-    out = ["-- export --"] + a.export.read_text(encoding="utf-8").splitlines()[:9]
+    out = ["-- export --"] + a.export.read_text(encoding="utf-8").split("\n\n", 1)[0].splitlines() + [""]
     audit = json.loads(a.audit.read_text(encoding="utf-8"))
     out.append("-- audit --")
     for k in ("observed_variants", "invalid_variants", "variants_with_unknown_instructions",
