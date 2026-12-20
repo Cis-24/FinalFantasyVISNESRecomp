@@ -1805,6 +1805,15 @@ note = "Gau learns the rages of the formation, called from BattleEnd_05 (C248EB)
 
 # >>> BEGIN promote_misses (generated, do not edit by hand)
 [[func]]
+name = "LoadMapCharGfx_ext"
+addr = "0000"
+bank = 0xc0
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
 name = "DecTimersMenuBattle_ext"
 addr = "0015"
 bank = 0xc0
@@ -1852,6 +1861,15 @@ note = "Promoted from a miss (promote_misses.py)"
 [[func]]
 name = "EnableInterrupts_C00386"
 addr = "0386"
+bank = 0xc0
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "LoadWorldMap"
+addr = "0397"
 bank = 0xc0
 emit = true
 entry_m = 1
@@ -3292,6 +3310,15 @@ note = "Promoted from a miss (promote_misses.py)"
 [[func]]
 name = "TfrObjGfxSub"
 addr = "677b"
+bank = 0xc0
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "TfrObjGfxWorld"
+addr = "6879"
 bank = 0xc0
 emit = true
 entry_m = 1
@@ -26519,6 +26546,15 @@ entry_x = 0
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
+name = "LoadWorld_ext"
+addr = "0000"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
 name = "UpdateMode7Vars_ext"
 addr = "0003"
 bank = 0xee
@@ -26555,12 +26591,138 @@ entry_x = 0
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
+name = "InitWorldHDMA"
+addr = "065f"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "InitOffsetPerTileData"
+addr = "073d"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "InitBG3Tilemap"
+addr = "077a"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "ClearBG1Tilemap"
+addr = "079e"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "VectorApproach"
+addr = "07c3"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "AirshipCrash"
+addr = "0b30"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "FalconRising"
+addr = "0c71"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "FalconEndingMain"
+addr = "0dbc"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "houkai2"
+addr = "0eab"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "RuinScene"
+addr = "1186"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "sabaki1"
+addr = "1378"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "UpdateSpotlightHDMA"
+addr = "165f"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
 name = "UpdateVehiclePos"
 addr = "174e"
 bank = 0xee
 emit = true
 entry_m = 0
 entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "PoisonMosaic"
+addr = "1864"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "VehicleBattleEffect"
+addr = "1875"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 1
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
@@ -26578,6 +26740,141 @@ addr = "1930"
 bank = 0xee
 emit = true
 entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "MoveVehicle"
+addr = "1998"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "FixChocoboCollision"
+addr = "1b9a"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "down"
+addr = "1c56"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "GetVehicleTileProp"
+addr = "1cb5"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "RestoreVehiclePos"
+addr = "1cef"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "MovePlayer"
+addr = "1d0e"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "GetPlayerInput"
+addr = "1ead"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "IncSteps_EE20B3"
+addr = "20b3"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "CheckEntrance"
+addr = "20df"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "CheckEvent"
+addr = "216c"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "GetWorldTileProp"
+addr = "21d7"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "BattleZoom"
+addr = "2208"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "FadeOut_EE2292"
+addr = "2292"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "FadeOutSlow"
+addr = "22b6"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "FadeOutVehicle"
+addr = "22d7"
+bank = 0xee
+emit = true
+entry_m = 1
 entry_x = 0
 note = "Promoted from a miss (promote_misses.py)"
 
@@ -26717,6 +27014,69 @@ entry_x = 0
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
+name = "UpdateTilemap256"
+addr = "3363"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "InitTilemap256"
+addr = "34d5"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "UpdateTilemap128"
+addr = "358b"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "InitTilemap128"
+addr = "36fa"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "UpdateBG2HScrollHDMA"
+addr = "37b6"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "UpdateGradientSprites"
+addr = "3888"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "TfrBG3Tilemap"
+addr = "39ff"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
 name = "UpdateMode7Rot"
 addr = "3a80"
 bank = 0xee
@@ -26728,6 +27088,15 @@ note = "Promoted from a miss (promote_misses.py)"
 [[func]]
 name = "UpdateMode7Vars"
 addr = "3e51"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "TfrWorldMapGfx"
+addr = "3f4f"
 bank = 0xee
 emit = true
 entry_m = 1
@@ -26753,6 +27122,15 @@ entry_x = 0
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
+name = "InitVehicleSpriteMSB"
+addr = "4032"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
 name = "InitTrainSpriteMSB"
 addr = "4074"
 bank = 0xee
@@ -26771,12 +27149,66 @@ entry_x = 0
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
+name = "HideGradientSprites"
+addr = "40f0"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
 name = "ClearAnimData"
 addr = "4118"
 bank = 0xee
 emit = true
 entry_m = 1
 entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "ShowMinimap"
+addr = "412d"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "HideMinimap"
+addr = "418f"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "DrawMinimapPos"
+addr = "41b5"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "HideMinimapPos"
+addr = "426c"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "DrawVehicleSprites"
+addr = "427c"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 1
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
@@ -27032,6 +27464,42 @@ entry_x = 0
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
+name = "GetVehicleInput"
+addr = "6bec"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "ExecVehicleCmd"
+addr = "7084"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "UpdateAutoCtrl"
+addr = "75d3"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "ExecWorldCmd"
+addr = "78fb"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
 name = "InitHWRegs_EE8FAF"
 addr = "8faf"
 bank = 0xee
@@ -27077,8 +27545,80 @@ entry_x = 0
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
+name = "LandAirship"
+addr = "936e"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "ModifyMap_EE942F"
+addr = "942f"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "AirshipLiftOffAnim1"
+addr = "94d4"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "AirshipLiftOffAnim2"
+addr = "9543"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "AirshipLandingAnim1"
+addr = "9653"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "AirshipLandingAnim2"
+addr = "9776"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "DismountChocoAnim"
+addr = "97fe"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
 name = "InitTrainGfx"
 addr = "9a05"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "FixMinimap"
+addr = "9af1"
 bank = 0xee
 emit = true
 entry_m = 1
@@ -27104,8 +27644,53 @@ entry_x = 0
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
+name = "UpdateWaterAnim"
+addr = "aaad"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "UpdateMode7Circle"
+addr = "ac18"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "bomb"
+addr = "aca1"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
 name = "TfrPal_EEAD42"
 addr = "ad42"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "TfrBackdropGfx"
+addr = "ad80"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "TfrBackdropTiles"
+addr = "ada8"
 bank = 0xee
 emit = true
 entry_m = 1
@@ -27133,6 +27718,15 @@ note = "Promoted from a miss (promote_misses.py)"
 [[func]]
 name = "LoadTrainTilePtrs"
 addr = "ae29"
+bank = 0xee
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "InitWaterGfx"
+addr = "ae75"
 bank = 0xee
 emit = true
 entry_m = 1

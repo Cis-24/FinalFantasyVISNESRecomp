@@ -1704,3 +1704,130 @@ last   = 7
 reason = """BG3 scroll of the first strip: the HDMA channel reads DP scratch ($14-$1B) there, as in the other field routes. Lines 1-7 are in the black border."""
 routes = ["r44"]
 tags   = ["mz_5", "mz_13", "mz_16"]
+
+# r07: the world map on foot. Both sides run frame by frame together up to the battle; the snes9x reference has the same pictures but for its green rounding.
+
+[[mask]]
+file   = "wram"
+start  = 0x021E
+end    = 0x021E
+reason = """Game time (frames), set equal at the start of the route. The battle's end is found two frames apart."""
+routes = ["r07"]
+tags   = ["wor_battle"]
+
+[[mask]]
+file   = "wram"
+start  = 0x0228
+end    = 0x0228
+reason = """Repeat counter of the direction buttons in the battle and menu modules (notes/menu-ram.txt:274), left from the battle."""
+routes = ["r07"]
+tags   = ["wor_battle"]
+
+[[mask]]
+file   = "wram"
+start  = 0x0630
+end    = 0x0632
+reason = """Beam position latched in the field's main loop, a gauge of the CPU load (field/reset.asm:155-168)."""
+routes = ["r07"]
+tags   = ["stable_in"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15D9
+end    = 0x15DA
+reason = """Dead CPU stack, 24 bytes below the main loop of the world module (S = $15F1): residue of an interrupt."""
+routes = ["r07"]
+tags   = ["wob_start", "wob_coast", "wob_nomap", "wob_map", "wob_forest", "stable_in", "wob_back"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15EF
+end    = 0x15EF
+reason = """Low byte of the PC in the frame of the last NMI (S = $15F1 in WorldMain: $15FF less the pushes of LoadWorldMap). It shows which of the two instructions of the wait loop (EE049A lda $24, EE049C beq) the NMI interrupted."""
+routes = ["r07"]
+tags   = ["wob_coast", "wob_nomap", "wob_forest", "wob_menu", "wor_up", "wor_right", "wor_down", "wor_battle"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15FB
+end    = 0x15FB
+reason = """Low byte of the PC in the frame of the last NMI, in the field's WaitVblank (S = $15FD): lda or beq of the wait loop."""
+routes = ["r07"]
+tags   = ["stable_in"]
+
+[[mask]]
+file   = "wram"
+start  = 0x61C2
+end    = 0x61C4
+reason = """Graphic action counter of the first character (notes/battle-ram.txt:1468), counts every frame; left from the battle, which ends two frames apart."""
+routes = ["r07"]
+tags   = ["wor_battle"]
+
+[[mask]]
+file   = "wram"
+start  = 0x61E2
+end    = 0x61E2
+reason = """Graphic action counter of the second character, see $61C2."""
+routes = ["r07"]
+tags   = ["wor_battle"]
+
+[[mask]]
+file   = "wram"
+start  = 0x6202
+end    = 0x6202
+reason = """Graphic action counter of the third character, see $61C2."""
+routes = ["r07"]
+tags   = ["wor_battle"]
+
+[[mask]]
+file   = "wram"
+start  = 0x64C5
+end    = 0x64CB
+reason = """Words $64C4 to $64CA of the battle graphics module (notes/battle-ram.txt:1661-1665, no name there): one of two sets of values, left from the battle."""
+routes = ["r07"]
+tags   = ["wor_battle"]
+
+[[mask]]
+file   = "wram"
+start  = 0xF230
+end    = 0xF232
+reason = """Copy of the beam gauge $0630-$0632: PushMode7Vars (world/init.asm) saves $0520-$0BFF to $7E:F120."""
+routes = ["r07"]
+tags   = ["wob_start", "wob_coast", "wob_nomap", "wob_map", "wob_forest", "stable_in", "wob_back", "wob_menu", "wor_start", "wor_up", "wor_right", "wor_down", "wor_battle"]
+
+[[mask]]
+file   = "vram"
+start  = 0x8001
+end    = 0x8001
+reason = """Framework bug: ClearBG1Tilemap (world/world_start.asm) stores words to $2118 while VMAIN, left at 0 by InitTilemap256, increments after the low byte. On the console the high byte goes to the next word; WriteRegWord (runner/src/common_rtl.c) writes both bytes to the same word. The first word of the cleared block keeps its old high byte in the reference, the word behind the block loses it. Mode 7 does not draw this area. Upstream writes two bytes; remove with the pin that has it (#26)."""
+routes = ["r07"]
+tags   = ["wor_battle"]
+
+[[mask]]
+file   = "vram"
+start  = 0x8801
+end    = 0x8801
+reason = """See $8001."""
+routes = ["r07"]
+tags   = ["wob_start", "wob_coast", "wob_nomap", "wob_map", "wob_forest", "wob_back", "wor_battle"]
+
+[[mask]]
+file   = "vram"
+start  = 0xA001
+end    = 0xA001
+reason = """See $8001."""
+routes = ["r07"]
+tags   = ["wob_start", "wob_coast", "wob_nomap", "wob_map", "wob_forest", "wob_back"]
+
+[[mask]]
+file   = "vram"
+start  = 0xA041
+end    = 0xA041
+reason = """See $8001."""
+routes = ["r07"]
+tags   = ["wob_start", "wob_coast", "wob_nomap", "wob_map", "wob_forest", "wob_back", "wob_menu", "wor_start", "wor_up", "wor_right", "wor_down", "wor_battle"]
+
+[[fb_green]]
+reason = """The minimap sprites are added to the map with half addition (CGADSUB $63): snes9x has 6 bits of green, so for an odd sum the reference is one step higher. Not a bug of the recomp."""
+routes = ["r07"]
+tags   = ["wob_start", "wob_coast", "wob_map", "wob_forest", "wob_back", "wob_menu", "wor_right", "wor_down", "wor_battle"]

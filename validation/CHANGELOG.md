@@ -4,6 +4,13 @@ Every change to `validation/expected/*.toml` (events, dump hashes) needs a justi
 entry here (PLAN 5.3). The expectations are written with
 `bash tools/ff6/regress.sh --quick --update` and checked without `--update`.
 
+## 2026-12-21: New route r07_world_walk, expectation `r07_world_walk.toml` added, existing expectations unchanged
+- `validation/routes/r07_world_walk.txt` (phase 9): both world maps on foot, 13 dumps keyed on the water animation counter `$7E:B850` of the world module; animation counters and game time are set equal at the start.
+- snes9x reference `work/ref/r07`: CGRAM, OAM and the PPU write stream equal at all dumps, the pictures but for green by one step at nine of them (`[[fb_green]]`).
+- Masks in `validation/masks.toml`, all for r07 only: 11 WRAM entries and 4 VRAM entries. The VRAM entries name a framework bug (word writes to `$2118`, docs/STATUS.md, "World map on foot, r07 (12-20 to 12-21)") and go with the pin that fixes it. No existing entry changed.
+- 66 new entries for the world module in `tools/ff6/symbols_overrides.toml` (`src/gen` `2a86f19072d290b0`). The other routes give the same events and hashes.
+- Full suite without `--update`, with regen and build, 8 routes at a time: 217 tool tests OK, 2476 PASS, 0 FAIL, 22 SKIP in the route rows, 0 ROM misses and 0 tripwires in all 42 routes.
+
 ## 2026-12-19: comment in every expectation translated, contents unchanged
 - Issue #46: the comment behind `[miss]` in all 41 files is in English now, as `regress_check.py --update` writes it. Events, hashes and miss counts are equal to before (compared file by file).
 - `src/gen` `52ee59f8159c040b` instead of `0c9303855295b144`: only `build_digest` changed, because it covers the comments of the bank configs (docs/STATUS.md, "Clean-up (12-19)").
