@@ -18272,6 +18272,42 @@ entry_x = 0
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
+name = "TfrCharGauge_00"
+addr = "ac84"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: TfrCharGaugeTbl entry 0 (btlgfx/menu_3.asm), indirect jump at C2AC79 in TfrCharText, which the analyzer leaves to the interpreter without a target list"
+
+[[func]]
+name = "TfrCharGauge_01"
+addr = "acbd"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: TfrCharGaugeTbl entry 1 (btlgfx/menu_3.asm), indirect jump at C2AC79 in TfrCharText, which the analyzer leaves to the interpreter without a target list"
+
+[[func]]
+name = "TfrCharGauge_02"
+addr = "acf6"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: TfrCharGaugeTbl entry 2 (btlgfx/menu_3.asm), indirect jump at C2AC79 in TfrCharText, which the analyzer leaves to the interpreter without a target list"
+
+[[func]]
+name = "TfrCharGauge_03"
+addr = "ad2f"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: TfrCharGaugeTbl entry 3 (btlgfx/menu_3.asm), indirect jump at C2AC79 in TfrCharText, which the analyzer leaves to the interpreter without a target list"
+
+[[func]]
 name = "TfrCharHPText"
 addr = "ad65"
 bank = 0xc2
@@ -21713,7 +21749,10 @@ emit = false
 name = "SelectConfigOptionReturn"
 addr = "2341"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C3233E"
 
 [[func]]
 name = "SelectConfigOptionPage2"
@@ -21725,19 +21764,28 @@ emit = false
 name = "SelectConfigOption_03"
 addr = "2368"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C3233E"
 
 [[func]]
 name = "SelectConfigOption_08"
 addr = "2379"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C3233E"
 
 [[func]]
 name = "SelectConfigOption_0e"
 addr = "2388"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C32347"
 
 [[func]]
 name = "RevertWindowPal"
@@ -23222,37 +23270,55 @@ emit = false
 name = "ChangeConfigOption_00"
 addr = "3d61"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
 
 [[func]]
 name = "ChangeConfigOption_01"
 addr = "3d7a"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
 
 [[func]]
 name = "ChangeConfigOption_02"
 addr = "3dab"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
 
 [[func]]
 name = "ChangeConfigOption_03"
 addr = "3de8"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
 
 [[func]]
 name = "ChangeConfigOption_04"
 addr = "3e01"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
 
 [[func]]
 name = "ChangeConfigOption_05"
 addr = "3e1a"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
 
 [[func]]
 name = "SetStereoMono"
@@ -23267,55 +23333,82 @@ note = "Promoted from a miss (promote_misses.py)"
 name = "ChangeConfigOption_06"
 addr = "3e4e"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
 
 [[func]]
 name = "ChangeConfigOption_07"
 addr = "3e6d"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
 
 [[func]]
 name = "ChangeConfigOption_08"
 addr = "3e86"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
 
 [[func]]
 name = "ChangeConfigOption_09"
 addr = "3e9f"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
 
 [[func]]
 name = "ChangeConfigOption_0a"
 addr = "3ecd"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
 
 [[func]]
 name = "ChangeConfigOption_0b"
 addr = "3f01"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
 
 [[func]]
 name = "ChangeConfigOption_0c"
 addr = "3f3c"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
 
 [[func]]
 name = "ChangeConfigOption_0d"
 addr = "3f5b"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
 
 [[func]]
 name = "ChangeConfigOption_0e"
 addr = "3f7a"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
 
 [[func]]
 name = "InitFontColor"
@@ -23708,25 +23801,37 @@ emit = false
 name = "ChangeChar1Ctrl"
 addr = "4732"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C34726"
 
 [[func]]
 name = "ChangeChar2Ctrl"
 addr = "4751"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C34726"
 
 [[func]]
 name = "ChangeChar3Ctrl"
 addr = "4772"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C34726"
 
 [[func]]
 name = "ChangeChar4Ctrl"
 addr = "4793"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C34726"
 
 [[func]]
 name = "DrawChar1CtrlText"
@@ -27680,13 +27785,19 @@ emit = false
 name = "SelectRelicOption_00"
 addr = "9fdb"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C39FD4"
 
 [[func]]
 name = "SelectRelicOption_01"
 addr = "9fec"
 bank = 0xc3
-emit = false
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C39FD4"
 
 [[func]]
 name = "Sub_C39FFD"

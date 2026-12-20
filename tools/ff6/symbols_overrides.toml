@@ -1805,9 +1805,10 @@ note = "Gau learns the rages of the formation, called from BattleEnd_05 (C248EB)
 
 # Targets of five more jump tables (pin session 2026-12-20, snesrecomp on upstream 60d8b0d8). Region-paced code leaves
 # every indirect jump to the interpreter, which goes on compiled where the target lies in a compiled body. These targets
-# lie in none, so every visit was a miss. Entered are all targets of a table that showed one, as for AnimCmdTbl; target
-# lists and widths are those the analyzer proved for the jump. Targets it keeps in the interpreter for a reason of their
-# own are in validation/miss_allowlist.toml.
+# lie in none, so every visit was a miss. With these entries every target of the game's 107 indirect jumps is in compiled
+# code or an entry of its own, as for AnimCmdTbl before, except BattleEnd_06 (C24A22, see validation/miss_allowlist.toml);
+# target lists and widths are those the analyzer proved for the jumps. Targets it keeps in the interpreter for a reason
+# of their own are in validation/miss_allowlist.toml as well.
 
 [[func]]
 name = "ObjCmd_c6"
@@ -2195,6 +2196,267 @@ emit = true
 entry_m = 1
 entry_x = 0
 note = "Landing by JMP: equip menu option, jmp (tbl,x) at C39669"
+
+[[func]]
+name = "SelectConfigOptionReturn"
+addr = "2341"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C3233E"
+
+[[func]]
+name = "SelectConfigOption_03"
+addr = "2368"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C3233E"
+
+[[func]]
+name = "SelectConfigOption_08"
+addr = "2379"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C3233E"
+
+[[func]]
+name = "SelectConfigOption_0e"
+addr = "2388"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C32347"
+
+[[func]]
+name = "ChangeConfigOption_00"
+addr = "3d61"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
+
+[[func]]
+name = "ChangeConfigOption_01"
+addr = "3d7a"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
+
+[[func]]
+name = "ChangeConfigOption_02"
+addr = "3dab"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
+
+[[func]]
+name = "ChangeConfigOption_03"
+addr = "3de8"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
+
+[[func]]
+name = "ChangeConfigOption_04"
+addr = "3e01"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
+
+[[func]]
+name = "ChangeConfigOption_05"
+addr = "3e1a"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
+
+[[func]]
+name = "ChangeConfigOption_06"
+addr = "3e4e"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
+
+[[func]]
+name = "ChangeConfigOption_07"
+addr = "3e6d"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
+
+[[func]]
+name = "ChangeConfigOption_08"
+addr = "3e86"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D40"
+
+[[func]]
+name = "ChangeConfigOption_09"
+addr = "3e9f"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
+
+[[func]]
+name = "ChangeConfigOption_0a"
+addr = "3ecd"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
+
+[[func]]
+name = "ChangeConfigOption_0b"
+addr = "3f01"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
+
+[[func]]
+name = "ChangeConfigOption_0c"
+addr = "3f3c"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
+
+[[func]]
+name = "ChangeConfigOption_0d"
+addr = "3f5b"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
+
+[[func]]
+name = "ChangeConfigOption_0e"
+addr = "3f7a"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C33D3D"
+
+[[func]]
+name = "ChangeChar1Ctrl"
+addr = "4732"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C34726"
+
+[[func]]
+name = "ChangeChar2Ctrl"
+addr = "4751"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C34726"
+
+[[func]]
+name = "ChangeChar3Ctrl"
+addr = "4772"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C34726"
+
+[[func]]
+name = "ChangeChar4Ctrl"
+addr = "4793"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C34726"
+
+[[func]]
+name = "SelectRelicOption_00"
+addr = "9fdb"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C39FD4"
+
+[[func]]
+name = "SelectRelicOption_01"
+addr = "9fec"
+bank = 0xc3
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: indirect jump at C39FD4"
+
+[[func]]
+name = "TfrCharGauge_00"
+addr = "ac84"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: TfrCharGaugeTbl entry 0 (btlgfx/menu_3.asm), indirect jump at C2AC79 in TfrCharText, which the analyzer leaves to the interpreter without a target list"
+
+[[func]]
+name = "TfrCharGauge_01"
+addr = "acbd"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: TfrCharGaugeTbl entry 1 (btlgfx/menu_3.asm), indirect jump at C2AC79 in TfrCharText, which the analyzer leaves to the interpreter without a target list"
+
+[[func]]
+name = "TfrCharGauge_02"
+addr = "acf6"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: TfrCharGaugeTbl entry 2 (btlgfx/menu_3.asm), indirect jump at C2AC79 in TfrCharText, which the analyzer leaves to the interpreter without a target list"
+
+[[func]]
+name = "TfrCharGauge_03"
+addr = "ad2f"
+bank = 0xc2
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Landing by JMP: TfrCharGaugeTbl entry 3 (btlgfx/menu_3.asm), indirect jump at C2AC79 in TfrCharText, which the analyzer leaves to the interpreter without a target list"
 
 # >>> BEGIN promote_misses (generated, do not edit by hand)
 [[func]]
