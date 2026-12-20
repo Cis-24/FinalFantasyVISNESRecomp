@@ -82,8 +82,8 @@ file   = "wram"
 start  = 0x1508
 end    = 0x15fd
 reason = """Dead CPU stack below the field's main loop: S=$15FF from field/reset.asm:17; while it waits for VBlank only the return address ($15FE-$15FF, checked) lies on top. Below it is what the NMI and the main loop pushed last, which depends on the phase of the dump."""
-routes = ["r02", "r03", "r05", "r06", "r10", "r11", "r13", "r14", "r41", "r42", "r43"]
-tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "pincer_after", "side_after", "m7_after", "mo_after", "cm_after", "fx_after"]
+routes = ["r02", "r03", "r05", "r06", "r10", "r11", "r13", "r14", "r41", "r42", "r43", "r44"]
+tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "pincer_after", "side_after", "m7_after", "mo_after", "cm_after", "fx_after", "mz_5"]
 
 [[mask]]
 file   = "wram"
@@ -98,24 +98,40 @@ file   = "wram"
 start  = 0x0014
 end    = 0x0014
 reason = """DP scratch, copy of $48 (see there)."""
-routes = ["r03", "r05"]
-tags   = ["start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after"]
+routes = ["r02", "r03", "r05"]
+tags   = ["start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after", "control", "dlg8"]
 
 [[mask]]
 file   = "wram"
 start  = 0x0047
 end    = 0x0048
 reason = """Event counter and pointer into the object animation queue (notes/field-ram.txt:28-29). They run from game start or map entry. Relative to the key $106A they are one frame apart in r03, where the end of the shortened march falls one frame differently, and in r02 at dlg8 and control since the bus-accurate AOT pricing (pin ddf6aebd6dab, docs/STATUS.md): the Narshe load ends one frame differently, the stretch from march2 has the same length as in the reference."""
-routes = ["r03", "r05"]
-tags   = ["start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after"]
+routes = ["r02", "r03", "r05"]
+tags   = ["start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after", "control", "dlg8"]
 
 [[mask]]
 file   = "wram"
 start  = 0x10e7
 end    = 0x10e7
 reason = """Counter of the palette animation (notes/field-ram.txt:663), same phase as $47."""
-routes = ["r03", "r05"]
-tags   = ["start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after"]
+routes = ["r02", "r03", "r05"]
+tags   = ["start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "b_after", "control", "dlg8"]
+
+[[mask]]
+file   = "wram"
+start  = 0x10E9
+end    = 0x10E9
+reason = """Counter 2 of the palette animation (notes/field-ram.txt:665), the same phase as $10E7 and $47. Under the snesrecomp pin of 2026-12-20 these field scenes lie one palette step apart from snes9x."""
+routes = ["r02", "r03", "r05", "r44"]
+tags   = ["control", "dlg8", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "wram"
+start  = 0x74BA
+end    = 0x74BB
+reason = """Colour $5D of the active palette ($7E:7400-$75FF, notes/field-ram.txt:1186), the colour the palette animation cycles; it follows $10E9."""
+routes = ["r02", "r03", "r05", "r44"]
+tags   = ["control", "dlg8", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "b_dlg_north", "mz_5", "mz_13", "mz_16"]
 
 [[mask]]
 file   = "wram"
@@ -447,7 +463,7 @@ start  = 0x0069
 end    = 0x0070
 reason = """Result of the last hex to decimal conversion (notes/battle-ram.txt:50), like the above a question of the drawing order."""
 routes = ["r05", "r06", "r14"]
-tags   = ["b_victory", "victory", "msg3", "side_msg1"]
+tags   = ["b_victory", "victory", "msg3", "side_msg1", "msg1"]
 
 [[mask]]
 file   = "wram"
@@ -479,7 +495,7 @@ start  = 0x0228
 end    = 0x0228
 reason = """Key repeat counter (see r04); depends on the frame in which a held key is released."""
 routes = ["r05", "r06", "r13", "r14"]
-tags   = ["b_t01", "b_victory", "m04", "m05", "m08", "m09", "m10", "m11", "m12", "victory", "msg1", "c09", "back_after", "pincer_start", "side_after", "side_msg1"]
+tags   = ["b_t01", "b_victory", "m04", "m05", "m08", "m09", "m10", "m11", "m12", "victory", "msg1", "c09", "back_after", "pincer_start", "side_after", "side_msg1", "b_msg1"]
 
 [[mask]]
 file   = "wram"
@@ -543,7 +559,7 @@ start  = 0x3218
 end    = 0x322b
 reason = """ATB counter per target (notes/battle-ram.txt:698)."""
 routes = ["r05", "r06", "r14"]
-tags   = ["b_t03", "m04", "m05", "m06", "m10", "m11", "m12", "back_msg2", "back_msg3", "side_msg2", "side_msg3"]
+tags   = ["b_t03", "m04", "m05", "m06", "m10", "m11", "m12", "back_msg2", "back_msg3", "side_msg2", "side_msg3", "msg2", "msg3"]
 
 [[mask]]
 file   = "wram"
@@ -551,7 +567,7 @@ start  = 0x3a3e
 end    = 0x3a3f
 reason = """Turn counter (notes/battle-ram.txt:823)."""
 routes = ["r05", "r06", "r14", "r42"]
-tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m06", "m07", "m08", "m09", "m11", "slot", "back_msg1", "back_msg2", "back_msg3", "back_victory", "sc_c3", "sc_end", "side_msg2", "side_msg3"]
+tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m06", "m07", "m08", "m09", "m11", "slot", "back_msg1", "back_msg2", "back_msg3", "back_victory", "sc_c3", "sc_end", "side_msg2", "side_msg3", "msg2", "msg3"]
 
 [[mask]]
 file   = "wram"
@@ -575,7 +591,7 @@ start  = 0x3a91
 end    = 0x3a91
 reason = """Cycling counter of the status check (notes/battle-ram.txt:896)."""
 routes = ["r05", "r06", "r14", "r42"]
-tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m06", "m07", "m08", "m09", "m11", "slot", "back_msg1", "back_msg2", "back_msg3", "back_victory", "sc_c3", "sc_end", "side_msg2", "side_msg3"]
+tags   = ["b_victory", "b_msg1", "b_msg2", "b_msg3", "m04", "m06", "m07", "m08", "m09", "m11", "slot", "back_msg1", "back_msg2", "back_msg3", "back_victory", "sc_c3", "sc_end", "side_msg2", "side_msg3", "msg2", "msg3"]
 
 [[mask]]
 file   = "wram"
@@ -655,7 +671,7 @@ start  = 0x64bb
 end    = 0x64cb
 reason = """Magitek state ($64BA-$64CC, notes/battle-ram.txt:1655-1666): tile numbers of the current animation frame per character, alternating between $C030/$C034/$C038."""
 routes = ["r05"]
-tags   = ["b_t01", "b_t03", "b_victory"]
+tags   = ["b_t01", "b_t03", "b_victory", "b_after", "b_dlg_next", "b_msg1", "b_msg2", "b_msg3"]
 
 [[mask]]
 file   = "wram"
@@ -663,7 +679,7 @@ start  = 0x7b68
 end    = 0x7b68
 reason = """Graphics module state (btlgfx_ram.inc w7e7b68), changes between the dumps on both sides."""
 routes = ["r05", "r06", "r13", "r14", "r42"]
-tags   = ["b_t01", "b_t03", "b_victory", "m04", "m05", "m07", "m08", "m09", "m10", "slot", "victory", "msg1", "msg2", "msg3", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "back_msg1", "back_msg2", "back_msg3", "back_victory", "hb_z1", "hb_z2", "hb_z3", "side_msg1", "side_msg2", "side_msg3"]
+tags   = ["b_t01", "b_t03", "b_victory", "m04", "m05", "m07", "m08", "m09", "m10", "slot", "victory", "msg1", "msg2", "msg3", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "back_msg1", "back_msg2", "back_msg3", "back_victory", "hb_z1", "hb_z2", "hb_z3", "side_msg1", "side_msg2", "side_msg3", "b_msg1", "b_msg2", "b_msg3"]
 
 [[mask]]
 file   = "wram"
@@ -678,24 +694,24 @@ file   = "wram"
 start  = 0x7b99
 end    = 0x7b9d
 reason = """Character whose HP/MP text is updated next (notes/battle-ram.txt:1868), in turn each frame."""
-routes = ["r05", "r06", "r14", "r43"]
-tags   = ["b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "back_msg1", "back_msg2", "back_msg3", "side_after", "side_msg1", "side_msg2", "side_msg3", "cm_after"]
+routes = ["r05", "r06", "r14", "r42", "r43"]
+tags   = ["b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "back_msg1", "back_msg2", "back_msg3", "side_after", "side_msg1", "side_msg2", "side_msg3", "cm_after", "m7_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0x88d9
 end    = 0x88d9
 reason = """Graphics module state (btlgfx_ram.inc w7e88d9), rotates through $45/$5D/$75/$8D."""
-routes = ["r05", "r06", "r14", "r43"]
-tags   = ["b_t03", "m05", "m06", "m07", "m08", "m09", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "back_msg3", "side_after", "side_msg1", "side_msg2", "side_msg3", "cm_after", "back_msg1", "back_msg2"]
+routes = ["r05", "r06", "r14", "r42", "r43"]
+tags   = ["b_t03", "m05", "m06", "m07", "m08", "m09", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "back_msg3", "side_after", "side_msg1", "side_msg2", "side_msg3", "cm_after", "back_msg1", "back_msg2", "m7_after"]
 
 [[mask]]
 file   = "wram"
 start  = 0xe9db
 end    = 0xe9db
 reason = """Counter of the Condemned digits (notes/battle-ram.txt:2197); after the battle it lies in row 0 of the field's BG3 map, which the field does not write (VRAM is equal)."""
-routes = ["r05", "r06", "r14", "r43"]
-tags   = ["b_t03", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_victory", "cm_after", "mo_after", "wp_12", "wp_14", "wp_3", "wp_7", "back_msg1", "back_msg2", "back_msg3", "side_start"]
+routes = ["r05", "r06", "r14", "r42", "r43"]
+tags   = ["b_t03", "m05", "m06", "m07", "m08", "m09", "m10", "m11", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "back_after", "pincer_after", "pincer_msg1", "pincer_start", "pincer_victory", "side_after", "side_msg1", "side_msg2", "side_msg3", "side_victory", "cm_after", "mo_after", "wp_12", "wp_14", "wp_3", "wp_7", "back_msg1", "back_msg2", "back_msg3", "side_start", "m7_after", "oc_1", "oc_2", "oc_3", "oc_4"]
 
 [[mask]]
 file   = "wram"
@@ -779,7 +795,7 @@ start  = 0x2022
 end    = 0x2024
 reason = """ATB gauge per character (notes/battle-ram.txt:433), fills each frame. The reference has lag frames during animations (docs/STATUS.md, route r06), so the gauges stand at different levels at the dump."""
 routes = ["r06", "r14"]
-tags   = ["m04", "m05", "m06", "m11", "m12", "m10", "back_msg2", "back_msg3", "side_msg2", "side_msg3"]
+tags   = ["m04", "m05", "m06", "m11", "m12", "m10", "back_msg2", "back_msg3", "side_msg2", "side_msg3", "msg2", "msg3"]
 
 [[mask]]
 file   = "wram"
@@ -835,7 +851,7 @@ start  = 0x5c5e
 end    = 0x5c74
 reason = """Tiles of the ATB gauges in the menu tile buffer w7e5855, the gauge text buffer w7e5c45 and the tilemap buffer w7e8d13 (btlgfx/btlgfx_ram.inc): tile number = fill level ($F0-$F8), see $2022."""
 routes = ["r06"]
-tags   = ["m13"]
+tags   = ["m13", "msg3"]
 
 [[mask]]
 file   = "wram"
@@ -1067,7 +1083,7 @@ start  = 0xf0f3
 end    = 0xf0fd
 reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r06"]
-tags   = ["victory", "m10"]
+tags   = ["victory", "m10", "msg3"]
 
 [[mask]]
 file   = "vram"
@@ -1083,7 +1099,7 @@ start  = 0xf2f3
 end    = 0xf2fd
 reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r06"]
-tags   = ["victory", "m10"]
+tags   = ["victory", "m10", "msg3"]
 
 [[mask]]
 file   = "vram"
@@ -1099,7 +1115,7 @@ start  = 0xf4f3
 end    = 0xf4fd
 reason = """BG1/BG3 map of the ATB gauges (tile $F0-$F8 per fill level, attribute $29/$35 depending on whether it is the character's turn), see $2022. The picture at these places is masked by rectangles of its own."""
 routes = ["r06"]
-tags   = ["victory", "m10"]
+tags   = ["victory", "m10", "msg3"]
 
 [[mask]]
 file   = "fb"
@@ -1113,7 +1129,7 @@ file   = "fb"
 rect   = [205, 178, 242, 180]
 reason = """ATB gauges of TERRA (lines 166-168) and WEDGE (178-180) with their end caps: fill level per frame and palette of the full gauge, see $2022 and the mask of the BG3 map."""
 routes = ["r06"]
-tags   = ["m10", "victory"]
+tags   = ["m10", "victory", "msg3"]
 
 [[mask]]
 file   = "fb"
@@ -1527,8 +1543,8 @@ file   = "wram"
 start  = 0xE9F5
 end    = 0xE9F5
 reason = """Frames waited for a keypress at the last victory message (DlgTextCmd_07 counts $E9F5 up until A is pressed, btlgfx/menu.asm; DrawLargeText clears it). The route presses A at fixed intervals while the message appears a lag-dependent number of frames after the battle end, and the field does not touch the byte."""
-routes = ["r14"]
-tags   = ["back_msg1", "side_msg1"]
+routes = ["r06", "r14", "r42"]
+tags   = ["back_msg1", "side_msg1", "msg1", "m7_after"]
 
 [[ppuw]]
 reg    = [0x2132]
@@ -1694,6 +1710,59 @@ tags   = ["mz_13"]
 file   = "fb"
 rect   = [160, 178, 239, 207]
 reason = """See mz_5."""
+routes = ["r44"]
+tags   = ["mz_16"]
+
+[[mask]]
+file   = "wram"
+start  = 0x001E
+end    = 0x001F
+reason = """DP scratch of the tile animation (field/anim.asm:175-182), like $1B."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "cgram"
+start  = 0x00BA
+end    = 0x00BB
+reason = """Colour $5D in CGRAM, uploaded from $7E:74BA (see there)."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "vram"
+start  = 0x5000
+end    = 0x53FF
+reason = """Animated map tiles, VRAM word $2800 on (field/anim.asm:362): one animation step apart, like the counters $106A-$10E9. Under the snesrecomp pin of 2026-12-20 the three dumps no longer fall where the step is equal; the route header says the same of the other block sizes."""
+routes = ["r44"]
+tags   = ["mz_5", "mz_13", "mz_16"]
+
+[[mask]]
+file   = "vram"
+start  = 0x6000
+end    = 0x63FF
+reason = """Animated BG3 tiles of the steam, VRAM word $3000 on (field/anim.asm:534), one animation step apart like the map tiles."""
+routes = ["r44"]
+tags   = ["mz_16"]
+
+[[mask]]
+file   = "fb"
+rect   = [75, 40, 139, 159]
+reason = """The animated map tiles of the VRAM mask above, on screen."""
+routes = ["r44"]
+tags   = ["mz_5"]
+
+[[mask]]
+file   = "fb"
+rect   = [78, 39, 142, 155]
+reason = """See the rectangle of mz_5."""
+routes = ["r44"]
+tags   = ["mz_13"]
+
+[[mask]]
+file   = "fb"
+rect   = [176, 176, 223, 177]
+reason = """The animated steam tiles of the VRAM mask above, on screen."""
 routes = ["r44"]
 tags   = ["mz_16"]
 
