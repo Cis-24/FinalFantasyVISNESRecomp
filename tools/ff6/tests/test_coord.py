@@ -1,5 +1,6 @@
 """Tests for cosim/coord.py: which processes a co-sim run ends, and its port check (issue #12)."""
 import os
+import random
 import socket
 import subprocess
 import sys
@@ -49,14 +50,18 @@ def alive(pid):
 
 
 def free_base():
-    """A base port with the next one free as well."""
+    """A base port with the next one free as well.
+
+    Below the dynamic ranges of Windows (from 49152) and Linux (from 32768): in there the system
+    can hand the neighbor to any other process between this check and the test.
+    """
     while True:
+        base = random.randrange(20000, 32000)
         with socket.socket() as a, socket.socket() as b:
-            a.bind(("127.0.0.1", 0))
-            base = a.getsockname()[1]
             try:
+                a.bind(("127.0.0.1", base))
                 b.bind(("127.0.0.1", base + 1))
-            except (OSError, OverflowError):
+            except OSError:
                 continue
             return base
 
