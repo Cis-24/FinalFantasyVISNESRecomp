@@ -1,8 +1,9 @@
-"""Tests for the release path: release.yml (issues #14, #15 and #16) and scripts/toolchain_pin.sh
-(#14).
+"""Tests for the release path: release.yml (issues #14, #15 and #16), scripts/toolchain_pin.sh
+(#14) and the default platform tag of scripts/package_release.sh (#39).
 
 The workflow is checked as text, since it runs only on GitHub. The scripts run in a copy of the
-repository layout with a stand-in for gh; no network, build or framework is needed. The script tests need bash (MSYS2 or Git Bash) on PATH.
+repository layout with stand-ins for gh, uname, python3 and the framework's packager; no network,
+build or framework is needed. The script tests need bash (MSYS2 or Git Bash) on PATH.
 """
 import os
 import re
@@ -176,6 +177,41 @@ class ToolchainPinTest(ScriptCase):
         self.assertEqual(sorted(pins), sorted(PACKS))
         for digest in pins.values():
             self.assertRegex(digest, r"^[0-9a-f]{64}$")
+
+
+@unittest.skipUnless(find_bash(), "needs bash from MSYS2 or Git Bash")
+class PackageReleaseTest(ScriptCase):
+    def setUp(self):
+        super().setUp()
+        ci = self.gr / "snesrecomp" / "tools" / "ci"
+        ci.mkdir(parents=True)
+        (ci / "stage_setup_host.sh").write_text(
+            'while [ $# -gt 0 ]; do case "$1" in --artifact|--build-dir) echo "$1 $2"; shift ;; esac; shift; done\n',
+            newline="\n")
+        self.stand_in("python3", "echo x\n")
+        self.stand_in("uname", 'case "$1" in -s) echo "$FAKE_OS" ;; -m) echo "$FAKE_ARCH" ;; esac\n')
+
+    def package(self, system, arch, *args, **env):
+        return self.run_script("package_release.sh", *args, FAKE_OS=system, FAKE_ARCH=arch, **env)
+
+    def test_the_default_tag_is_one_the_framework_accepts(self):
+        for system, arch, tag in (("Linux", "x86_64", "linux-x64"), ("Darwin", "arm64", "macos-arm64"),
+                                  ("Darwin", "x86_64", "macos-x64"), ("MINGW64_NT-10.0-26300", "x86_64", "windows-x64"),
+                                  ("UCRT64_NT-10.0-26300", "x86_64", "windows-x64"),
+                                  ("MSYS_NT-10.0-26300-WOW64", "x86_64", "windows-x64")):
+            rc, out = self.package(system, arch)
+            self.assertEqual(rc, 0, out)
+            self.assertEqual(out.splitlines(), ["--build-dir build", "--artifact " + tag])
+
+    def test_a_given_tag_wins(self):
+        self.assertIn("--artifact linux-x64", self.package("Plan9", "mips", "b", "linux-x64")[1])
+        self.assertIn("--artifact macos-x64", self.package("Plan9", "mips", PLATFORM="macos-x64")[1])
+
+    def test_an_unknown_host_stops_before_the_packager(self):
+        rc, out = self.package("Linux", "riscv64")
+        self.assertNotEqual(rc, 0)
+        self.assertIn("no setup pack for this host (Linux-riscv64)", out)
+        self.assertNotIn("--artifact", out)
 
 
 if __name__ == "__main__":

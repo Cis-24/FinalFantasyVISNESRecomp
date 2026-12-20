@@ -12,9 +12,10 @@
 #   scripts/package_release.sh [<build-dir>] [<platform-tag>] [--embed-toolchain]
 #
 # Both positionals are optional; BUILD_DIR and PLATFORM still work as env vars.
-# Defaults: build, and the host's own <os>-<arch>. --embed-toolchain copies
-# the cmake-clang-v1 pack named by RETCOMM_TOOLCHAIN_DIR into the zip so the
-# player downloads nothing.
+# Defaults: build, and the host's own tag (linux-x64, windows-x64, macos-arm64
+# or macos-x64, the names the framework's packager knows). --embed-toolchain
+# copies the cmake-clang-v1 pack named by RETCOMM_TOOLCHAIN_DIR into the zip so
+# the player downloads nothing.
 #
 # Writes: dist/finalfantasyvi-<VERSION>-<platform-tag>.zip
 set -euo pipefail
@@ -38,7 +39,21 @@ for a in "$@"; do
   esac
 done
 BUILD_DIR="${POS[0]:-${BUILD_DIR:-build}}"
-PLATFORM="${POS[1]:-${PLATFORM:-$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)}}"
+PLATFORM="${POS[1]:-${PLATFORM:-}}"
+if [ -z "$PLATFORM" ]; then
+  HOST="$(uname -s)-$(uname -m)"
+  case "$HOST" in
+    Linux-x86_64) PLATFORM=linux-x64 ;;
+    *_NT-*-x86_64) PLATFORM=windows-x64 ;;  # MSYS2 and Git Bash: MINGW64_NT, UCRT64_NT, MSYS_NT
+    Darwin-arm64) PLATFORM=macos-arm64 ;;
+    Darwin-x86_64) PLATFORM=macos-x64 ;;
+    *)
+      echo "package_release.sh: no setup pack for this host ($HOST)." >&2
+      echo "  Known platform tags: linux-x64, windows-x64, macos-arm64, macos-x64." >&2
+      exit 1
+      ;;
+  esac
+fi
 
 IMPL="snesrecomp/tools/ci/stage_setup_host.sh"
 if [ ! -f "$IMPL" ]; then
