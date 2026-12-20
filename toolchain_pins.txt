@@ -1,0 +1,8 @@
+# The build tools of a release: the retcomm-toolchains release that .github/workflows/release.yml
+# builds with and embeds in the setup packs, and the SHA-256 of its three cmake-clang-v1 packs.
+# scripts/toolchain_pin.sh reads this file and compares the digests with the published ones.
+# To move to another release, change all four lines in one commit.
+tag=v1.0.14
+cmake-clang-v1-linux-x64.zip=597c8d343a3cf02ba6f6b2ae7cf6fe2fef125dde8feff62a144e8dd3da3d484e
+cmake-clang-v1-windows-x64.zip=28da9742385e7ff875b3d9311e8ed89dbdc84f27b6ecba2bc0d0acc11f6d2b4d
+cmake-clang-v1-macos-universal.zip=9db2a9b6ede4162cb19850ee1a08d01147f3ea8bc9b2eefb3ffbdf8b20d389d7

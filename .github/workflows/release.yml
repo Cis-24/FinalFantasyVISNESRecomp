@@ -30,6 +30,15 @@
 # the zip (embed_toolchain) so first run downloads nothing; turn it off for a
 # lean zip that fetches the pack on demand (Linux pack ~800 MB, Windows
 # ~200 MB, macOS ~90 MB).
+#
+# WHAT IS PINNED. A pack has to be reproducible from its commit, so nothing
+# here follows a name that can move: actions are named by commit (the comment
+# holds the version), the submodules must match framework_pins.txt, and the
+# toolchain is the release in toolchain_pins.txt, whose files must still have
+# the recorded SHA-256.
+#
+# SCRIPTS. No run block contains a ${{ }} expression: it would be pasted into
+# the script as source text. Values go through env and are read as variables.
 
 name: Release
 
@@ -54,17 +63,19 @@ on:
         type: boolean
         default: true
       toolchain_tag:
-        description: 'retcomm-toolchains release to build with (empty = latest)'
+        description: 'retcomm-toolchains release to build with (empty = the one in toolchain_pins.txt)'
         type: string
         default: ''
       verify_pins:
         description: 'Fail if the submodules disagree with framework_pins.txt'
         type: boolean
-        default: false
+        default: true
 
+# A second run waits. Cancelling the first one between its tag and its release
+# would leave a tag without a release.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -81,21 +92,31 @@ jobs:
       version: ${{ steps.meta.outputs.version }}
       tag: ${{ steps.meta.outputs.tag }}
       publish: ${{ steps.meta.outputs.publish }}
+      toolchain: ${{ steps.toolchain.outputs.tag }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
           fetch-depth: 0
           fetch-tags: true
 
       - name: Record framework pins
+        env:
+          IN_VERIFY_PINS: ${{ inputs.verify_pins }}
         run: |
           set -euo pipefail
           ARGS=()
-          if [[ "${{ inputs.verify_pins }}" == "true" ]]; then
+          if [[ "${IN_VERIFY_PINS}" != "false" ]]; then
             ARGS+=(--check framework_pins.txt)
           fi
-          bash snesrecomp/tools/ci/record_pins.sh "${ARGS[@]}"
+          bash snesrecomp/tools/ci/record_pins.sh "${ARGS[@]+"${ARGS[@]}"}"
+
+      - name: Resolve toolchain release
+        id: toolchain
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN_TOOLCHAIN_TAG: ${{ inputs.toolchain_tag }}
+        run: bash scripts/toolchain_pin.sh "${IN_TOOLCHAIN_TAG}"
 
       - name: Resolve release version
         id: meta
@@ -181,10 +202,11 @@ jobs:
       # The lobby pin compiled into the binary and written into the pack's
       # VERSION, so the tag, the binary and the player's own rebuild agree.
       RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
+      ARTIFACT: ${{ matrix.artifact }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
           fetch-depth: 1
@@ -205,26 +227,22 @@ jobs:
           echo "src/gen is empty, building the setup host."
 
       - name: Cache toolchain pack
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .cache/toolchain-pack
-          key: cmake-clang-v1-${{ matrix.artifact }}-${{ inputs.toolchain_tag || 'latest' }}
+          key: cmake-clang-v1-${{ matrix.artifact }}-${{ needs.preflight.outputs.toolchain }}-${{ hashFiles('toolchain_pins.txt') }}
 
       - name: Fetch toolchain pack
-        run: |
-          set -euo pipefail
-          ARGS=(--artifact "${{ matrix.artifact }}")
-          if [[ -n "${{ inputs.toolchain_tag }}" ]]; then
-            ARGS+=(--tag "${{ inputs.toolchain_tag }}")
-          fi
-          bash snesrecomp/tools/ci/fetch_toolchain.sh "${ARGS[@]}"
+        env:
+          TOOLCHAIN_TAG: ${{ needs.preflight.outputs.toolchain }}
+        run: bash snesrecomp/tools/ci/fetch_toolchain.sh --artifact "${ARTIFACT}" --tag "${TOOLCHAIN_TAG}"
 
       # The macOS pack is cmake + ninja + python; SDL3 comes from
       # runner.cmake's pinned source fallback. Prefetch the tarball with curl
       # (HTTP/1.1) and cache it, so configure does not download.
       - name: Cache SDL3 source (macOS)
         if: runner.os == 'macOS'
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .cache/sdl3-src
           key: sdl3-src-3.4.10
@@ -246,7 +264,7 @@ jobs:
           if [[ -n "${SNESRECOMP_SDL3_SOURCE_DIR:-}" ]]; then
             EXTRA+=("-DSNESRECOMP_SDL3_SOURCE_DIR=${SNESRECOMP_SDL3_SOURCE_DIR}")
           fi
-          if [[ "${{ runner.os }}" == "macOS" ]]; then
+          if [[ "${RUNNER_OS}" == "macOS" ]]; then
             EXTRA+=("-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0")
           fi
           JOBS="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)"
@@ -259,6 +277,8 @@ jobs:
           cmake --build build-ci -j"${JOBS}" --target "${EXE_NAME}"
 
       - name: Package setup pack
+        env:
+          IN_EMBED_TOOLCHAIN: ${{ inputs.embed_toolchain }}
         run: |
           set -euo pipefail
           # The packager inspects the executable's imports and zips the
@@ -266,13 +286,13 @@ jobs:
           # shellcheck disable=SC1091
           source "${TOOLCHAIN_DIR}/env.sh"
           ARGS=()
-          if [[ "${{ inputs.embed_toolchain }}" != "false" ]]; then
+          if [[ "${IN_EMBED_TOOLCHAIN}" != "false" ]]; then
             ARGS+=(--embed-toolchain)
           fi
-          bash scripts/package_release.sh build-ci "${{ matrix.artifact }}" "${ARGS[@]+"${ARGS[@]}"}"
+          bash scripts/package_release.sh build-ci "${ARTIFACT}" "${ARGS[@]+"${ARGS[@]}"}"
           ls -la dist/
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ${{ env.ZIP_PREFIX }}-${{ matrix.artifact }}
           path: dist/${{ env.ZIP_PREFIX }}-*-${{ matrix.artifact }}.zip
@@ -288,13 +308,13 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           path: artifacts
 
@@ -334,6 +354,8 @@ jobs:
       - name: Release notes
         env:
           TAG: ${{ needs.preflight.outputs.tag }}
+          TOOLCHAIN_TAG: ${{ needs.preflight.outputs.toolchain }}
+          IN_EMBED_TOOLCHAIN: ${{ inputs.embed_toolchain }}
         run: |
           set -euo pipefail
           # From rom_identity.txt, not a copy baked into this workflow.
@@ -347,7 +369,7 @@ jobs:
             echo "${ROM_FILE} (SHA-256 ${ROM_SHA256}), recompiles it locally, and builds"
             echo "the playable game. No ROM data is included or downloaded."
             echo
-            if [[ "${{ inputs.embed_toolchain }}" != "false" ]]; then
+            if [[ "${IN_EMBED_TOOLCHAIN}" != "false" ]]; then
               echo "The portable build tools (cmake-clang-v1) are embedded in every pack."
             else
               echo "The portable build tools (cmake-clang-v1) are downloaded on first run."
@@ -358,11 +380,13 @@ jobs:
             echo '```'
             bash snesrecomp/tools/ci/record_pins.sh
             echo '```'
+            echo
+            echo "Setup programs built with retcomm-toolchains ${TOOLCHAIN_TAG} (cmake-clang-v1)."
           } > notes.md
           cat notes.md
 
       - name: Publish release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: ${{ needs.preflight.outputs.tag }}
           target_commitish: ${{ github.sha }}
