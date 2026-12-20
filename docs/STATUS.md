@@ -7,6 +7,8 @@ Phase 8 (battle) completed: tag `m08-battle` (12-19), see "Battle milestone (12-
 
 Phase 7 (menu) completed: squash commit on `main`, tag `m07-menu` (11-02), intermediate states on `phase/07-menu`. Phase 8 (battle) started on `phase/08-battle`. Result of phase 7: menu tour `r04` in the quick suite (0 ROM misses, 101/101 dumps equal to the reference, see "Menu dispatch list"), `r12_menu_scroll` checks list scrolling frame by frame (112/112 equal, see "Menu interrupts, window HDMA, list scrolling"), manual test passed (see "Manual menu test"). Phase 6: tag `m06-field` (39a8a3b, 11-01). Phase 5: squash commit 6ac334c, tag `m05-title` (10-29). Phase 4: tag m04-first-build (767d33a).
 
+Summary (12-20 night, pin session for issue #26, started, not finished): the patches are being moved onto upstream `60d8b0d8`, on the branches `chore/rebase-snesrecomp` (this repository) and `ff6/rebase-upstream` (submodule, `a4279247`, 12 commits), both local only; `main` and `ff6/patches` are unchanged. Upstream now steps HDMA on the beam with its CPU time, draws from a complete picture journal and runs the SPC on the master clock, so about half of the 18 patches look obsolete. FF6 has been generated on the new base, but not built to the end and never run. Open: one framework test that upstream passes is red (`tests/test_dsp_clock_snapshot.py`), the obsolete patches are judged from the code only, and the build, the routes, the expectations and the co-sims are all ahead. See "Pin session 12-20 (upstream 60d8b0d8)".
+
 Summary (12-20, co-sim client, issue #45; upstream measured, issue #26): the part of the P3 group "Framework-Pin" that needs no pin change. Before it: no dispatch miss in the last run (`work/p3b/rows.txt`, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05). `route_cmp.py` speaks the co-sim protocol through its own client and no longer uses the inside of the framework's coordinator, and new tool tests run `coord.py` with the real coordinator of the pinned submodule. For #26 the distance to upstream was counted again: 642 commits, 14 of the 18 patches conflict. Quick suite in parts (`src/gen` unchanged `52ee59f8159c040b`): 217 tool tests OK, 375 PASS, 0 FAIL, 0 SKIP in the route rows, 0 ROM misses and 0 tripwires. See "Co-sim client and upstream distance (12-20)".
 
 Summary (12-20, authority and symbols, issues #8, #13 and #44): the P3 group "Authority und Symbole". Before it: no dispatch miss in the last run (`work/p3a/quick.txt`, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05). `regen.sh` now merges the hand entries into `recomp/symbols.toml` itself (#8). The export report names every dispatch site whose hand count differs from the table's length (#13; today none of 152 does) and counts the spans it skips and the bytes no span describes (#44: 0 in code segments). The authority is unchanged apart from the exporter's checksum. Quick suite in parts with regen and build (`src/gen` unchanged `52ee59f8159c040b`): 205 tool tests OK, 375 PASS, 0 FAIL, 0 SKIP in the route rows, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05 (`work/p3b/rows.txt`). See "Authority and symbols (12-20)".
@@ -942,6 +944,49 @@ Done 11-05: r05 misses resolved, r05 in `validation/routes` and `QUICK` (see "r0
   - Each patch tried alone on upstream (`git merge-tree` with the patch's parent as base): 0001, 0002, 0009 and 0012 apply. The others conflict: 0003 (beam driver), 0004, 0007 and 0016 (`ppu.c`), 0005 and 0006 (beam driver), 0008 and 0011 (tests only), 0010 (beam driver, `common_rtl.c`, `snes.c`), 0013 and 0017 (`apu_frame_clock.h`), 0014 (code generator, `cpu_state.c`), 0015 (beam driver, debug server), 0018 (beam driver, `dma.c`, `snes.c`).
   - Upstream commits that look like counterparts, by their titles only, not compared: `055ac768` (0004), `f09c1c30` (0005), `903fa51c` and `7cc6e1a8` (0010), `ee9cb738` and `b5cff528` (0015), `f3f70531` (0016, compared before), `07d92683` (0017), `89b92dbf` and `b568225d` (0018). `cef2e803` restores the execution position in snapshots, which #23 needs.
   - Upstream reworked the timing of interrupts, HDMA, DRAM refresh and WAI in November and December. A new base therefore moves every route, like the HDMA pin of 12-16: new expectations, masks and co-sims.
+
+## Pin session 12-20 (upstream 60d8b0d8)
+Issue #26. Started 12-20 at night, not finished. Work tree of its own for the branch `chore/rebase-snesrecomp`, with its own submodule clone; scratch in `work/pin26/`.
+- **What upstream changed for us:** the beam frame driver owns HDMA (real steps and their CPU time on the beam) and the PPU line work; drawing replays a picture journal with VRAM, CGRAM and OAM and never touches the live DMA channels; interrupts, WAI, DRAM refresh and `$4212` follow bsnes and MesenCE (`docs/FRAME_MODEL_HOSTS.md` of the framework, table of switches); the SPC runs on the master clock since power-on by default. Seven new nested submodules (`external/shared-cores/*`).
+- **Patches, state so far** ("test" = our patch's own test, run on the untouched upstream and on the branch):
+
+| Patch | State | Commit | Evidence |
+|---|---|---|---|
+| 0001 | kept | `bb63cfe4` | applies unchanged; has no test of its own; see the red test below |
+| 0002 | kept | `cc144ee7` | 2 tests red on upstream, green on the branch |
+| 0003 | rewritten in the bridge | `5f95ac97` | new scenario S19b in `bridge_test.c`: the `$4210` poll is parked on the old bridge, runs to the deadline on the new one; not seen in FF6 yet |
+| 0004 | dropped | | upstream `055ac768`; our test passes there except for the part of 0007 |
+| 0007 | kept | `15f628d0` | test red on upstream, green on the branch |
+| 0011 | second half kept | `9d049f76` | upstream fixed the row choice, not the V entry; test red, then green |
+| 0012 | kept | `3d9b37ed` | 3 tests red on upstream, green on the branch |
+| 0015 | reports and history size kept | `10108dc4`, `b05d601e` | tests green on the branch; the I and D flags are set upstream (`a8258c9a`, read in the code, our driver test not run) |
+| 0016 | Mode 7 part kept | `e94933b1` | upstream `f3f70531` covers the tile layers; test red for Mode 7, then green |
+| 0005, 0006, 0008, 0009, 0010, 0013, 0017, 0018 | probably obsolete | | from reading the new driver, journal and APU clock only, **not tested**. The test of 0009 still fails on the register-only journal, which the beam driver no longer uses |
+| 0014 | to be replaced | | by the generator options `instruction_blocks`, `region_paced`, `aot_resume`; switched on, **not measured** against the interpreter in FF6 |
+
+- **New commits that FF6 needs on this base:** `5f1eaec1` and `a4279247` (the generator's source graph was quadratic: FF6 did not get through it within eight minutes and its closed lists would have taken gigabytes; now 6 to 12 s, metadata 93 to 16 MB, same verdicts on 300 random graphs) and `4fb5d118` (builds with the debug server did not compile with GCC 14 and later).
+- **This repository:** `recomp/generate.toml` is a tracked recipe now (the launcher's Generate & rebuild reads it too), `regen.sh` passes the coverage captures on the command line; `src/game_rtl.c` hands the driver's save state hooks to the host, which is what #23 needs. Tool tests of `regen.sh` and the ignore rules green (5 and 5); the other tool tests were not run. `framework_pins.txt`, the patch files and their README still describe the old pin.
+- **Regen** (`work/pin26/logs/regen_p1.txt`, framework `b05d601e`, so before `a4279247`): rc 0, 34920 roots, 18198 AOT, 21452 LLE variants, `src/gen` `a41bf4aa06ce0a04`, 1508 MB with the JSON metadata (544 MB before); 555 s with the framework tests beside it (78 s before the move).
+- **Build** (`build_p1.txt`): stopped at the session end at about a quarter of 592 steps; no compiler error up to there. Upstream's build profile `quick` is the default and means `-O1` even with RelWithDebInfo; releases need `SNESRECOMP_BUILD_PROFILE=release` (not set anywhere yet).
+- **Framework tests on Windows:** the untouched upstream has 19 red Python tests, 1 module that does not load (`tests/lua/test_bridge.py`) and several red C sections (`setenv`, or links that `--gc-sections` does not rescue on Windows); the beam driver tests among them pass when built with LTO (`work/pin26/ltotests.sh`). On the branch the same ones are red, 9 of 83 C sections, all for those reasons, plus **one new failure: `tests/test_dsp_clock_snapshot.py::test_dsp_clock_snapshot[1]`** (`changed_audio`, line 458 of `dsp_clock_snapshot_test.c`). Not examined; 0001 is the only change to the DSP. Lists: `work/pin26/pt_up/summary_part.txt`, `pt_dev/summary.txt`, `logs/cts_up.txt`, `logs/cts_dev.txt`. `a4279247` came after that run; only the source metadata tests ran on it (30 green).
+- **Co-sim, idea only:** side B (`ref_driver_ff6.patch`) knows none of upstream's new timing. Trace builds of the new base can run the same exe fully interpreted (`SNESRECOMP_PROGRAM_FALLBACK=interpreter`), which would compare generated code with the interpreter under one machine model, but no longer tests the driver against a second one. Decide before step (6).
+
+Restart list (MINGW64; cwd = the branch's work tree unless noted):
+1. Find the cause of the red `test_dsp_clock_snapshot[1]` (first without 0001).
+2. Regen and build: `bash ../work/pin26/rb.sh p2` (logs `work/pin26/logs/regen_p2.txt`, `conf_p2.txt`, `build_p2.txt`), in the background.
+3. `bash ../work/pin26/routes.sh 4 - quick` (one process per route; dumps and logs under `work/pin26/`, the references through the junction `work/pin26/ref`). `routes.sh` and `one.sh` have not been run yet. First the boot, then the dispatch misses, then r02 and r03 for the `$4210` poll.
+4. Give each "probably obsolete" patch its test on the new base, and measure the region pacing against the interpreter.
+5. Full suite, explain and rewrite expectations, reference rows and masks, CHANGELOG entry.
+6. Co-sims of the battle routes.
+7. `framework_pins.txt`, patch files with README, the launcher pin only if needed, then the PR. Framework tests again (cwd = `work/pin26/dev`): `python ../ctsplit.py ../ct_dev -j 5`, `python ../ptshard.py ../pt_dev -j 6`.
+
+## Session end 12-20 night (pin session started)
+- Block: issue #26, steps 1 and 2 of the pin session in part. Result in "Pin session 12-20 (upstream 60d8b0d8)" and the summary at the top.
+- State: `main`, its checkout and the submodule's `ff6/patches` (`a0e367312c28`) untouched, last green suite as in "Session end 12-20 (co-sim client)". The branch `chore/rebase-snesrecomp` is work in progress: its pin exists only in the local clone (copy: `work/pin26/rebase-upstream.bundle`, on top of upstream `60d8b0d8`). Nothing pushed.
+- Stopped jobs: the first build on the new base (step 2 of the restart list starts it again).
+- Open misses: none known on the new base, because no route has run there.
+- `work/pin26/ref` is a junction to `work/ref`: remove the junction itself before deleting `work/pin26`.
+- Next step: step 1 of the restart list.
 
 ## Session end 12-20 (co-sim client)
 - Block: issue #45 and the measurement for #26. Result in "Co-sim client and upstream distance (12-20)" and the summary at the top.
