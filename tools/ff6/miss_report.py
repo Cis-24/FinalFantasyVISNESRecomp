@@ -16,7 +16,7 @@ Exit 1 as long as ROM misses that are not tolerated remain.
 
 With --log <stderr log of the run>: also lists the skipped dispatches the runtime reports
 there, one line per site on its first hit: `[dispatch-oob]` (a dispatch value missing from
-a generated switch, always on since snesrecomp patch 0015) and `[unresolved-abandon]` (an
+a generated switch, always on, snesrecomp patch 0009) and `[unresolved-abandon]` (an
 unresolved transfer abandoned without its handler). They are not in the coverage captures,
 because no interpreter transfer happens. Each one also makes the exit code 1.
 

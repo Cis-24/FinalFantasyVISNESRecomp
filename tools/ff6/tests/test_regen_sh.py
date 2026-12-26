@@ -1,4 +1,5 @@
-"""Tests for tools/regen.sh: it merges the hand entries into recomp/symbols.toml (issue #8).
+"""Tests for tools/regen.sh: it merges the hand entries into recomp/symbols.toml (issue #8) and
+passes the coverage captures on the command line, so the tracked recipe stays as it is.
 
 regen.sh runs in a copy of the repository layout with the real symbols_sync.py and stand-ins
 for the framework's scripts; no ROM or framework is needed. Needs bash (MSYS2 or Git Bash) on PATH.
@@ -16,7 +17,7 @@ TOOLS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_authority_sh import find_bash
 
-# Stand-in for snesrecomp_cli.py: `generate` keeps the symbols.toml it was given.
+# Stand-in for snesrecomp_cli.py: `generate` keeps the symbols.toml and the arguments it was given.
 CLI = """import os, shutil, sys
 cmd = sys.argv[1]
 if cmd == "resolve-rom":
@@ -25,6 +26,7 @@ if cmd == "resolve-rom":
     print("rom.sfc")
 elif cmd == "generate":
     shutil.copy("recomp/symbols.toml", "seen.toml")
+    open("seen.args", "w").write("\\n".join(sys.argv[2:]))
 """
 ENTRY = '[[func]]\nname = "%s"\naddr = "%s"\nbank = 0xc0\nemit = %s\n'
 
@@ -72,6 +74,21 @@ class RegenShTest(unittest.TestCase):
         self.ovr.write_text("[[func]\n")
         self.assertNotEqual(self.regen()[0], 0)
         self.assertFalse(self.seen.exists())
+
+    def test_captures_go_on_the_command_line_and_leave_the_recipe(self):
+        recipe = self.gr / "recomp" / "generate.toml"
+        recipe.write_bytes(b"schema = 1\n")
+        self.assertEqual(self.regen()[0], 0)
+        self.assertNotIn("--profile-manifest", (self.gr / "seen.args").read_text())
+        (self.gr / "recomp" / "coverage").mkdir()
+        for name in ("a b.json", "r01.json"):
+            (self.gr / "recomp" / "coverage" / name).write_text("{}")
+        rc, out = self.regen()
+        self.assertEqual(rc, 0, out)
+        args = (self.gr / "seen.args").read_text().splitlines()
+        self.assertEqual([args[i + 1] for i, a in enumerate(args) if a == "--profile-manifest"],
+                         ["recomp/coverage/a b.json", "recomp/coverage/r01.json"])
+        self.assertEqual(recipe.read_bytes(), b"schema = 1\n")
 
     def test_without_a_rom_the_tracked_file_stays(self):
         self.ovr.write_text(ENTRY % ("Alpha", "1000", "true"))

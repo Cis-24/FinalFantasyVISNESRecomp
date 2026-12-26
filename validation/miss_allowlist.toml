@@ -83,3 +83,91 @@ target = 0xC24A76
 mx = "M1X1"
 reason = "CheckFinalBattle: the pla/pla exit drops its own return address and branches to BattleEnd_06 (pla/pla, jmp RestartBattle); there is no exit width for it, so all variants are LLE (src/gen dispatch entry without AOT variants)"
 resolve = "Same framework fact as CheckBattleEnd (exits that drop their own return address); tolerate until then"
+
+# Pin session 2026-12-20 (snesrecomp on upstream 60d8b0d8): region-paced code leaves every indirect jump to the
+# interpreter, so a target that has no compiled variant shows up as a miss where the generated code used to hand it
+# over itself. These are such targets with a reason of their own. C2570E belongs to C25704 above.
+
+[[miss]]
+target = 0xC2570E
+mx = "M1X0"
+reason = "Landing from jmp (AddToSpellListTbl,x) in ValidateSpellList, like C25704: region-paced code leaves the jump to the interpreter, which finishes the routine"
+resolve = "Tolerate: a function boundary would split the php/plp pair of ValidateSpellList"
+
+[[miss]]
+target = 0xC16D90
+mx = "M1X0"
+reason = "Battle menu state reached by the jmp (tbl,x) at C15529: unproven_call_at_C16E62_to_C16D70_m1x0"
+resolve = "Prove the exit width of C16D70"
+
+[[miss]]
+target = 0xC3011A
+mx = "M1X0"
+reason = "FieldMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC30121
+mx = "M1X0"
+reason = "ShopMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC3012B
+mx = "M1X0"
+reason = "PartyMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC3016F
+mx = "M1X0"
+reason = "GameLoadMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC30149
+mx = "M1X0"
+reason = "BushidoNameMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC30152
+mx = "M1X0"
+reason = "ColosseumMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC30166
+mx = "M1X0"
+reason = "FinalOrderMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC3013D
+mx = "M1X0"
+reason = "ItemDetailsMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC301B3
+mx = "M1X0"
+reason = "NameChangeMenu, opened by the jmp (tbl,x) at C300E3: unproven calls at C301CA, the menu loop's jsr through the table of menu states"
+resolve = "Prove the exit widths of the menu states; the menu loop itself is one interpreted frame per menu"
+
+[[miss]]
+target = 0xC24A22
+mx = "M1X1"
+reason = "BattleEnd_06, opened by the jmp (tbl,x) at C247F8 in CheckBattleEnd, only in the final battle; it drops its caller's return address and jumps to RestartBattle, and as an entry of its own the exit analysis of CheckBattleEnd alternates between two answers and never converges"
+resolve = "Let the analyzer treat a routine that discards its return address and re-enters a loop as no-return, then make it an entry"
+
+[[miss]]
+target = 0xC25716
+mx = "M1X0"
+reason = "Third target of jmp (AddToSpellListTbl,x) in ValidateSpellList, like C25704 and C2570E; not reached by a route yet"
+resolve = "Tolerate: a function boundary would split the php/plp pair of ValidateSpellList"
+
+[[miss]]
+target = 0xC50171
+mx = "M1X0"
+reason = "Exit of ExecSound, opened by the jmp (PlaySongTbl,x) at C50160 for the commands $12, $13, $16 and $17; it pulls the registers ExecSound pushed (php, phd, phb and A, X, Y); not reached by a route yet"
+resolve = "Tolerate: a function boundary would split ExecSound's push/pull pairs"

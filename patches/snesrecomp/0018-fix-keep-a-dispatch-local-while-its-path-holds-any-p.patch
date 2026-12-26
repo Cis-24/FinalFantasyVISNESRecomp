@@ -1,0 +1,265 @@
+From 31c677078fcf23635ff5d5ac5fd8d0e8d1d933c5 Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Sun, 20 Dec 2026 17:28:29 +0100
+Subject: [PATCH] fix: keep a dispatch local while its path holds any push
+
+The targets of FF6's C2:283C (`PHX; ...; JMP (tbl,X)`) end in
+`PLX; RTS`. Split off as functions of their own, their RTS looks like a
+return to an outer caller, the dispatcher has no exit widths, and its
+callers fall back to the interpreter (LoadCharProp, InitChars).
+
+The rule that keeps a dispatch under a held PHP inside its function now
+asks the exit solver's stack model for any outstanding push, as the
+sibling gate does for plain jumps.
+---
+ recompiler-rs/src/decoder.rs             | 82 ++++++++++++++++++++----
+ recompiler/v2/decoder.py                 | 34 ++++++----
+ tests/v2/test_held_php_dispatch_local.py | 26 +++++++-
+ 3 files changed, 111 insertions(+), 31 deletions(-)
+
+diff --git a/recompiler-rs/src/decoder.rs b/recompiler-rs/src/decoder.rs
+index 2379945f..5fd4df0e 100644
+--- a/recompiler-rs/src/decoder.rs
++++ b/recompiler-rs/src/decoder.rs
+@@ -468,14 +468,15 @@ fn is_long_dispatch(insn: &Insn, table_bases: &[u32]) -> bool {
+ }
+ 
+ /// True when a short `JMP (abs)` / `JMP (abs,X)` tail dispatch must keep its
+-/// targets inside the current function because its path holds a PHP. Port of
+-/// `_held_php_dispatch_stays_local`. Only plain tail transfers qualify (no
++/// targets inside the current function because its path holds a push of its
++/// own (`holds_push`), which the targets pop. Port of
++/// `_held_push_dispatch_stays_local`. Only plain tail transfers qualify (no
+ /// pointer call, no popped call frame, no long JML), and every target has to
+ /// be a ROM label in this bank; otherwise the site keeps its tail calls.
+ #[allow(clippy::too_many_arguments)]
+-fn held_php_dispatch_stays_local(
++fn held_push_dispatch_stays_local(
+     insn: &Insn,
+-    key: &DecodeKey,
++    holds_push: bool,
+     bank: u32,
+     entries: &[u32],
+     mapping: RomMapping,
+@@ -483,7 +484,7 @@ fn held_php_dispatch_stays_local(
+     ptr_call: bool,
+     popped_call_frame: bool,
+ ) -> bool {
+-    if key.p_stack.is_empty() || ptr_call || popped_call_frame {
++    if !holds_push || ptr_call || popped_call_frame {
+         return false;
+     }
+     if insn.mnem != "JMP" || !(insn.mode == Mode::Indir || insn.mode == Mode::IndirX) {
+@@ -1525,16 +1526,22 @@ pub fn decode_function(
+                     } else {
+                         auth.table_bases.clone()
+                     };
+-                    // A tail dispatch made while this path holds a PHP stays
++                    // A tail dispatch made while this path holds a push stays
+                     // inside this function, like a plain jump onto a sibling
+-                    // entry. Split off, each target would pop a P it never
++                    // entry. Split off, each target would pop a byte it never
+                     // pushed (FF6 ValidateSpellList: `PHP; LONGI; ...;
+-                    // JMP (tbl,X)`, targets ending in `PLP; PLX; RTS`).
+-                    // Mirrors the Python decoder.
++                    // JMP (tbl,X)`, targets ending in `PLP; PLX; RTS`; FF6
++                    // C2:283C: `PHX; ...; JMP (tbl,X)`, targets ending in
++                    // `PLX; RTS`). Mirrors the Python decoder.
++                    let holds_push = !key.p_stack.is_empty()
++                        || (pred_pc >= 0
++                            && stack_delta_states(&graph, Some(addr24(bank, pred_pc as u32)))
++                                .get(&addr24(bank, pred_pc as u32))
++                                .is_some_and(|s| s.iter().any(|d| d.is_some_and(|n| n > 0))));
+                     let local_goto = auth.local_goto
+-                        || held_php_dispatch_stays_local(
++                        || held_push_dispatch_stays_local(
+                             &insn,
+-                            &key,
++                            holds_push,
+                             bank,
+                             &entries,
+                             mapping,
+@@ -5240,13 +5247,60 @@ mod tests {
+             .collect();
+         assert_eq!(plx, vec![(1, 1)], "PLX must decode at the pushed X=1");
+ 
+-        // Without the PHP/PLP pair the site keeps its tail calls.
+-        rom[0x5681] = 0xEA;
+-        rom[0x5690] = 0xEA;
++        // Without the PHX/PHP and PLP/PLX pairs the site keeps its tail calls.
++        for at in [0x5680, 0x5681, 0x5690, 0x5691] {
++            rom[at] = 0xEA;
++        }
+         let g = decode_function(&rom, 0xC0, 0x5680, 1, 1, None, &env);
+         assert_eq!(site_of(&g), Some(false));
+     }
+ 
++    #[test]
++    fn dispatch_under_a_held_index_keeps_targets_local() {
++        // FF6 C2:283C shape: PHX; TAX; JMP ($5700,X); targets LSR; PLX; RTS
++        // and PLX; RTS. Split into tail calls, the targets' RTS looked like a
++        // return to an outer caller and the routine had no exit widths.
++        let mut rom = vec![0u8; 0x10000];
++        rom[0x5680..0x5685].copy_from_slice(&[0xDA, 0xAA, 0x7C, 0x00, 0x57]);
++        rom[0x5700..0x5704].copy_from_slice(&[0x10, 0x57, 0x11, 0x57]);
++        rom[0x5710..0x5713].copy_from_slice(&[0x4A, 0xFA, 0x60]);
++        let dispatch = HashMap::from([(
++            0xC05682u32,
++            IndirectDispatchSite {
++                count: 2,
++                idx_reg: 'X',
++                table_bases: vec![],
++                ptr_call: false,
++                return_pc: None,
++                frame_size: None,
++                pointer_match: false,
++                popped_call_frame: false,
++                rts_stack: false,
++                targets: vec![],
++            },
++        )]);
++        let siblings = std::collections::BTreeSet::from([0x5710u32, 0x5711]);
++        let env = DecodeEnv {
++            rom_mapping: RomMapping::HiRom,
++            indirect_dispatch: Some(&dispatch),
++            sibling_entry_pcs: Some(&siblings),
++            ..DecodeEnv::default()
++        };
++        let local = |g: &FunctionDecodeGraph| {
++            g.insns()
++                .iter()
++                .find(|d| d.key.pc == 0xC05682)
++                .map(|d| d.insn.dispatch_local_goto)
++        };
++        let g = decode_function(&rom, 0xC0, 0x5680, 0, 1, None, &env);
++        assert_eq!(local(&g), Some(true));
++        assert_eq!(analyze_function_exit_mx_modes(&g, None), Some(vec![(0, 1)]));
++        // Without the push the site keeps its tail calls.
++        rom[0x5680] = 0xEA;
++        let g = decode_function(&rom, 0xC0, 0x5680, 0, 1, None, &env);
++        assert_eq!(local(&g), Some(false));
++    }
++
+     /// 32 KiB LoROM bank-0 image; `blobs` maps local PC ($8000+) to bytes.
+     fn lorom_bank0(blobs: &[(u32, &[u8])]) -> Vec<u8> {
+         let mut rom = vec![0u8; 0x8000];
+diff --git a/recompiler/v2/decoder.py b/recompiler/v2/decoder.py
+index cbc38656..e712306c 100644
+--- a/recompiler/v2/decoder.py
++++ b/recompiler/v2/decoder.py
+@@ -297,17 +297,18 @@ def _is_local_dispatch_target(bank: int, pc16: int) -> bool:
+     return is_rom_address(bank, pc16)
+ 
+ 
+-def _held_php_dispatch_stays_local(insn, key, bank: int, entries,
+-                                   *, is_ptr_call: bool,
+-                                   popped_call_frame: bool) -> bool:
++def _held_push_dispatch_stays_local(insn, holds_push: bool, bank: int, entries,
++                                    *, is_ptr_call: bool,
++                                    popped_call_frame: bool) -> bool:
+     """True when a short JMP (abs) / JMP (abs,X) tail dispatch must keep its
+-    targets inside the current function because its path holds a PHP.
++    targets inside the current function because its path holds a push of its
++    own (``holds_push``), which the targets pop.
+ 
+     Only plain tail transfers qualify: a pointer call (PEA + JMP) enters its
+     handlers as calls, a popped-call-frame dispatch hands over a caller frame,
+     and a long JML may leave the bank. Every target has to be a ROM label in
+     this bank; otherwise the site keeps its tail calls."""
+-    if not key.p_stack or is_ptr_call or popped_call_frame:
++    if not holds_push or is_ptr_call or popped_call_frame:
+         return False
+     if getattr(insn, 'mnem', None) != 'JMP':
+         return False
+@@ -2604,19 +2605,24 @@ def _decode_function_uncached(rom: bytes, bank: int, start: int,
+                     insn.dispatch_entries = entries
+                     insn.dispatch_kind = _dispatch_kind(
+                         insn, auth.get('table_bases', ()))
+-                    # A tail dispatch made while this path holds a PHP stays
++                    # A tail dispatch made while this path holds a push stays
+                     # inside this function, like a plain jump onto a sibling
+                     # entry (see the sibling gate in the worklist). Split into
+-                    # separate functions, each target would pop a P it never
+-                    # pushed and decode the rest at the dispatch-site width:
+-                    # FF6's ValidateSpellList does `PHP; LONGI; ...;
+-                    # JMP (tbl,X)`, and every target ends in the shared
++                    # separate functions, each target would pop a byte it
++                    # never pushed. FF6's ValidateSpellList does `PHP; LONGI;
++                    # ...; JMP (tbl,X)`, and every target ends in the shared
+                     # `PLP; PLX; RTS`, whose PLX then pulled 16 bits after a
+-                    # PLP that had restored X=1. Kept local, the targets carry
+-                    # the PHP history and the PLP restores the pushed width.
++                    # PLP that had restored X=1; its C2:283C does `PHX; ...;
++                    # JMP (tbl,X)` with targets ending in `PLX; RTS`, whose
++                    # RTS looked like a return to an outer caller. Kept local,
++                    # the targets carry the PHP history and the stack height.
++                    holds_push = bool(key.p_stack) or (pred_pc >= 0 and any(
++                        state is not None and state > 0 for state in
++                        _return_stack_delta_states(graph, addr24(bank, pred_pc))
++                        .get(addr24(bank, pred_pc), ())))
+                     if (not is_local_goto
+-                            and _held_php_dispatch_stays_local(
+-                                insn, key, bank, entries,
++                            and _held_push_dispatch_stays_local(
++                                insn, holds_push, bank, entries,
+                                 is_ptr_call=is_ptr_call,
+                                 popped_call_frame=bool(
+                                     auth.get('popped_call_frame')))):
+diff --git a/tests/v2/test_held_php_dispatch_local.py b/tests/v2/test_held_php_dispatch_local.py
+index 24cc5dff..feb4af05 100644
+--- a/tests/v2/test_held_php_dispatch_local.py
++++ b/tests/v2/test_held_php_dispatch_local.py
+@@ -15,7 +15,8 @@ The code sits below $8000 in a HiROM bank, as in FF6.
+ from _helpers import REPO  # noqa: F401,E402  (sets up sys.path)
+ 
+ from snes65816 import ROM_MAP_HIROM, get_rom_mapping, set_rom_mapping  # noqa: E402
+-from v2.decoder import DecodeKey, addr24, decode_function  # noqa: E402
++from v2.decoder import (  # noqa: E402
++    DecodeKey, addr24, analyze_function_exit_mx_modes, decode_function)
+ from v2.emit_function import emit_function  # noqa: E402
+ 
+ BANK = 0xC0
+@@ -31,7 +32,7 @@ def _rom(with_php: bool) -> bytes:
+     rom = bytearray(0x10000)
+     blobs = {
+         START: bytes([
+-            0xDA,              # PHX           (entry X=1: one byte)
++            0xDA if with_php else 0xEA,  # PHX (entry X=1: one byte; or NOP)
+             0x08 if with_php else 0xEA,  # PHP (or NOP)
+             0xC2, 0x10,        # REP #$10      (16-bit X)
+             0xA2, 0x00, 0x00,  # LDX #$0000
+@@ -40,7 +41,7 @@ def _rom(with_php: bool) -> bytes:
+             0x88,              # TAIL: DEY
+             0xD0, 0xFA,        # BNE SITE
+             0x28 if with_php else 0xEA,  # PLP (or NOP)
+-            0xFA,              # PLX
++            0xFA if with_php else 0xEA,  # PLX (or NOP)
+             0x60,              # RTS
+         ]),
+         0x5700: bytes([0x10, 0x57, 0x18, 0x57]),       # table
+@@ -125,3 +126,22 @@ def test_codegen_without_php_still_tail_calls_the_targets():
+     src = _emit(with_php=False)
+     assert 'local computed-goto dispatch' not in src
+     assert 'bank_C0_5710' in src
++
++
++def test_dispatch_under_a_held_index_register_stays_local():
++    # FF6 C2:283C: PHX; ...; JMP (tbl,X); every target ends in PLX; RTS.
++    def exits(push):
++        rom = bytearray(0x10000)
++        rom[START:START + 5] = bytes([0xDA if push else 0xEA, 0xAA, 0x7C, 0x00, 0x57])
++        rom[0x5700:0x5704] = bytes([0x10, 0x57, 0x11, 0x57])
++        rom[0x5710:0x5713] = bytes([0x4A, 0xFA, 0x60])  # LSR; PLX; RTS
++        site = addr24(BANK, START + 2)
++        graph = _in_hirom(
++            decode_function, bytes(rom), bank=BANK, start=START, entry_m=0, entry_x=1,
++            indirect_dispatch={site: {'count': 2, 'idx_reg': 'X', 'table_bases': ()}},
++            sibling_entry_pcs={0x5710, 0x5711})
++        local = [d.insn.dispatch_local_goto for k, d in graph.insns.items() if k.pc == site]
++        return local, analyze_function_exit_mx_modes(graph)
++
++    assert exits(push=True) == ([True], {(0, 1)})
++    assert exits(push=False)[0] == [False]
+-- 
+2.56.0.windows.3
+

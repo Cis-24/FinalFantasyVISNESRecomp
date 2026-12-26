@@ -1,0 +1,238 @@
+From 1bceab247d999901327371ecff72bd22251cfb55 Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Sun, 20 Dec 2026 16:42:15 +0100
+Subject: [PATCH] fix: tell the frame driver the last opcode of a replayed idle
+ poll
+
+The driver takes the field's NMI after the first instruction with a
+cycle from V=225 H=6 on and asks which instruction ran last. A replayed
+idle poll reports none of its opcodes, so the driver judged by the one
+before the replay: FF6's field loop (lda $55 / beq) ended some fields an
+instruction late. The bridge now reports the last replayed opcode.
+---
+ runner/src/beam_frame_driver.c            |  8 ++++++++
+ runner/src/snes/interp_bridge.c           |  5 +++++
+ runner/src/snes/interp_bridge.h           |  4 ++++
+ tests/frame_driver/exact_rules_test.c     |  1 +
+ tests/frame_driver/field_end_test.c       |  1 +
+ tests/frame_driver/interrupt_entry_test.c |  1 +
+ tests/frame_driver/irq_approach_test.c    |  1 +
+ tests/frame_driver/irq_halt_test.c        |  1 +
+ tests/frame_driver/wai_wake_test.c        |  1 +
+ tests/interp816/bridge_test.c             | 15 ++++++++++-----
+ 10 files changed, 33 insertions(+), 5 deletions(-)
+
+diff --git a/runner/src/beam_frame_driver.c b/runner/src/beam_frame_driver.c
+index 7ccff35e..5238739a 100644
+--- a/runner/src/beam_frame_driver.c
++++ b/runner/src/beam_frame_driver.c
+@@ -294,11 +294,18 @@ static void record_pc(uint32_t pc24, int m_flag, int x_flag) {
+   s_last_dma = g_snes_dma_charged;
+ }
+ 
++/* The same for the last instruction of a replayed idle poll. */
++static void record_replayed(uint32_t pc24) {
++  s_last_pc = pc24;
++  s_last_dma = g_snes_dma_charged;
++}
++
+ /* One CPU slice to `deadline`; `hard` is the first stop that is not a DRAM
+  * refresh. True when the host's slice_end hook took its time back. */
+ static bool run_slice_at(uint32_t entry, uint64_t deadline, uint64_t hard) {
+   s_prev_pc_hook = g_interp_bridge_pc_hook;
+   g_interp_bridge_pc_hook = record_pc;
++  g_interp_bridge_replay_hook = record_replayed;
+   s_last_pc = 0;
+   set_slice_deadline(deadline, hard);
+   interp_bridge_set_irq_deadline(next_irq_latch);
+@@ -306,6 +313,7 @@ static bool run_slice_at(uint32_t entry, uint64_t deadline, uint64_t hard) {
+   interp_bridge_set_irq_deadline(NULL);
+   set_slice_deadline(0, 0);
+   g_interp_bridge_pc_hook = s_prev_pc_hook;
++  g_interp_bridge_replay_hook = NULL;
+   snes_refresh_charge();
+   const bool taken_back = s_hooks && s_hooks->slice_end && s_hooks->slice_end();
+   update_resume_pc();
+diff --git a/runner/src/snes/interp_bridge.c b/runner/src/snes/interp_bridge.c
+index 41f873c9..c8166472 100644
+--- a/runner/src/snes/interp_bridge.c
++++ b/runner/src/snes/interp_bridge.c
+@@ -1006,6 +1006,7 @@ unsigned long long g_interp_bridge_steps = 0;
+  * separately and join them by key instead. */
+ void (*g_interp_bridge_pc_hook)(uint32_t pc24, int m_flag, int x_flag) = 0;
+ void (*g_interp_bridge_bounce_hook)(uint32_t pc24, int m_flag, int x_flag) = 0;
++void (*g_interp_bridge_replay_hook)(uint32_t pc24) = 0;
+ /* Architectural stack boundary of the currently active interpreter frame.
+  * A rewritten AOT return that has already popped above this boundary belongs
+  * to a compiled ancestor, not to this interpreter's guest call chain. */
+@@ -2883,6 +2884,7 @@ static int _interp_run_core(CpuState *cpu, uint32_t entry_pc24,
+                                     cart_has_sa1(g_snes->cart), false);
+                             const QuiescentState *at = &qring[first & 63];
+                             int capped = 0;
++                            uint32_t last_replayed = 0;
+                             uint64_t beam_event = idle_beam_event(g_snes);
+                             for (long j = 0;; j++) {
+                                 const long e = (first + j % period) & 63;
+@@ -2893,6 +2895,7 @@ static int _interp_run_core(CpuState *cpu, uint32_t entry_pc24,
+                                 if (steps + j >= step_cap) { capped = 1; break; }
+                                 if (cpu->master_cycles >= s_lle_master_deadline)
+                                     break;
++                                last_replayed = at->pc;
+                                 g_interp_bridge_steps++;
+                                 BRIDGE_CHARGE_REPLAYED(cpu, idle_cost[e].cyc);
+                                 cpu->master_cycles += idle_cost[e].master;
+@@ -2912,6 +2915,8 @@ static int _interp_run_core(CpuState *cpu, uint32_t entry_pc24,
+                                     }
+                                 }
+                             }
++                            if (last_replayed && g_interp_bridge_replay_hook)
++                                g_interp_bridge_replay_hook(last_replayed);
+                             in.k = at->k; in.pc = (uint16_t)at->pc;
+                             in.a = at->a; in.x = at->x; in.y = at->y;
+                             in.sp = at->sp; in.dp = at->dp; in.db = at->db;
+diff --git a/runner/src/snes/interp_bridge.h b/runner/src/snes/interp_bridge.h
+index cfae95c1..e295452c 100644
+--- a/runner/src/snes/interp_bridge.h
++++ b/runner/src/snes/interp_bridge.h
+@@ -336,6 +336,10 @@ int interp_bridge_resume_task(CpuState *cpu, uint32_t resume_pc24,
+  * of the body interior. */
+ extern void (*g_interp_bridge_pc_hook)(uint32_t pc24, int m_flag, int x_flag);
+ extern void (*g_interp_bridge_bounce_hook)(uint32_t pc24, int m_flag, int x_flag);
++/* A replayed idle poll (docs/IDLE_POLL.md) runs its opcodes without pc_hook.
++ * replay_hook fires once at its end with the last one: what the CPU executed
++ * last decides when the pending NMI or IRQ is taken. NULL by default. */
++extern void (*g_interp_bridge_replay_hook)(uint32_t pc24);
+ 
+ long interp_tier_hit_count(void);
+ void interp_tier2_stats(int *sites, unsigned long long *clean,
+diff --git a/tests/frame_driver/exact_rules_test.c b/tests/frame_driver/exact_rules_test.c
+index f2d0cea6..a1076280 100644
+--- a/tests/frame_driver/exact_rules_test.c
++++ b/tests/frame_driver/exact_rules_test.c
+@@ -20,6 +20,7 @@
+ 
+ Snes *g_snes;
+ void (*g_interp_bridge_pc_hook)(uint32_t pc24, int m_flag, int x_flag);
++void (*g_interp_bridge_replay_hook)(uint32_t pc24);
+ 
+ void cart_sync_coprocessors(Cart *cart, uint64_t master_clock) { (void)cart; (void)master_clock; }
+ int cx4_irq_pending(const Cx4 *cx4) { (void)cx4; return 0; }
+diff --git a/tests/frame_driver/field_end_test.c b/tests/frame_driver/field_end_test.c
+index dd8d4cad..e78438bf 100644
+--- a/tests/frame_driver/field_end_test.c
++++ b/tests/frame_driver/field_end_test.c
+@@ -20,6 +20,7 @@
+ 
+ Snes *g_snes;
+ void (*g_interp_bridge_pc_hook)(uint32_t pc24, int m_flag, int x_flag);
++void (*g_interp_bridge_replay_hook)(uint32_t pc24);
+ 
+ void cart_sync_coprocessors(Cart *cart, uint64_t master_clock) { (void)cart; (void)master_clock; }
+ int cx4_irq_pending(const Cx4 *cx4) { (void)cx4; return 0; }
+diff --git a/tests/frame_driver/interrupt_entry_test.c b/tests/frame_driver/interrupt_entry_test.c
+index 0c96575b..d32a5117 100644
+--- a/tests/frame_driver/interrupt_entry_test.c
++++ b/tests/frame_driver/interrupt_entry_test.c
+@@ -23,6 +23,7 @@
+ Snes *g_snes;
+ uint8 g_memsel;
+ void (*g_interp_bridge_pc_hook)(uint32_t pc24, int m_flag, int x_flag);
++void (*g_interp_bridge_replay_hook)(uint32_t pc24);
+ 
+ void cart_sync_coprocessors(Cart *cart, uint64_t master_clock) { (void)cart; (void)master_clock; }
+ int cx4_irq_pending(const Cx4 *cx4) { (void)cx4; return 0; }
+diff --git a/tests/frame_driver/irq_approach_test.c b/tests/frame_driver/irq_approach_test.c
+index 58226981..4b797e7b 100644
+--- a/tests/frame_driver/irq_approach_test.c
++++ b/tests/frame_driver/irq_approach_test.c
+@@ -18,6 +18,7 @@
+ 
+ Snes *g_snes;
+ void (*g_interp_bridge_pc_hook)(uint32_t pc24, int m_flag, int x_flag);
++void (*g_interp_bridge_replay_hook)(uint32_t pc24);
+ 
+ void cart_sync_coprocessors(Cart *cart, uint64_t master_clock) { (void)cart; (void)master_clock; }
+ int cx4_irq_pending(const Cx4 *cx4) { (void)cx4; return 0; }
+diff --git a/tests/frame_driver/irq_halt_test.c b/tests/frame_driver/irq_halt_test.c
+index 3c338e6d..a97fb9c3 100644
+--- a/tests/frame_driver/irq_halt_test.c
++++ b/tests/frame_driver/irq_halt_test.c
+@@ -19,6 +19,7 @@
+ 
+ Snes *g_snes;
+ void (*g_interp_bridge_pc_hook)(uint32_t pc24, int m_flag, int x_flag);
++void (*g_interp_bridge_replay_hook)(uint32_t pc24);
+ 
+ void cart_sync_coprocessors(Cart *cart, uint64_t master_clock) { (void)cart; (void)master_clock; }
+ int cx4_irq_pending(const Cx4 *cx4) { (void)cx4; return 0; }
+diff --git a/tests/frame_driver/wai_wake_test.c b/tests/frame_driver/wai_wake_test.c
+index 7d7912f2..801f9f38 100644
+--- a/tests/frame_driver/wai_wake_test.c
++++ b/tests/frame_driver/wai_wake_test.c
+@@ -27,6 +27,7 @@
+ 
+ Snes *g_snes;
+ void (*g_interp_bridge_pc_hook)(uint32_t pc24, int m_flag, int x_flag);
++void (*g_interp_bridge_replay_hook)(uint32_t pc24);
+ 
+ void cart_sync_coprocessors(Cart *cart, uint64_t master_clock) { (void)cart; (void)master_clock; }
+ int cx4_irq_pending(const Cx4 *cx4) { (void)cx4; return 0; }
+diff --git a/tests/interp816/bridge_test.c b/tests/interp816/bridge_test.c
+index 49d1ed39..4371dd18 100644
+--- a/tests/interp816/bridge_test.c
++++ b/tests/interp816/bridge_test.c
+@@ -676,17 +676,20 @@ static int resume_ring_has(uint64_t since, int site, int kind) {
+ static void observe_dest(CpuState *cpu,uint32_t pc) {(void)cpu;(void)pc;++hook_dest;}
+ /* S18: interpreted opcodes, counted through the bridge's per-opcode hook. */
+ static unsigned g_s18_steps;
+-static void s18_count(uint32_t pc24, int m, int x) {(void)pc24;(void)m;(void)x;++g_s18_steps;}
++static uint32_t g_s18_last;   /* the last opcode the host was told about */
++static void s18_count(uint32_t pc24, int m, int x) {(void)m;(void)x;g_s18_last=pc24;++g_s18_steps;}
++static void s18_replayed(uint32_t pc24) {g_s18_last=pc24;}
+ 
+ /* S18: one whole-program run of `code` at $00:8900 to a master deadline
+  * 50000 master clocks out. `declare`: 0 clears every idle poll, S18_KEEP
+  * leaves the table as it is, any other value is the one poll declared. What
+  * is recorded is everything a replay must reproduce: guest clocks, the exit
+- * and its PC, registers, open bus, APU flushes and memory. */
++ * and its PC, the last opcode run, registers, open bus, APU flushes and
++ * memory. */
+ #define S18_KEEP 0xFFFFFFFFu
+ static uint64_t g_s18_span = 50000;   /* master clocks to the deadline */
+ typedef struct {
+-    int rc, site; uint64_t master, cycles; uint32_t resume;
++    int rc, site; uint64_t master, cycles; uint32_t resume, last;
+     uint16_t a, x, y, s; uint8_t p, open_bus;
+     unsigned syncs, interpreted; uint32_t ram_sum;
+     uint64_t scpu_interp, scpu_replayed;   /* counter deltas */
+@@ -724,7 +727,9 @@ static S18Run s18_run(const uint8_t *code, int len, uint32_t declare, int i_flag
+     InterpExecutionShareGet(&sh0);
+     g_s18_steps = 0;
+     g_interp_bridge_pc_hook = s18_count;
++    g_interp_bridge_replay_hook = s18_replayed;
+     r.rc = interp_bridge_run_until_quiescent(&g_c, 0x008900);
++    g_interp_bridge_replay_hook = NULL;
+     g_interp_bridge_pc_hook = NULL;
+     interp_bridge_set_master_deadline(0);
+     cpu_mirrors_to_p(&g_c);
+@@ -739,7 +744,7 @@ static S18Run s18_run(const uint8_t *code, int len, uint32_t declare, int i_flag
+       if (n > ev0 && interp_bridge_resume_get(n - 1, &e)) r.site = e.site; }
+     r.a = g_c.A; r.x = g_c.X; r.y = g_c.Y; r.s = g_c.S; r.p = g_c.P;
+     r.open_bus = g_c.open_bus;
+-    r.syncs = g_relative_syncs - syncs0; r.interpreted = g_s18_steps;
++    r.syncs = g_relative_syncs - syncs0; r.interpreted = g_s18_steps; r.last = g_s18_last;
+     for (uint32_t i = 0; i < 0x2000; i++) r.ram_sum = r.ram_sum * 31u + RAM[i];
+     for (uint32_t i = 0; i < 0x20000; i++) r.ram_sum = r.ram_sum * 31u + RAM[0x7E0000 + i];
+     return r;
+@@ -751,7 +756,7 @@ static void s18_redirect_past_nop(CpuState *cpu, uint32_t pc) {
+ }
+ static int s18_same(const S18Run *a, const S18Run *b) {
+     return a->rc == b->rc && a->site == b->site && a->master == b->master &&
+-           a->cycles == b->cycles && a->resume == b->resume && a->a == b->a &&
++           a->cycles == b->cycles && a->resume == b->resume && a->last == b->last && a->a == b->a &&
+            a->x == b->x && a->y == b->y && a->s == b->s && a->p == b->p &&
+            a->open_bus == b->open_bus && a->syncs == b->syncs &&
+            a->ram_sum == b->ram_sum;
+-- 
+2.56.0.windows.3
+

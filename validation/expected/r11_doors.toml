@@ -3,54 +3,54 @@
 # Change only with a justified entry in validation/CHANGELOG.md.
 events = [
   "f=3442 until 00019 ok after 3442 frames",
-  "f=6542 until 00082 ok after 3037 frames",
-  "f=8555 until 000D3 ok after 2013 frames",
-  "f=8665 until 000D3 ok after 107 frames",
-  "f=8927 until 000D3 ok after 259 frames",
-  "f=9209 until 000D3 ok after 279 frames",
-  "f=9296 until 000D3 ok after 84 frames",
-  "f=9547 until 000D3 ok after 248 frames",
-  "f=9809 until 000D3 ok after 259 frames",
-  "f=10937 until 00019 ok after 1125 frames",
-  "f=11092 until 00082 ok after 32 frames",
-  "f=11489 until 000D3 ok after 397 frames",
-  "f=11630 until 000E5 ok after 138 frames",
-  "f=11630 until 000E7 ok after 0 frames",
-  "f=11702 until 00084 ok after 0 frames",
-  "f=11830 until 00047 ok after 108 frames",
-  "f=11843 dump door_n13 ok",
-  "f=11878 until 00082 ok after 18 frames",
-  "f=11878 until 00084 ok after 0 frames",
-  "f=12008 until 00047 ok after 110 frames",
-  "f=12021 dump door_m27 ok",
-  "f=12056 until 00082 ok after 18 frames",
-  "f=12056 until 00084 ok after 0 frames",
-  "f=12187 until 00047 ok after 111 frames",
-  "f=12200 dump door_n13b ok",
-  "f=12208 until 00082 ok after 0 frames",
-  "f=12208 until 00084 ok after 0 frames",
-  "f=12330 until 00047 ok after 102 frames",
-  "f=12343 dump door_m006 ok",
-  "f=12378 until 00082 ok after 18 frames",
-  "f=12378 until 00084 ok after 0 frames",
-  "f=12536 until 00047 ok after 138 frames",
-  "f=12549 dump door_m007 ok",
-  "f=12584 until 00082 ok after 18 frames",
-  "f=12584 until 00084 ok after 0 frames",
-  "f=12707 until 00047 ok after 103 frames",
-  "f=12720 dump door_m006b ok",
-  "f=12720 quit",
+  "f=6546 until 00082 ok after 3041 frames",
+  "f=8561 until 000D3 ok after 2015 frames",
+  "f=8671 until 000D3 ok after 107 frames",
+  "f=8933 until 000D3 ok after 259 frames",
+  "f=9215 until 000D3 ok after 279 frames",
+  "f=9302 until 000D3 ok after 84 frames",
+  "f=9553 until 000D3 ok after 248 frames",
+  "f=9815 until 000D3 ok after 259 frames",
+  "f=10943 until 00019 ok after 1125 frames",
+  "f=11098 until 00082 ok after 32 frames",
+  "f=11497 until 000D3 ok after 399 frames",
+  "f=11638 until 000E5 ok after 138 frames",
+  "f=11638 until 000E7 ok after 0 frames",
+  "f=11710 until 00084 ok after 0 frames",
+  "f=11838 until 00047 ok after 108 frames",
+  "f=11851 dump door_n13 ok",
+  "f=11886 until 00082 ok after 18 frames",
+  "f=11886 until 00084 ok after 0 frames",
+  "f=12016 until 00047 ok after 110 frames",
+  "f=12029 dump door_m27 ok",
+  "f=12064 until 00082 ok after 18 frames",
+  "f=12064 until 00084 ok after 0 frames",
+  "f=12195 until 00047 ok after 111 frames",
+  "f=12208 dump door_n13b ok",
+  "f=12216 until 00082 ok after 0 frames",
+  "f=12216 until 00084 ok after 0 frames",
+  "f=12338 until 00047 ok after 102 frames",
+  "f=12351 dump door_m006 ok",
+  "f=12386 until 00082 ok after 18 frames",
+  "f=12386 until 00084 ok after 0 frames",
+  "f=12544 until 00047 ok after 138 frames",
+  "f=12557 dump door_m007 ok",
+  "f=12592 until 00082 ok after 18 frames",
+  "f=12592 until 00084 ok after 0 frames",
+  "f=12716 until 00047 ok after 104 frames",
+  "f=12729 dump door_m006b ok",
+  "f=12729 quit",
 ]
 
 [miss]  # only reported, not decisive
-discoveries = 265
+discoveries = 266
 rom = 0
-allowlist = 4
+allowlist = 5
 wram = 261
-interpreted = 107267769
+interpreted = 84332852
 
 [dump.door_m006]
-wram = "11b8237e6cd656fc6dd13581515e65e6314410ac6af265c32576f34bf18ee373"
+wram = "f3e78ad97baedb35dd1856d320b43043e2c734d2c2efb91652679e455f70b67f"
 vram = "2045d0f2707df726d596f90df9c93df76ec498e07f5bab19229e13c1fe004d3e"
 cgram = "701f1d8556229b1b1f4246d104e6a9bfa919bf784a41008ac731e19d431b691b"
 oam = "e8d61d97b323e5aad77871be23504877edabd703d3066455dcab06c94710bf5c"
@@ -58,7 +58,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "a0c38a0c4968078277bdedd256045b480528fbdc4142afc82e705091f7dc55b6"
 
 [dump.door_m006b]
-wram = "ca1c1ae465ff53cedab5ea2cc4f6ef3dc8e903d94a06f9c60c5360441c6aa892"
+wram = "33a04861cd0e67b1c26fa0f5e7a19eababca0c4870d05ed96531cabfaa259c7b"
 vram = "cee2a8aa3638763a34f2a5a1889b90899507eb45ea9c5958becf5e32f0fe53fd"
 cgram = "701f1d8556229b1b1f4246d104e6a9bfa919bf784a41008ac731e19d431b691b"
 oam = "f668d16ebd3babefe96422fc463e413df92e204ecf4f06ccec8a00fff9fb6055"
@@ -66,7 +66,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "07bc4dcbb2c59669517c5902fa99f868a8f0e4c6417b976ebca5229a8234189a"
 
 [dump.door_m007]
-wram = "d27f5d3e8614bcdf763ea0c20d534ebd1743faa523ba319ca9c817a3af867b71"
+wram = "a3f296a27e604c1f0d85be8586a164af54a77ad56bcc69e852bb120ca8bc260e"
 vram = "9ca76737ff63cd05fb6f61c28131417f32af6b6474ffcb2bf24152504030876c"
 cgram = "30ec5436ff022e5ff8ae3d1c4f1eccc353858a1963aeb1593899e3fcec1bc75f"
 oam = "a7fc30d402a15afe4e307f62fcd661393c49dfc08008bb9d73956a43a87b5808"
@@ -74,7 +74,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "6138b1a0ce11b30f8d93ca449c19c11c32736c1e6078fdc4df32305b93f0b9e7"
 
 [dump.door_m27]
-wram = "0ad451e60021fa81871277893e696eb16f553a0f627fcadc99821745ae8157d7"
+wram = "f2e076bb5e7830f44608dd48d55c6de4e4799a69c3d0cdba4b8082f3562c0eef"
 vram = "bb33ad038f918749b8cc76f1cdab58476c5170e1be136c6fb1b72c03c25d8b8b"
 cgram = "874bc319874ea903d0a40d2f3872bf8747277a408c41c648b571f6a1289bf095"
 oam = "71a99a6f383c11fec29613914e156524df5a6a7399ad9f98708698ecf09db608"
@@ -82,7 +82,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "6e153d2ab4b3e96ea7706307295e2c4d7e710d9f049c668626bb89a85f090d49"
 
 [dump.door_n13]
-wram = "13071d085372fc012be3098d0730bb4d84da38c2938f7ece947049fcf3406bb2"
+wram = "d65c84931444362cf4c6a3b8bbcdb64d143865c26e4c95955933a5774dd1b4b4"
 vram = "bb520fa066c14a4c63ef455b43a6e90db1ee2f6da155367b1ef14614172974dd"
 cgram = "874bc319874ea903d0a40d2f3872bf8747277a408c41c648b571f6a1289bf095"
 oam = "6faa183e5c1393414a632a9e874a96369205749e405da5ff41edaa6208bb5e5d"
@@ -90,7 +90,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "47aa07a0f43e4d2e29f9a5f3078b06fbdfc2f1801b34bf4b58da8a0eec77f9ae"
 
 [dump.door_n13b]
-wram = "01171c69b87d251961fd92885e47bc24778f2ca0b369d734504e5689366888e9"
+wram = "63f8a047a16038031e3b3219d59f4aae892c2128d19917cad27a6e883e05109e"
 vram = "d8c710ea66cd6deb6ff567512e12c0a7b88689328aa3a600242943abd720c7fa"
 cgram = "874bc319874ea903d0a40d2f3872bf8747277a408c41c648b571f6a1289bf095"
 oam = "41887207c78a1dd1838c6cfa8523ce9769842de34cfe18665916f16cdb313416"

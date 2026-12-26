@@ -126,16 +126,16 @@ write equal the reference, except the colour gradient behind S. Cross,
 which the reference draws one step later in the frame (one blue step,
 masked with its reason).
 Exact equality in battle comes from a co-simulation: it runs the
-recompiled build and the framework's reference interpreter side by side
-with the same input and the same route script writes, and compares their
-memory after every frame. For this the generated code charges every memory
-access at the speed of its address, as the interpreter does, so both sides
-keep the same CPU timing. The battle routes and the menu tour (up to its
-console reset, which the interpreter side cannot replay) run through it
-without a lasting difference. Both sides share the framework's emulation
-of the video, sound and DMA hardware, so the co-simulation shows that the
-translated code behaves like the interpreter; it cannot see an error in
-that shared emulation.
+recompiled build beside the same build with its compiled code turned off,
+on the framework's interpreter, both with the same route script, and
+compares their memory after every frame. For this the generated code
+charges every memory access at the speed of its address and can stop at
+every instruction, as the interpreter does, so both sides keep the same
+CPU timing. The battle routes and the menu tour run through it without a
+lasting difference. Both sides share the framework's emulation of the
+video, sound and DMA hardware and of the interrupts, so the co-simulation
+shows that the translated code behaves like the interpreter; an error in
+that shared emulation shows only in the comparison with the reference.
 
 ## ROM identity
 
@@ -242,12 +242,12 @@ run to run; `FF6_WORK` names another place for it.
   merges `tools/ff6/symbols_import.toml` (from the disassembly) with the hand
   entries in `tools/ff6/symbols_overrides.toml`. Edit the overrides; an entry
   edited in `recomp/symbols.toml` is lost on the next regen.
-- `tools/ff6/cosim/` builds the reference side of the co-simulation and
-  drives the comparison (`cosim.sh`); the game side is the normal build
-  configured with `-DSNES_COSIM=ON`. Runs at the same time need different
-  base ports in `COSIM_PORT`.
+- `tools/ff6/cosim/` drives the co-simulation (`cosim.sh`); both sides are the
+  developer build configured with `-DSNES_COSIM=ON`, the second one with
+  its compiled code turned off. Runs at the same time need different base
+  ports in `COSIM_PORT`.
 - `patches/snesrecomp/` documents the framework fixes this port depends on.
-  The submodule points at a fork that carries them on the branch `ff6/patches`.
+  The submodule points at a fork that carries them on the branch `ff6/rebase-upstream`.
 - `docs/STATUS.md` is the running development log. It and many comments cite a
   "PLAN" with phases (3 scaffold, 4 first build, 5 title, 6 field, 7 menu,
   8 battle, 9 world map, 10 sound, 11 save, 12 playthrough, 13 release). That

@@ -3,49 +3,49 @@
 # Change only with a justified entry in validation/CHANGELOG.md.
 events = [
   "f=3442 until 00019 ok after 3442 frames",
-  "f=6542 until 00082 ok after 3037 frames",
-  "f=8555 until 000D3 ok after 2013 frames",
-  "f=8665 until 000D3 ok after 107 frames",
-  "f=8927 until 000D3 ok after 259 frames",
-  "f=9209 until 000D3 ok after 279 frames",
-  "f=9296 until 000D3 ok after 84 frames",
-  "f=9547 until 000D3 ok after 248 frames",
-  "f=9809 until 000D3 ok after 259 frames",
-  "f=10937 until 00019 ok after 1125 frames",
-  "f=11092 until 00082 ok after 32 frames",
-  "f=11489 until 000D3 ok after 397 frames",
-  "f=11630 until 000E5 ok after 138 frames",
-  "f=11630 until 000E7 ok after 0 frames",
-  "f=11708 until 0106A ok after 18 frames",
-  "f=11881 until 07BCB ok after 0 frames",
-  "f=12001 dump gestahl_start ok",
-  "f=18711 dump gestahl_pre ok",
-  "f=18738 until 00082 ok after 27 frames",
-  "f=18777 until 000E5 ok after 39 frames",
-  "f=18777 until 000E7 ok after 0 frames",
-  "f=18841 until 0106A ok after 4 frames",
-  "f=18841 dump gestahl_after ok",
-  "f=18942 until 07BCB ok after 35 frames",
-  "f=19097 until 07BC2 ok after 155 frames",
-  "f=19101 dump banon_start ok",
-  "f=19347 dump banon_pre ok",
-  "f=19436 until 00082 ok after 89 frames",
-  "f=19484 until 000E5 ok after 48 frames",
-  "f=19484 until 000E7 ok after 0 frames",
-  "f=19548 until 0106A ok after 4 frames",
-  "f=19548 dump banon_after ok",
-  "f=19552 quit",
+  "f=6546 until 00082 ok after 3041 frames",
+  "f=8561 until 000D3 ok after 2015 frames",
+  "f=8671 until 000D3 ok after 107 frames",
+  "f=8933 until 000D3 ok after 259 frames",
+  "f=9215 until 000D3 ok after 279 frames",
+  "f=9302 until 000D3 ok after 84 frames",
+  "f=9553 until 000D3 ok after 248 frames",
+  "f=9815 until 000D3 ok after 259 frames",
+  "f=10943 until 00019 ok after 1125 frames",
+  "f=11098 until 00082 ok after 32 frames",
+  "f=11497 until 000D3 ok after 399 frames",
+  "f=11638 until 000E5 ok after 138 frames",
+  "f=11638 until 000E7 ok after 0 frames",
+  "f=11715 until 0106A ok after 17 frames",
+  "f=11888 until 07BCB ok after 0 frames",
+  "f=12008 dump gestahl_start ok",
+  "f=18718 dump gestahl_pre ok",
+  "f=18745 until 00082 ok after 27 frames",
+  "f=18784 until 000E5 ok after 39 frames",
+  "f=18784 until 000E7 ok after 0 frames",
+  "f=18848 until 0106A ok after 4 frames",
+  "f=18848 dump gestahl_after ok",
+  "f=18949 until 07BCB ok after 35 frames",
+  "f=19104 until 07BC2 ok after 155 frames",
+  "f=19108 dump banon_start ok",
+  "f=19354 dump banon_pre ok",
+  "f=19443 until 00082 ok after 89 frames",
+  "f=19491 until 000E5 ok after 48 frames",
+  "f=19491 until 000E7 ok after 0 frames",
+  "f=19555 until 0106A ok after 4 frames",
+  "f=19555 dump banon_after ok",
+  "f=19559 quit",
 ]
 
 [miss]  # only reported, not decisive
-discoveries = 265
+discoveries = 269
 rom = 0
-allowlist = 4
+allowlist = 8
 wram = 261
-interpreted = 150640230
+interpreted = 98188965
 
 [dump.banon_after]
-wram = "24655f2c53f092f18eb9c8f405204c6f6aa8fb3dd897e5e7b82ca2cfffcf2740"
+wram = "82f6ce51cda2ba3f68a1ba9ef8c617922a06504c6d1282fbcf556643e0fffaca"
 vram = "b9ac2781ea36d8e98373024d43b57059f234fa794ae93794888b6b22846fa339"
 cgram = "8d89ace6a6d415a90be8dbb250cc98bef41328dcd5d164570c4fe5bcfc5423a3"
 oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
@@ -53,7 +53,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "e10b0b48c6f1536bc54ea50c5f573bcd3fb7bee17a9893f1c998d00ccd4d0c29"
 
 [dump.banon_pre]
-wram = "b71bd84f6f85a4fe2717ee5f32927d203550dcabfcee848a630fd9fac9dff9ec"
+wram = "b95040f2c33b8bb31c34dfbc6c21569be02cdd2dcbcd4fd20b804bd7126e987d"
 vram = "a9e30e98227d2b1e0f9702505a1bfe2b53fd066d541598c24eb5588ecb9f0822"
 cgram = "1f6597af95e91bc7e2f60e9119f797dd49b77889fcebbef1da443dc74f06794e"
 oam = "14f0448cf87c8991f55d409abb15f1e39cae9446c699dbebef16c6581341d600"
@@ -61,7 +61,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "77087b9dac965350c954b9dd0319b9ff642b245e22b58e931a291b7f178eacdc"
 
 [dump.banon_start]
-wram = "bab9bf4cca302b660b2bfe285b339e515282dc7e304435562b8932478b083b3a"
+wram = "fbb877812959338108c2bed00690a07486999266f9cd5f182eaca9d46b30a47f"
 vram = "181677513abb9e99eca354785e45bc9814f457660cf9a6091e2af22ef682883b"
 cgram = "22ef687f146ce4ea95b8c6932176874c41d51aa16351379424400b42ba86f0c7"
 oam = "9611ca24650b15ac4b5c6518fe8e68eeabd8378cdaefbc15e0fc54d57d53261d"
@@ -69,7 +69,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "67c7af55d78ddc2504aa1a7fae13b7a06dcd6090751182af25667a2212d5c67f"
 
 [dump.gestahl_after]
-wram = "bf37cc13d779548d4753d844d76b3471e1077dd71ee8a63d443828f9c033f8bd"
+wram = "3fd647d9d1520dc03197986aa31ceadd1a830465089dc3cc81495dc419141e18"
 vram = "d0863c92039af22d96ea3b99dc4e78fd3b4e58bcf8e5cc28ae255defa36e897b"
 cgram = "8d89ace6a6d415a90be8dbb250cc98bef41328dcd5d164570c4fe5bcfc5423a3"
 oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
@@ -77,7 +77,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "e10b0b48c6f1536bc54ea50c5f573bcd3fb7bee17a9893f1c998d00ccd4d0c29"
 
 [dump.gestahl_pre]
-wram = "dd06e544baea80e225666c598fb908a5a102cae3acebf96eb183e278cbbca847"
+wram = "1a46f1fcf3562dd4238c1efe780a29b08739f05be375d0a16f2048bd16f50729"
 vram = "ec4cf7482e7171ec38636320b6d36872d2582db66d2f6e6fd1bb9d0083a3d6d6"
 cgram = "beaccbf64ae831b5440223faaf14a542d2f2c8084541049ef1e49d3f2e066c3f"
 oam = "1f4d7d40efbfd01b7b627faf82aa3fd1967652dc4cf2c89a714c8e918d5ef977"
@@ -85,7 +85,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "d2a23a7de3af6bf70d164a0ce45201371aca7624e30079d30cccab1cb6cf52e3"
 
 [dump.gestahl_start]
-wram = "9c3a6937654e6b00f990229c321ab4b5174311ac10dc28d833d89b1879e0aaa9"
+wram = "8819a838e2f0ba93b1b044363c25769e185feab727224ac358cd8f38b1335a73"
 vram = "dbf5e1771906ead32479b47edf428c5d253154d6dacd8ed4090c8e04ef3cc6aa"
 cgram = "663245fdd748b93c22891fb27704a2ad8943b8bb739891371a7c0c5a92654dad"
 oam = "87995bb59c5d843f710fcedb0fe394696df823dbda54aa83086a0b01b2d99643"

@@ -21,9 +21,9 @@ from test_coord import free_base, listen_like_cosim
 
 TOOLS = Path(__file__).resolve().parents[1]
 
-# Stand-in for snes_cosim.py. In pass 1 of a route it writes A's input and poke logs and prints
-# the end of the script for A and A2 (FAKE_ENDS, one word per side: quit or timeout); in the
-# other modes it passes.
+# Stand-in for snes_cosim.py. In pass 1 of a route (both sides play a script) it prints the end of
+# the script for A and A2 (FAKE_ENDS, one word per side: quit or timeout); in the other modes it
+# passes. A side that is told to interpret says so, unless FAKE_NO_INTERP is set.
 COORD = """import os, shlex, sys
 def main():
     args = sys.argv[1:]
@@ -35,15 +35,14 @@ def main():
     with open(os.environ["FAKE_CALLS"], "a") as f:
         f.write("snes_cosim.py --a-port " + args[args.index("--a-port") + 1] + "\\n")
         f.write("A " + a_cmd + "\\n")
-    env = dict(args[i + 1].split("=", 1) for i, a in enumerate(args) if a == "--a-env")
-    if "FF6_COSIM_INPUT_LOG" not in env:
+    if "SNESRECOMP_PROGRAM_FALLBACK=interpreter" in args and not os.environ.get("FAKE_NO_INTERP"):
+        print("[program-sources] developer reference: interpreter; using counted interpreter fallback")
+    if "--script" not in shlex.split(args[args.index("--a-cmd") + 1]):
         print("no divergence in 1 checkpoints")
         return 0
-    open(env["FF6_COSIM_INPUT_LOG"], "w").write("1 0080\\n")
-    open(env["FF6_COSIM_POKE_LOG"], "w").write("")
     for end in os.environ.get("FAKE_ENDS", "quit quit").split():
         if end == "quit":
-            print("script f=1000 quit")
+            print("exit: script quit after 1000 frames")
         else:
             print("script f=1000 until 0628D timed out after 6000 frames")
     print("FATAL: A: connection closed unexpectedly", file=sys.stderr)
@@ -54,6 +53,9 @@ args = sys.argv[1:]
 with open(os.environ["FAKE_CALLS"], "a") as f:
     f.write("route_cmp.py --port " + args[args.index("--port") + 1]
             + " --max " + args[args.index("--max") + 1] + "\\n")
+    f.write("B " + args[args.index("--b-cmd") + 1] + "\\n")
+if "SNESRECOMP_PROGRAM_FALLBACK=interpreter" in args and not os.environ.get("FAKE_NO_INTERP"):
+    print("[program-sources] developer reference: interpreter; using counted interpreter fallback")
 print("no live divergence beyond grace in " + args[args.index("--max") + 1] + " checkpoints")
 """
 POWERSHELL = """#!/bin/sh
@@ -128,6 +130,16 @@ class CosimShTest(unittest.TestCase):
         rc, out, calls = self.run_route()
         self.assertEqual(rc, 0, out)
         self.assertIn(f"route_cmp.py --port {self.port} --max 998", calls)
+        b = [c for c in calls if c.startswith("B ")]           # B plays the same script
+        self.assertTrue(b and "--script" in b[0] and "route_rx_test" in b[0], calls)
+
+    def test_a_side_b_that_does_not_interpret_is_fatal(self):
+        # Without a trace build both sides would run the compiled code and agree.
+        for args in (("route", "validation/routes/rx_test.txt"), ("avb", "5"), ("gate2", "5")):
+            with self.subTest(args=args):
+                rc, out, _ = self.run_sh(*args, FAKE_NO_INTERP=1)
+                self.assertEqual(rc, 2, out)
+                self.assertIn("B did not run on the interpreter", out)
 
     def test_timeout_fails_before_pass_two(self):
         rc, out, calls = self.run_route(FAKE_ENDS="timeout timeout")
@@ -153,7 +165,7 @@ class CosimShTest(unittest.TestCase):
         # A run before leaves the directories that the next one would delete and rebuild.
         self.run_sh("gate1", "5")
         before = self.files()
-        for args in ((), ("help",), ("gate5",), ("gate1", "4k"), ("build", "c"), ("route",),
+        for args in ((), ("help",), ("gate5",), ("gate1", "4k"), ("build", "a"), ("route",),
                      ("route", "validation/routes/rx_missing.txt"),
                      ("route", "validation/routes/rx_test.txt", "all")):
             with self.subTest(args=args):
@@ -170,8 +182,6 @@ class CosimShTest(unittest.TestCase):
         self.assertFalse((self.ws / "work").exists())
 
     def test_every_mode_gets_whole_paths(self):
-        (self.ws / "work" / "cosim" / "ref-build").mkdir(parents=True)
-        (self.ws / "work" / "cosim" / "ref-build" / "ff6_cosim_ref.exe").write_bytes(b"")
         for mode in ("gate1", "gate2", "gate3a", "gate3b", "gate4a", "gate4b", "avb", "avbram"):
             with self.subTest(mode=mode):
                 rc, out, calls = self.run_sh(mode, "5")
@@ -207,8 +217,7 @@ class CosimShTest(unittest.TestCase):
     def test_another_base_port_shares_no_file_with_the_default(self):
         work = self.ws / "work" / "cosim"
         mine = [work / "a2" / "x", work / "run_gate1" / "x", work / "run_route" / "x",
-                work / "input_rx_test.txt", work / "pokes_rx_test.txt", work / "route_rx_test.txt",
-                work / "cosim.ini"]
+                work / "route_rx_test.txt", work / "cosim.ini"]
         logs = [self.ws / "work" / "logs" / n for n in
                 ("cosim_gate1.txt", "cosim_route1_rx_test.txt", "cosim_route_rx_test.txt")]
         for p in mine + logs:

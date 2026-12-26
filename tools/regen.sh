@@ -95,26 +95,14 @@ GEN_ARGS=(--rom "$ROM" --cfg-dir recomp --out-dir src/gen
 if [ "$CFG_ROOTS" -eq 1 ]; then GEN_ARGS+=(--cfg-roots); fi
 if [ "$VERIFY" -eq 1 ]; then GEN_ARGS+=("${VERIFY_ARGS[@]}"); fi
 
-# Coverage captures (recomp/coverage/*.json, never committed) seed additional AOT roots. The
-# SDK reads them through recomp/generate.toml; that file is local and is written here from the
-# contents of recomp/coverage (without captures: no recipe).
-RECIPE=recomp/generate.toml
+# Coverage captures (recomp/coverage/*.json, never committed) seed additional AOT roots. Every other
+# generation option is in recomp/generate.toml, which the launcher's Generate & rebuild reads too.
 shopt -s nullglob
 PROFILES=(recomp/coverage/*.json)
 shopt -u nullglob
 if [ ${#PROFILES[@]} -gt 0 ]; then
-  {
-    echo "schema = 1"
-    echo 'identity_file = "rom_identity.txt"'
-    if [ "$CFG_ROOTS" -eq 1 ]; then echo "cfg_roots = true"; fi
-    printf 'profiles = ['
-    sep=""
-    for _p in "${PROFILES[@]}"; do printf '%s"coverage/%s"' "$sep" "$(basename "$_p")"; sep=", "; done
-    echo "]"
-  } > "$RECIPE"
+  for _p in "${PROFILES[@]}"; do GEN_ARGS+=(--profile-manifest "$_p"); done
   echo "== Profiles: ${PROFILES[*]} =="
-else
-  rm -f "$RECIPE"
 fi
 
 echo "== Generating src/gen =="

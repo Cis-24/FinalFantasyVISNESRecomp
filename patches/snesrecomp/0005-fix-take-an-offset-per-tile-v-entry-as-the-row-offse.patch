@@ -1,68 +1,32 @@
-From a77cd7eae8fbb46d2e39f019444cb1ddee777a37 Mon Sep 17 00:00:00 2001
+From 9d049f760fb75ffaf6eb83f062d556a3384aae3a Mon Sep 17 00:00:00 2001
 From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
-Date: Thu, 5 Nov 2026 21:34:10 +0100
-Subject: [PATCH 11/12] fix: read the mode 2 offset-per-tile rows at bg3vofs
- and bg3vofs + 8
+Date: Sun, 20 Dec 2026 01:51:57 +0100
+Subject: [PATCH] fix: take an offset-per-tile v entry as the row offset it
+ replaces
 
-PpuDrawBackground_4bpp_opt took snes9x's `VOffset - 1` and
-`VCellOffset + 1` over to the raw BGnVOFS value in vScroll[] and to the
-1-based line y. snes9x keeps BGnVOFS + 1 per line and counts lines from
-0, so both corrections came out one line off here: the H row was read
-at BG3VOFS - 1 and the V row at BG3VOFS + 7, and an offset column
-showed row entry + 1 + y instead of entry + y.
+A V entry of BG3's offset map replaces BGnVOFS for its column, and a
+plain layer samples row BGnVOFS + y with y counting visible lines from
+1. The renderer added 1 to the entry, a correction that belongs to
+snes9x's 0-based lines, so offset columns stood one line too high.
 
-With BG3VOFS = 0 the V offsets came from the H row. FF6's battle Slot
-reels (Mode 2, OPT map at $8000) stood still at offset 0, although OPT
-table, HDMA and registers matched snes9x; with the fix the frame is
-pixel-equal to the reference. The H column (`hscroll + x - 1`) already
-matches snes9x and stays as it is.
-
-Regression: tests/ppu/ppu_mode2_opt_test.c (BG3VOFS 0, 8 and 12).
+FF6's Slot command scrolls its reels through these entries.
 ---
- runner/src/snes/ppu.c          |  18 +++-
+ runner/src/snes/ppu.c          |   4 +-
  tests/ppu/ppu_mode2_opt_test.c | 180 +++++++++++++++++++++++++++++++++
- tests/ppu/run.ps1              |   2 +-
- tests/run_c_tests.sh           |  10 ++
- 4 files changed, 204 insertions(+), 6 deletions(-)
+ tests/run_c_tests.sh           |   9 ++
+ 3 files changed, 192 insertions(+), 1 deletion(-)
  create mode 100644 tests/ppu/ppu_mode2_opt_test.c
 
 diff --git a/runner/src/snes/ppu.c b/runner/src/snes/ppu.c
-index 3e8a891f..b003de73 100644
+index e618dfd2..37dd4aeb 100644
 --- a/runner/src/snes/ppu.c
 +++ b/runner/src/snes/ppu.c
-@@ -1477,9 +1477,17 @@ static void PpuCaptureBackground_4bpp(Ppu *ppu, uint y, bool sub, uint layer) {
- 
- /* Modes 2/4/6 use BG3's tilemap as per-column scroll overrides for the
-  * displayed layers.  Mode 2 (the Star Fox attract/game perspective screens)
-- * has separate horizontal and vertical rows: BG3VOFS-1 selects the horizontal
-- * row and BG3VOFS+7 the vertical row.  Bit 13 enables BG1, bit 14 enables BG2.
-- * The first visible tile column cannot be offset on hardware. */
-+ * has separate horizontal and vertical rows: BG3VOFS selects the horizontal
-+ * row and BG3VOFS+8 the vertical row.  Bit 13 enables BG1, bit 14 enables BG2.
-+ * The first visible tile column cannot be offset on hardware.
-+ *
-+ * vScroll[] holds the raw BGnVOFS value and `y` counts visible lines from 1,
-+ * so a plain layer samples row vScroll + y.  snes9x keeps BGnVOFS + 1 per line
-+ * and a 0-based line instead; its OPT code subtracts that 1 again to pick the
-+ * rows and adds it back to a V-offset entry.  Taken over one to one on raw
-+ * values, the rows sat one line too high (BG3VOFS = 0 read the V offsets from
-+ * the H row) and an offset column one line too low.  Regression:
-+ * tests/ppu/ppu_mode2_opt_test.c. */
- static void PpuDrawBackground_4bpp_opt(Ppu *ppu, uint y, bool sub, uint layer,
-                                       PpuZbufType zhi, PpuZbufType zlo) {
-   uint8_t *capture = NULL;
-@@ -1513,7 +1521,7 @@ static void PpuDrawBackground_4bpp_opt(Ppu *ppu, uint y, bool sub, uint layer,
-   const unsigned hscroll = ppu->hScroll[layer];
-   const unsigned vscroll = ppu->vScroll[layer];
-   const unsigned opt_hscroll = ppu->hScroll[2];
--  const unsigned opt_vscroll = ppu->vScroll[2] - 1u;
-+  const unsigned opt_vscroll = ppu->vScroll[2];
-   const int opt_hrow = (opt_vscroll & opt_coord_mask) >> opt_shift;
-   const int opt_vrow = ((opt_vscroll + 8) & opt_coord_mask) >> opt_shift;
-   const uint16 enable = (uint16)(0x2000u << layer);
-@@ -1545,7 +1553,7 @@ static void PpuDrawBackground_4bpp_opt(Ppu *ppu, uint y, bool sub, uint layer,
+@@ -1882,8 +1882,10 @@ static void PpuDrawBackground_4bpp_opt(Ppu *ppu, uint y, bool sub, uint layer,
+         const uint16 vcell = PpuReadTilemapEntry(ppu, 2, opt_x, opt_vrow);
          if (hcell & enable)
            hoffset = (hcell & ~7) | (hscroll & 7);
++        /* The entry replaces BGnVOFS, and y counts visible lines from 1, so a
++         * plain layer and an offset column both sample row offset + y. */
          if (vcell & enable)
 -          voffset = (uint16)(vcell + 1);
 +          voffset = vcell;
@@ -255,40 +219,26 @@ index 00000000..1ed1bc27
 +    if (failures == 0) printf("ppu_mode2_opt_test: OK\n");
 +    return failures ? 1 : 0;
 +}
-diff --git a/tests/ppu/run.ps1 b/tests/ppu/run.ps1
-index cfff4e10..c357bd96 100644
---- a/tests/ppu/run.ps1
-+++ b/tests/ppu/run.ps1
-@@ -1,7 +1,7 @@
- $ErrorActionPreference = "Stop"
- $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
- $gcc = (Get-Command gcc).Source
--$tests = @("ppu_sprite_limit_test", "ppu_world_mirror_test", "ppu_elastic_band_test", "ppu_mode7_hd_test", "ppu_raster_journal_test", "ppu_hires_mode_test", "ppu_mosaic_table_test")
-+$tests = @("ppu_sprite_limit_test", "ppu_world_mirror_test", "ppu_elastic_band_test", "ppu_mode7_hd_test", "ppu_raster_journal_test", "ppu_hires_mode_test", "ppu_mosaic_table_test", "ppu_mode2_opt_test")
- $failed = @()
- 
- foreach ($test in $tests) {
 diff --git a/tests/run_c_tests.sh b/tests/run_c_tests.sh
-index 2d820469..6b59deaa 100644
+index 8477d132..33bc2001 100644
 --- a/tests/run_c_tests.sh
 +++ b/tests/run_c_tests.sh
-@@ -112,6 +112,16 @@ echo "=== PPU mosaic table without a line 0 ==="
+@@ -167,6 +167,15 @@ echo "=== PPU vertical mosaic blocks from the first visible line ==="
      -lm -o "$OUT/ppu_mosaic_table_test"
  "$OUT/ppu_mosaic_table_test"
  
 +echo "=== PPU Mode 2 offset-per-tile rows ==="
-+"$CC" -std=c11 -Wall -Wextra -O1 \
-+    -DSNESRECOMP_REVERSE_DEBUG=0 \
++"$CC" -std=c11 -Wall -Wextra -O1 -DSNESRECOMP_REVERSE_DEBUG=0 \
 +    -I "$ROOT/runner/src" -I "$ROOT/runner/src/snes" \
 +    "$ROOT/tests/ppu/ppu_mode2_opt_test.c" \
-+    "$ROOT/runner/src/snes/ppu.c" \
-+    "$ROOT/runner/src/snes/ppu_legacy.c" \
++    "$ROOT/runner/src/snes/hd_jobs.c" "$ROOT/runner/src/snes/ppu.c" \
++    "$ROOT/runner/src/execution_mode.c" "$ROOT/runner/src/snes/ppu_legacy.c" \
 +    -lm -o "$OUT/ppu_mode2_opt_test"
 +"$OUT/ppu_mode2_opt_test"
 +
- echo "=== DMA / HDMA ==="
- # sdd1.c is upstream's vendored S-DD1 decoder and is not -Werror clean here:
- # sdd1.c:773 reads `(a16 >= 0x00 && 0)`, an always-true comparison on a
+ echo "=== PPU sprite priority against BG1/BG2 in modes 1-3 ==="
+ "$CC" -std=c11 -Wall -Wextra -O1     -DSNESRECOMP_REVERSE_DEBUG=0     -I "$ROOT/runner/src" -I "$ROOT/runner/src/snes"     "$ROOT/tests/ppu/ppu_obj_priority_test.c"     "$ROOT/runner/src/snes/hd_jobs.c" "$ROOT/runner/src/snes/ppu.c" "$ROOT/runner/src/execution_mode.c"     "$ROOT/runner/src/snes/ppu_legacy.c"     -lm -o "$OUT/ppu_obj_priority_test"
+ "$OUT/ppu_obj_priority_test"
 -- 
 2.56.0.windows.3
 

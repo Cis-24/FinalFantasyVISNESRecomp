@@ -1,0 +1,147 @@
+From 7daf55ac7d6565adb561e4ae041b1f59553235f7 Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Sun, 20 Dec 2026 16:33:56 +0100
+Subject: [PATCH] fix: collect a beam-owned field's register writes for the
+ state dump
+
+ppu_wlog_collect expects a field's CPU writes under the previous frame
+count behind the raster and its line writes under the current one. A
+beam-owned host runs the whole field in the CPU half, before the count
+goes up, so every dump had an empty <tag>.ppuw.tsv.
+
+For the picture journal the drawn field is now the previous count, with
+the vblank writes first. CPU writes on visible lines carry their line.
+---
+ runner/src/snes/ppu.c       | 30 ++++++++++++++++++------------
+ runner/src/snes/ppu.h       |  3 ++-
+ tests/dma/beam_field_test.c | 33 ++++++++++++++++++++++++++++++++-
+ 3 files changed, 52 insertions(+), 14 deletions(-)
+
+diff --git a/runner/src/snes/ppu.c b/runner/src/snes/ppu.c
+index 9e40318c..2ae930a6 100644
+--- a/runner/src/snes/ppu.c
++++ b/runner/src/snes/ppu.c
+@@ -935,29 +935,36 @@ static void ppu_wlog_note(uint8_t adr, uint8_t val) {
+   ppu_wlog_note_reg((uint16_t)(0x2100u + adr), val);
+ }
+ 
++static int s_raster_memory;  /* a beam-owned picture journal (raster_begin) */
++
+ int ppu_wlog_collect(uint32_t frame, PpuWlogEntry *out, int cap, int *lost) {
+   const uint32_t n = s_wlog_head < PPU_WLOG_CAP ? s_wlog_head : PPU_WLOG_CAP;
+   const uint32_t first = s_wlog_head - n;
+   int count = 0;
++  /* On a beam-owned host the whole field runs in the CPU half, before
++   * RtlRunFrame counts the frame up, and the beam moves the line cursor:
++   * the drawn field is the previous count, its vblank writes still on line 0,
++   * and what the count before that wrote behind the last line. Drawing
++   * replays the journal and writes nothing here. */
++  const uint32_t field = s_raster_memory ? frame - 1u : frame;
+   if (lost) {
+     /* The oldest surviving entry is already inside the requested window:
+      * part of it may have been evicted. */
+     const PpuWlogEntry *o = &s_wlog[first & (PPU_WLOG_CAP - 1)];
+     *lost = n == PPU_WLOG_CAP &&
+-            (o->frame > frame - 1u ||
+-             (o->frame == frame - 1u && o->line >= kPpuWlogPreRaster) ||
+-             o->frame == frame);
++            (o->frame > field - 1u ||
++             (o->frame == field - 1u && o->line >= kPpuWlogPreRaster) ||
++             o->frame == field);
+   }
+   for (uint32_t i = first; i != s_wlog_head && count < cap; i++) {
+     const PpuWlogEntry *e = &s_wlog[i & (PPU_WLOG_CAP - 1)];
+-    if (e->frame == frame - 1u && e->line >= kPpuWlogPreRaster) {
+-      out[count] = *e;
+-      out[count].frame = frame;
+-      out[count].line = -1;
+-      count++;
+-    } else if (e->frame == frame && e->line < kPpuWlogPreRaster) {
+-      out[count++] = *e;
+-    }
++    const bool before = (e->frame == field - 1u && e->line >= kPpuWlogPreRaster) ||
++                        (s_raster_memory && e->frame == field && e->line == 0);
++    if (!before && !(e->frame == field && e->line < kPpuWlogPreRaster)) continue;
++    out[count] = *e;
++    out[count].frame = frame;
++    if (before) out[count].line = -1;
++    count++;
+   }
+   return count;
+ }
+@@ -3932,7 +3939,6 @@ static int s_raster_cur;             /* recording; the other is completed */
+ static int s_raster_armed;
+ static int s_raster_have_completed;
+ static int s_raster_rendering;
+-static int s_raster_memory;
+ static const PpuRasterField *s_raster_render;
+ static int s_raster_next;
+ static uint8_t s_raster_hdmaen;
+diff --git a/runner/src/snes/ppu.h b/runner/src/snes/ppu.h
+index b6890e57..5f767556 100644
+--- a/runner/src/snes/ppu.h
++++ b/runner/src/snes/ppu.h
+@@ -703,7 +703,8 @@ int  ppu_rasterDebugDump(char *out, int cap);
+  * rasterized belongs to line L. Writes made after the raster walk ends (the
+  * next frame's CPU half) carry line kPpuWlogPreRaster and the frame counter of
+  * the frame just drawn -- ppu_wlog_collect() files them under the following
+- * frame, which is the one they affect. */
++ * frame, which is the one they affect. On a beam-owned host the beam runs the
++ * lines inside the CPU half, so CPU writes carry the line they affect too. */
+ enum {
+   kPpuWlogCpu = 0, kPpuWlogDma = 1, kPpuWlogHdma = 2, kPpuWlogReplay = 3,
+ };
+diff --git a/tests/dma/beam_field_test.c b/tests/dma/beam_field_test.c
+index 50818439..8b37fab6 100644
+--- a/tests/dma/beam_field_test.c
++++ b/tests/dma/beam_field_test.c
+@@ -8,7 +8,8 @@
+  *  - a channel that the IRQ reuses for a VRAM upload does not change the
+  *    picture of the lines above, and drawing uploads nothing;
+  *  - a register that only HDMA writes keeps its last value in later fields;
+- *  - a write on the last drawn line shows from the next field on. */
++ *  - a write on the last drawn line shows from the next field on.
++ * Last, the state dump's register write log for such a field. */
+ #define SNES_TEST_PICTURE_NO_MAIN 1
+ #include "frame_render_hdma_test.c"
+ #include "../../runner/src/beam_frame_driver.c"
+@@ -143,6 +144,36 @@ int main(void) {
+   end_field();
+   expect(line_wh0[1] == 0x44 && line_wh0[224] == 0x44 && p.window1left == 0x44, "line 224: the next field starts with it");
+ 
++  /* The state dump's write log files a field's writes under the frame that
++   * shows it, with the line each one affects; vblank writes are line -1. */
++  extern int snes_frame_counter;
++  begin(&s, kStep, sizeof kStep);
++  snes_frame_counter = 50;
++  write_reg(230, 0x2100, 0x0f);
++  write_reg(231, 0x420c, 1);
++  write_reg(100, 0x2106, 0x31);
++  write_reg(215, 0x420c, 0);
++  beam_to(225, 0);
++  write_reg(225, 0x2100, 0x0e);      /* the CPU half runs a little past V=225 */
++  snes_frame_counter++;
++  write_reg(240, 0x2105, 0x09);
++  static const struct { int line; uint16_t reg; uint8_t val, src; } want[] = {
++    {-1, 0x2100, 0x0f, kPpuWlogCpu}, {-1, 0x420c, 0x01, kPpuWlogCpu},
++    {1, 0x2126, 0x11, kPpuWlogHdma}, {3, 0x2126, 0x22, kPpuWlogHdma},
++    {101, 0x2106, 0x31, kPpuWlogCpu}, {216, 0x420c, 0x00, kPpuWlogCpu},
++  };
++  PpuWlogEntry log[16];
++  int lost = 1, n = ppu_wlog_collect(51, log, 16, &lost);
++  expect(n == 6 && !lost, "write log: the drawn field's six writes");
++  for (int i = 0; i < n && i < 6; ++i)
++    expect(log[i].line == want[i].line && log[i].reg == want[i].reg &&
++           log[i].val == want[i].val && log[i].src == want[i].src, "write log: line, register, value and source");
++  beam_to(225, 0);
++  snes_frame_counter++;
++  n = ppu_wlog_collect(52, log, 16, &lost);
++  expect(n == 2 && log[0].line == -1 && log[0].val == 0x0e && log[1].line == -1 && log[1].reg == 0x2105,
++         "write log: what follows V=225 belongs to the next field");
++
+   dma_free(s.dma);
+   if (failures) { fprintf(stderr, "%d check(s) failed\n", failures); return 1; }
+   puts("beam_field_test: PASS");
+-- 
+2.56.0.windows.3
+

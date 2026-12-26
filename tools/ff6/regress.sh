@@ -123,8 +123,8 @@ for r in "${ROUTES[@]}"; do
   # ok: the tool tests and the tripwire and miss rows of this route passed. Only then may --update
   # rewrite its expectation; a red run must not leave new hashes behind that look like a normal update.
   ok=$TESTS_OK
-  # dispatch-oob: a dispatch value missing from a generated switch (always on since
-  # snesrecomp patch 0015); unresolved-abandon: an unresolved transfer whose handler
+  # dispatch-oob: a dispatch value missing from a generated switch (always on,
+  # snesrecomp patch 0009); unresolved-abandon: an unresolved transfer whose handler
   # was skipped. Both print one line per site on its first hit. `script: ` lines other than
   # `script: loaded` are the host's messages for a script line it did not run as written
   # (unknown command or button, bad until or turbo line, missing file).
@@ -136,7 +136,7 @@ for r in "${ROUTES[@]}"; do
   caps=("$R"/finalfantasyvi/*_s[0-9]*.json)
   if [ -f "${caps[0]}" ]; then
     cp "$R"/finalfantasyvi/*.json* "$R"/
-    python tools/ff6/miss_report.py "$R" --top 10 --log "$LOG" > "$MISS" 2>&1
+    python tools/ff6/miss_report.py "$R" --top 40 --log "$LOG" > "$MISS" 2>&1
     mrc=$?
     # Exit 0 means no ROM miss and no skipped dispatch; the counts are in $R/miss_counts.json.
     [ $mrc = 0 ] && row "$r" "Miss report" PASS "no ROM miss, no skipped dispatch" \

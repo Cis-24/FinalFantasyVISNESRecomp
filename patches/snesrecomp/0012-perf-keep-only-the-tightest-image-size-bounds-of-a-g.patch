@@ -1,0 +1,114 @@
+From a4279247d61374f023c2c3c32fa5684b96789805 Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Sun, 20 Dec 2026 02:07:28 +0100
+Subject: [PATCH] perf: keep only the tightest image size bounds of a generated
+ function
+
+Every image read records whether the image reaches its end, so FF6's
+source metadata held 4.4 million size bounds: 79 MB of C source and 35
+MB of constants in the executable. Of the reads that succeeded only the
+furthest decides anything, of the failed ones only the nearest.
+tightest_bounds keeps those; the metadata shrinks from 93 to 16 MB.
+---
+ recompiler/v2/source_graph.py      |  4 ++--
+ recompiler/v2/source_reads.py      | 16 +++++++++++++++-
+ tests/v2/test_source_provenance.py | 13 +++++++++++++
+ 3 files changed, 30 insertions(+), 3 deletions(-)
+
+diff --git a/recompiler/v2/source_graph.py b/recompiler/v2/source_graph.py
+index 20ffd885..b5d89f79 100644
+--- a/recompiler/v2/source_graph.py
++++ b/recompiler/v2/source_graph.py
+@@ -13,7 +13,7 @@ from pathlib import Path
+ import re
+ from collections import defaultdict
+ 
+-from .source_reads import merged_ranges, body_digest
++from .source_reads import merged_ranges, body_digest, tightest_bounds
+ 
+ 
+ def program_facts(image, image_size, native):
+@@ -103,7 +103,7 @@ def build_source_graph(*, image, image_size, native, emitter_nodes, emitted,
+                 dependencies.add(target)
+         rows[key] = {
+             "symbol": emission.get("symbol", key), "compiled": key in expected,
+-            "own_ranges": own_ranges, "bounds": sorted(bounds),
++            "own_ranges": own_ranges, "bounds": tightest_bounds(bounds),
+             "exact_sizes": sorted(exact_sizes),
+             "instruction_ranges": [] if emission.get('instructions_unknown') else merged_ranges(
+                 list(emission.get('instruction_ranges', [])) + list(analysis.get('support_instructions', []) if analysis else [])),
+diff --git a/recompiler/v2/source_reads.py b/recompiler/v2/source_reads.py
+index a2f75155..4ea69c45 100644
+--- a/recompiler/v2/source_reads.py
++++ b/recompiler/v2/source_reads.py
+@@ -41,6 +41,20 @@ def merged_ranges(ranges):
+     return result
+ 
+ 
++def tightest_bounds(bounds):
++    """The same length predicates without the ones another implies.
++
++    A bound is (domain, end, present): whether the image holds at least `end`
++    bytes. Of the present ones the largest end implies the rest, of the absent
++    ones the smallest. Every read records one, so a function without this
++    carries a bound per byte position it looked at."""
++    best = {}
++    for domain, end, present in bounds:
++        key = domain, present
++        best[key] = end if key not in best else (max if present else min)(best[key], end)
++    return sorted((domain, end, present) for (domain, present), end in best.items())
++
++
+ class _Length(int):
+     __hash__ = int.__hash__
+     def __new__(cls, value, domain):
+@@ -200,7 +214,7 @@ class FunctionReads:
+             "symbol": symbol,
+             "body_sha256": body_digest(source),
+             "ranges": merged_ranges(self.ranges),
+-            "bounds": sorted(self.bounds),
++            "bounds": tightest_bounds(self.bounds),
+             "exact_sizes": sorted(self.exact_sizes),
+             "instruction_ranges": merged_ranges(self.instructions),
+             "proof_dependencies": sorted(self.proof_dependencies),
+diff --git a/tests/v2/test_source_provenance.py b/tests/v2/test_source_provenance.py
+index 8a52c171..3650bc74 100644
+--- a/tests/v2/test_source_provenance.py
++++ b/tests/v2/test_source_provenance.py
+@@ -3,6 +3,7 @@
+ import json
+ from copy import deepcopy
+ from pathlib import Path
++import random
+ import re
+ import shutil
+ import subprocess
+@@ -14,6 +15,7 @@ from test_inline_dispatch_table_parity import SHORT_HELPER
+ from v2_analyze import _load_cfgs, build_manifest_native
+ from v2.program_emit import emit_program
+ from v2.program_analysis import VariantKey
++from v2.source_reads import tightest_bounds
+ from v2.source_graph import (
+     build_source_graph, finalize_source_metadata, transitive_sources)
+ from v2.translation_units import _TOP_LEVEL_CPU_FN_RE
+@@ -191,6 +193,17 @@ def test_positive_helper_has_a_compiled_support_footprint(tmp_path):
+     assert '00E000:M1X1' in graph['nodes']['008000:M1X1']['dependencies']
+ 
+ 
++def test_tightest_bounds_decide_like_all_bounds():
++    rng = random.Random(0)
++    for _ in range(200):
++        length = rng.randrange(40)
++        bounds = {(d, e, length >= e) for d in ('buffer', 'image') for e in rng.sample(range(40), rng.randrange(6))}
++        kept = tightest_bounds(bounds)
++        assert set(kept) <= bounds and len(kept) <= 4
++        for size in range(45):
++            assert all((size >= e) == p for _, e, p in kept) == all((size >= e) == p for _, e, p in bounds)
++
++
+ def test_postprocess_call_is_closed_without_rewriting_game_c(tmp_path):
+     image = make_lorom_bank0({0x8000: bytes.fromhex('20 00 81 60'),
+                              0x8100: b'\x60', 0x8200: b'\x60'})
+-- 
+2.56.0.windows.3
+
