@@ -1681,3 +1681,80 @@ tags   = ["wob_start", "wob_coast", "wob_nomap", "wob_map", "wob_forest", "stabl
 reason = """The minimap sprites are added to the map with half addition (CGADSUB $63): snes9x has 6 bits of green, so for an odd sum the reference is one step higher. Not a bug of the recomp."""
 routes = ["r07"]
 tags   = ["wob_start", "wob_coast", "wob_map", "wob_forest", "wob_back", "wob_menu", "wor_right", "wor_down", "wor_battle"]
+
+# r08: the vehicles on the world map. Pictures equal but for the green rounding and two lines on the chocobo.
+
+[[mask]]
+file   = "wram"
+start  = 0x0630
+end    = 0x0632
+reason = """Beam gauge of the field's main loop (field/reset.asm:155-168), frozen since the last field frame; no code reads it for a decision."""
+routes = ["r08"]
+tags   = ["deck", "air_again", "wor_air", "wor_turn", "doom_gaze", "wor_after", "choco_start", "choco_forest", "choco_left", "choco_coast", "choco_right", "choco_nomap", "tower_script", "tower_in"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15D8
+end    = 0x15DE
+reason = """Dead CPU stack: residue of calls below the main loop's frame (S = $15F1 in WorldMain and VehicleMain). $15DF-$15EE is equal and stays checked."""
+routes = ["r08"]
+tags   = ["choco_start", "choco_forest", "choco_left", "choco_coast", "choco_right", "choco_nomap", "choco_off", "tower_script", "tower_in"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15EF
+end    = 0x15EF
+reason = """Low byte of the PC in the frame of the last NMI (S = $15F1). It shows which of the two instructions of the wait loop (EE011C lda $24, EE011E beq; on a vehicle EE0238 lda a:$0024, EE023B beq) the NMI interrupted."""
+routes = ["r08"]
+tags   = ["air_start", "choco_start", "choco_forest", "choco_left", "choco_coast", "choco_nomap"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15EE
+end    = 0x15F1
+reason = """Dead CPU stack directly below S = $15F1. The reference holds the frame of an NMI taken in the wait loop (P = $22, PC = EE023B), the recomp still the return address $01FD of jsr UpdateWaterAnim (world/world_start.asm): the dump falls just after or just before the NMI at the start of line 225. $15F2-$15FF is equal and stays checked."""
+routes = ["r08"]
+tags   = ["air_fast", "air_left", "air_strafe", "wor_turn"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15FB
+end    = 0x15FB
+reason = """Low byte of the PC in the frame of the last NMI on the field. It shows which of the two instructions of the wait loop (C00566, C00568) the NMI interrupted."""
+routes = ["r08"]
+tags   = ["tower_in"]
+
+[[mask]]
+file   = "wram"
+start  = 0xF230
+end    = 0xF232
+reason = """Copy of the beam gauge $0630-$0632: PushMode7Vars (world/init.asm) saves $0520-$0BFF to $7E:F120."""
+routes = ["r08"]
+tags   = ["ground", "air_start", "landed", "air_fast", "air_right", "air_left", "air_strafe", "air_nomap", "deck", "air_again", "wor_air", "wor_turn", "doom_gaze", "wor_after", "choco_start", "choco_forest", "choco_left", "choco_coast", "choco_right", "choco_nomap", "choco_off", "tower_script", "tower_in"]
+
+[[mask]]
+file   = "fb"
+rect   = [8, 78, 247, 78]
+reason = """ChocoIRQ (world/interrupt.asm) waits for the end of the H-blank and then writes $2105 = 7 (BG mode 7) at the start of line 79 (dot 49). snes9x draws the whole line with the new value, the recomp uses it from the next line on: the framework replays CPU writes by whole lines, those of line L before line L + 1 is drawn (beam_frame_driver.c, ppu_rasterApplyLine(line - 1)). The console would switch within the line. Every other line is equal."""
+routes = ["r08"]
+tags   = ["choco_start", "choco_forest", "choco_left", "choco_coast", "choco_right", "choco_nomap"]
+
+[[mask]]
+file   = "fb"
+rect   = [176, 156, 239, 156]
+reason = """ChocoIRQ (world/interrupt.asm) waits for the end of the H-blank and then writes $2131 = $63 (half addition for the minimap) at the start of line 157 (dot 46). snes9x draws the whole line with the new value, the recomp uses it from the next line on: the framework replays CPU writes by whole lines, those of line L before line L + 1 is drawn (beam_frame_driver.c, ppu_rasterApplyLine(line - 1)). The console would switch within the line. Every other line is equal."""
+routes = ["r08"]
+tags   = ["choco_start", "choco_forest", "choco_left", "choco_coast", "choco_right"]
+
+[[fb_green]]
+reason = """The minimap sprites are added to the map with half addition (CGADSUB $63), as in r07: snes9x has 6 bits of green, so for an odd sum the reference is one step higher. Not a bug of the recomp."""
+routes = ["r08"]
+tags   = ["ground", "landed", "choco_start", "choco_left", "choco_coast", "choco_right", "choco_off"]
+
+[[ppuw]]
+reg    = [0x211D]
+first  = 39
+last   = 39
+reason = """The HDMA table of $211D starts at $05E4 on the vehicles, so line 39 reads the beam gauge $0630 (see its mask). Not visible: mode 7 only starts at line 79."""
+routes = ["r08"]
+tags   = ["air_again", "wor_air", "wor_turn", "wor_after", "choco_start", "choco_forest", "choco_left", "choco_coast", "choco_right", "choco_nomap", "tower_script"]

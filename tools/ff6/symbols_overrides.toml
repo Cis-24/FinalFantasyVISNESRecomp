@@ -2458,6 +2458,379 @@ entry_m = 1
 entry_x = 0
 note = "Landing by JMP: TfrCharGaugeTbl entry 3 (btlgfx/menu_3.asm), indirect jump at C2AC79 in TfrCharText, which the analyzer leaves to the interpreter without a target list"
 
+# Every target of VehicleCmdTbl (world/event.asm, ExecVehicleCmd; r08, 2026-12-26): region-paced code leaves the jump at
+# EE70A3 to the interpreter, and none of the targets lies in a compiled body, as for the tables above. One jump, one
+# state: longa before it, longi at the entry of ExecVehicleCmd, so M0X0 for all of them (r08 observes it for five).
+
+[[func]]
+name = "VehicleCmd_00"
+addr = "70a8"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_b0"
+addr = "7107"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_b8"
+addr = "7181"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_c0"
+addr = "71fb"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_c1"
+addr = "7209"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_c2"
+addr = "721c"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_c3"
+addr = "722f"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_c4"
+addr = "7242"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_c5"
+addr = "7255"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_c6"
+addr = "7268"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_c7"
+addr = "727b"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_c8"
+addr = "7292"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_c9"
+addr = "72bb"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_ca"
+addr = "72ea"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_d0"
+addr = "732f"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_d1"
+addr = "733a"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_d2"
+addr = "7345"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_d3"
+addr = "73a2"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_d4"
+addr = "7402"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_d9"
+addr = "740b"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_da"
+addr = "7412"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_db"
+addr = "7423"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_dc"
+addr = "742e"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_dd"
+addr = "7439"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_de"
+addr = "744e"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_df"
+addr = "7461"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_e0"
+addr = "7473"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_e1"
+addr = "74a4"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_f3"
+addr = "74b0"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_f4"
+addr = "74c4"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_f5"
+addr = "753d"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_f6"
+addr = "7551"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_f7"
+addr = "755d"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_f8"
+addr = "7568"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_f9"
+addr = "7574"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_fa"
+addr = "7580"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_fb"
+addr = "758c"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_fc"
+addr = "759b"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_fd"
+addr = "75af"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_fe"
+addr = "75ba"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
+[[func]]
+name = "VehicleCmd_ff"
+addr = "75c8"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
+
 # >>> BEGIN promote_misses (generated, do not edit by hand)
 [[func]]
 name = "LoadMapCharGfx_ext"

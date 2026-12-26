@@ -62,6 +62,12 @@ mx = "M1X0"
 reason = "Battle_ext: unproven_call_at_C20081_to_C247ED_m1x1 (BattleLoop in its own graph calls CheckBattleEnd, entry below)"
 resolve = "As CheckBattleEnd"
 
+[[miss]]
+target = 0xC20000
+mx = "M1X1"
+reason = "Battle_ext, called by VehicleMain at EE0179 (world/world_start.asm, a battle in the air) with 8 bit index registers: the same body and the same reasons as the M1X0 entry above"
+resolve = "As CheckBattleEnd"
+
 # r05 (2026-11-05): after the exit widths for the callers of CheckStatus, ExecAttack and AIRand3
 # (recomp/bankc2.cfg) CheckBattleEnd remains. On several paths it discards its own return
 # address (pla/pla) and jumps to TerminateBattle, BattleLoop or, through

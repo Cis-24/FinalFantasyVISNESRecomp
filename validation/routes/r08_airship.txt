@@ -1,6 +1,5 @@
 # r08: vehicles on the world map (PLAN phase 9): boarding, flight and landing in the World of Balance, the deck and
 # its wheel, the Falcon over the World of Ruin with the Doom Gaze battle, the chocobo, and the script of Kefka's tower.
-# DRAFT: no expectation yet. It needs the framework pin of #26 (raster IRQ inside compiled code), see docs/STATUS.md.
 # Entry and keys as in r07; further keys: $20 == 1 airship, 2 chocobo, 3 on foot; $11F6 == 0 the lift-off or landing
 # animation is over; $1F62/3 position of the airship, $1EB7 bit 1 airship visible.
 until 0019 == 09 6000
