@@ -355,5 +355,83 @@ class PpuwMaskTest(unittest.TestCase):
             self.assertEqual(cp.load_ppuw_masks("r01", "u", str(p)), [])
 
 
+class Mode7LineTest(unittest.TestCase):
+    """The registers in effect on each Mode 7 line: CPU split and HDMA matrix together."""
+    REF_REGS = ('{"ppu":{"bgmode":7,"mode7":{"a":256,"b":0,"c":0,"d":256,"x":872,"y":1416,"hofs":744,"vofs":1208,'
+                '"m7sel":"00"}}}')
+    RUN_REGS = '{"bgmode":7,"m7sel":0,"m7matrix":[256,0,0,256,872,1416,744,%d]}'
+
+    def compare(self, split=80, shift=0, vofs=1208, mask=""):
+        """A field with a split to Mode 7 at line 80 and $211B by HDMA on every line; the arguments change the run."""
+        with tempfile.TemporaryDirectory() as d:
+            ref, run = Path(d) / "ref", Path(d) / "run"
+            ref.mkdir(), run.mkdir()
+            r = ["9\t240\t10\t2105\t02\tcpu"] + [
+                f"9\t{v}\t{h}\t211B\t{b:02X}\thdma" for v in range(224) for h, b in ((286, v), (288, 1))]
+            r.insert(1 + 2 * 79, "9\t79\t40\t2105\t07\tcpu")
+            u = ["9\t-1\t2105\t02\tcpu"] + [
+                f"9\t{n}\t211B\t{b:02X}\thdma" for n in range(1, 225)
+                for b in ((n - 1 + (shift if n == 100 else 0)) & 0xFF, 1)]
+            u.insert(1 + 2 * (split - 1), f"9\t{split}\t2105\t07\tcpu")
+            (ref / "t.ppuw.tsv").write_text("\n".join(r) + "\n")
+            (run / "t.ppuw.tsv").write_text("\n".join(u) + "\n")
+            (ref / "t.regs.json").write_text(self.REF_REGS)
+            (run / "t.regs.json").write_text(self.RUN_REGS % vofs)
+            (Path(d) / "masks.toml").write_text(mask)
+            p = subprocess.run([sys.executable, str(TOOLS / "compare_ppuw.py"), str(ref), str(run), "t", "--route",
+                                "r01", "--masks", str(Path(d) / "masks.toml")], capture_output=True, text=True)
+            return p.returncode, p.stdout + p.stderr
+
+    def test_equal_fields_pass(self):
+        rc, out = self.compare()
+        self.assertEqual(rc, 0, out)
+        self.assertIn("mode7: 145 lines with equal registers", out)
+
+    def test_a_split_one_line_late_fails(self):
+        # Within SPLIT_SLACK, so the split check only reports it; the line in the wrong mode is an error.
+        rc, out = self.compare(split=81)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("split: 2 writes, INFO: 1 on another line", out)
+        self.assertIn("mode7: DIFFERENCE, 1 values on 1 of 145 lines", out)
+        self.assertIn("line  80 $2105 ref 0007  run 0002", out)
+
+    def test_a_register_without_a_write_is_taken_from_the_end_of_the_field(self):
+        rc, out = self.compare(vofs=1209)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("$210E ref 04B8  run 04B9", out)
+
+    def test_a_ppuw_mask_covers_only_its_lines(self):
+        mask = ('[[ppuw]]\nreg = [0x211B]\nfirst = %d\nlast = %d\nroutes = ["r01"]\ntags = ["t"]\nreason = "a"\n')
+        self.assertEqual(self.compare(shift=1)[0], 1)
+        rc, out = self.compare(shift=1, mask=mask % (100, 100))
+        self.assertEqual(rc, 0, out)
+        self.assertIn("mode7: INFO: 1 values tolerated", out)
+        self.assertEqual(self.compare(shift=1, mask=mask % (101, 101))[0], 1)
+
+
+class LineStateTest(unittest.TestCase):
+    def test_the_mode_7_registers_share_one_latch(self):
+        # A write to $211C between the halves of $211B gives $211B the wrong low byte, as on the PPU.
+        s = cp.line_states([(0, 0x211B, 0x11), (0, 0x211C, 0x22), (0, 0x211B, 0x33)], {})
+        self.assertEqual(s[1][0x211B], 0x3322)
+        self.assertEqual(s[1][0x211C], 0x2211)
+
+    def test_centre_and_scroll_have_13_bits(self):
+        s = cp.line_states([(0, 0x211F, 0xFF), (0, 0x211F, 0xFF)], {})
+        self.assertEqual(s[1][0x211F], 0x1FFF)
+
+    def test_a_write_holds_from_its_line_on(self):
+        s = cp.line_states([(5, 0x2131, 0x63), (9, 0x2131, 0x03)], {0x2131: 0x03})
+        self.assertEqual([s[n].get(0x2131) for n in (4, 5, 8, 9, 224)], [None, 0x63, 0x63, 0x03, 0x03])
+
+    def test_fixed_color_keeps_its_components_apart(self):
+        s = cp.line_states([(1, 0x2132, 0xE0), (2, 0x2132, 0x25)], {})
+        self.assertEqual([s[2][(0x2132, b)] for b in (0x20, 0x40, 0x80)], [5, 0, 0])
+
+    def test_forced_blank_and_other_modes_do_not_count(self):
+        r = cp.line_states([(0, 0x2105, 7), (0, 0x2100, 0x80), (101, 0x2100, 0x0F), (201, 0x2105, 1)], {})
+        self.assertEqual(cp.mode7_lines(r, r), (100, []))
+
+
 if __name__ == "__main__":
     unittest.main()

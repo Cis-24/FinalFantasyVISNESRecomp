@@ -4,6 +4,10 @@ Every change to `validation/expected/*.toml` (events, dump hashes) needs a justi
 entry here (PLAN 5.3). The expectations are written with
 `bash tools/ff6/regress.sh --quick --update` and checked without `--update`.
 
+## 2026-12-28: Mode 7 lines compared, expectations unchanged
+- `compare_ppuw.py` compares the registers in effect on every Mode 7 line of the reference, CPU and HDMA writes together, without slack. All 837 reference dumps with a write stream pass, 82 of them have Mode 7 lines (14970). No mask added.
+- Check run without `--update`: 9 routes (r01, r03, r04, r05, r07, r08, r45, r46, r47), 618 PASS, 0 FAIL. Tool tests: 244 OK.
+
 ## 2026-12-28: New routes r45 to r47 (world module), expectations added, `[miss]` counts of the 43 older routes rewritten
 - `validation/routes/r45_world_commands.txt`, `r46_world_scenes.txt`, `r47_magitek_train.txt` (phase 9): event commands on foot, serpent trench and mode 7 scenes, magitek train; 35 dumps; snes9x references `work/ref/r45` to `r47`.
 - Masks in `validation/masks.toml`, all for these routes only: WRAM (beam gauge and copy, PC of the last NMI, dead stack, game time, picture buffer of the ride), picture row 78 at Vector (the framework replays CPU writes by whole lines), `[[fb_green]]` for the minimap and `[[ppuw]]` for `$211D` on the line of the beam gauge. No existing entry changed.
