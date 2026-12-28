@@ -1,0 +1,202 @@
+# Expectation for route r49_audio (tools/ff6/regress.sh, regress_check.py --update).
+# Hashes: SHA-256 of the dump files as the run wrote them, no masks.
+# Change only with a justified entry in validation/CHANGELOG.md.
+events = [
+  "f=3442 until 00019 ok after 3442 frames",
+  "f=6546 until 00082 ok after 3041 frames",
+  "f=8561 until 000D3 ok after 2015 frames",
+  "f=8671 until 000D3 ok after 107 frames",
+  "f=8933 until 000D3 ok after 259 frames",
+  "f=9215 until 000D3 ok after 279 frames",
+  "f=9302 until 000D3 ok after 84 frames",
+  "f=9553 until 000D3 ok after 248 frames",
+  "f=11123 until 00019 ok after 1567 frames",
+  "f=11278 until 00082 ok after 32 frames",
+  "f=11676 until 000D3 ok after 398 frames",
+  "f=11817 until 000E5 ok after 138 frames",
+  "f=11817 until 000E7 ok after 0 frames",
+  "f=11920 until 01305 ok after 33 frames",
+  "f=11927 until 000E5 ok after 7 frames",
+  "f=12227 dump song02 ok",
+  "f=12283 until 01305 ok after 46 frames",
+  "f=12291 until 000E5 ok after 8 frames",
+  "f=12591 dump song03 ok",
+  "f=12610 until 01305 ok after 9 frames",
+  "f=12616 until 000E5 ok after 6 frames",
+  "f=12916 dump song04 ok",
+  "f=12957 until 01305 ok after 31 frames",
+  "f=12964 until 000E5 ok after 7 frames",
+  "f=13264 dump song06 ok",
+  "f=13306 until 01305 ok after 32 frames",
+  "f=13309 until 000E5 ok after 3 frames",
+  "f=13609 dump song17 ok",
+  "f=13619 until 01305 ok after 0 frames",
+  "f=13623 until 000E5 ok after 4 frames",
+  "f=13923 dump song1e ok",
+  "f=13971 until 01305 ok after 38 frames",
+  "f=13980 until 000E5 ok after 9 frames",
+  "f=14280 dump song20 ok",
+  "f=14328 until 01305 ok after 38 frames",
+  "f=14335 until 000E5 ok after 7 frames",
+  "f=14635 dump song24 ok",
+  "f=14671 until 01305 ok after 26 frames",
+  "f=14686 until 000E5 ok after 15 frames",
+  "f=14986 dump song27 ok",
+  "f=14996 until 01305 ok after 0 frames",
+  "f=15046 until 000E5 ok after 50 frames",
+  "f=15346 dump song3f ok",
+  "f=15376 until 01305 ok after 20 frames",
+  "f=15383 until 000E5 ok after 7 frames",
+  "f=15683 dump song41 ok",
+  "f=15700 until 01305 ok after 7 frames",
+  "f=15706 until 000E5 ok after 6 frames",
+  "f=16006 dump song49 ok",
+  "f=16057 until 01305 ok after 41 frames",
+  "f=16061 until 000E5 ok after 4 frames",
+  "f=16361 dump song4f ok",
+  "f=16415 until 01305 ok after 44 frames",
+  "f=16418 until 000E5 ok after 3 frames",
+  "f=16718 dump quick ok",
+  "f=16762 until 01305 ok after 34 frames",
+  "f=16768 until 000E5 ok after 6 frames",
+  "f=17068 dump echo3 ok",
+  "f=17150 until 01305 ok after 72 frames",
+  "f=17154 until 000E5 ok after 4 frames",
+  "f=17454 dump echo5 ok",
+  "f=17454 quit",
+]
+
+[miss]  # only reported, not decisive
+discoveries = 263
+rom = 0
+allowlist = 2
+wram = 261
+interpreted = 97782549
+
+[dump.echo3]
+wram = "ac30f12eae88dcf96240eae4fdf5d39f38d28df24ab8cf8d4c39abddc5fec1fa"
+vram = "00e10450905b382ed18593020f5eac0b46a397e44321609c36af1bf2ed29f1b8"
+cgram = "c720f892fd542a9b095143405a7e6a48fcdba32373daa7a08e3d38e71449c6c5"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "226aa8ee7cec3288fba32cf18db589581a8da14ec3b53181307cd99766f0662e"
+
+[dump.echo5]
+wram = "7a707a75b9e1b8ca952b242596a4b19c1f58371f3dde88b26f6b836cf06283dd"
+vram = "c0ce269bddb9f4c54c383c6df849c3b5689de50c182fdb8868b332940708a003"
+cgram = "99db1176aace726e7c8c763300c734b2221cbccaed8ef0ed238cde77a9acb730"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "f5bd20a63a3a11dae2a58a454d0f35f162cc170897388b7e28aded027f70d9d9"
+
+[dump.quick]
+wram = "a6df03c2d70322d05be8f65bdefb12bef0040bb05e97687cac46ff6fa14d7d9d"
+vram = "c0ce269bddb9f4c54c383c6df849c3b5689de50c182fdb8868b332940708a003"
+cgram = "874bc319874ea903d0a40d2f3872bf8747277a408c41c648b571f6a1289bf095"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "72d9b1838558263ba6451354e75fd8d42c6fb7a7b97830dbbe3ff395160c97cf"
+
+[dump.song02]
+wram = "e12751b2582a1d18324a00d336609244ec4a1d52f453d764cb4ea953da386709"
+vram = "4a93cc08f7c3431df5e7cc29f6b181d38a5b840e67a5cac33c32067f1375be16"
+cgram = "99db1176aace726e7c8c763300c734b2221cbccaed8ef0ed238cde77a9acb730"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "16e1bf3a9a44fa8b2b0087f0f7d8c79b9d9c448509d3c89ef1651353d1ec6579"
+
+[dump.song03]
+wram = "30f844a07f8878e2b248b4f86db62a054aab064d031475e05b6e364e56025867"
+vram = "c0ce269bddb9f4c54c383c6df849c3b5689de50c182fdb8868b332940708a003"
+cgram = "c720f892fd542a9b095143405a7e6a48fcdba32373daa7a08e3d38e71449c6c5"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "3ab0c9a32da292e03848b66b1c409a2486197bce44c77581517ac7e585eb32ff"
+
+[dump.song04]
+wram = "e9a416623930b6ab5f24903af5c5aab5636d794820d75867c6acdedf25abada9"
+vram = "c6924b36e670a46207876795c6386e9d83fc779c2bab9f936b98181282dfab50"
+cgram = "874bc319874ea903d0a40d2f3872bf8747277a408c41c648b571f6a1289bf095"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "2ada4e305da0a39d61c64505dd1d0e4853c05ce3ceeb24a7ef5aa7634bfdfd0d"
+
+[dump.song06]
+wram = "53d570ebc4cde46e33660ba8122b1552db42843709b6e5b5fe610d252dc602bc"
+vram = "c0ce269bddb9f4c54c383c6df849c3b5689de50c182fdb8868b332940708a003"
+cgram = "d96090fa5aadbafb607f92c679747b67ea4f307bb96e822b571bae0a10dae760"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "03f12924f102d48591b3f9191774e95d4b86c91490e0a8128d7e481b56664199"
+
+[dump.song17]
+wram = "e8a5b341c3be52027276932f4645998c2a5b347015fbe30fa2f7d94836d1e15c"
+vram = "96ac2b9d953a5c95c2bb6d55e50ef6dcd7b52a84a7ff68415fd3801964efcb5a"
+cgram = "ef9429237157b3b63246e02b816909c62cdee1130ffb52b9231580a421077d2e"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "2e77474f0d7f47b3d2d4af9033a016c97dc594532d82083b049de502e47ec1e2"
+
+[dump.song1e]
+wram = "47d89a2e2f979c5662b508165fb5a9f092b91831eabfff0f9018f17ae7bd264c"
+vram = "4a93cc08f7c3431df5e7cc29f6b181d38a5b840e67a5cac33c32067f1375be16"
+cgram = "3508284bf2e9230e18b7a2629fab9189c8600e64aa085522b43f099715718fac"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "eedde00ea5f15e30ff528e4caa8d7940c7e1382e03e084e83ed71673706109ea"
+
+[dump.song20]
+wram = "26be244a94483f9363c2b98c509fb1561d05b2c348cbec0012a4559e1134a5e1"
+vram = "45ab53a7b1e50f6c36c96cbcc5b159b9f26cb502615d3013dbdc66b3cafbcb59"
+cgram = "874bc319874ea903d0a40d2f3872bf8747277a408c41c648b571f6a1289bf095"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "51ece21b9d7ae510c724b493ceee7bf8ff94d8950aa92bd64cf805ece288888d"
+
+[dump.song24]
+wram = "bf6a9629958e5736e2a8f9a3e46423b15005f448991655c96a41d38de147d712"
+vram = "96ac2b9d953a5c95c2bb6d55e50ef6dcd7b52a84a7ff68415fd3801964efcb5a"
+cgram = "89ad89382fa37e65640043b1642cf76f3b2e8037451ec5947313e85ebb169df6"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "c2c1405e6167786903af44b3c292fef8fb5557e8b7dd1e99b7991db2fb064e77"
+
+[dump.song27]
+wram = "c9e5b65189198ee868064b4c0d4d7f0a0b5ea6ab85b3cea7a15a70d3e869982d"
+vram = "96ac2b9d953a5c95c2bb6d55e50ef6dcd7b52a84a7ff68415fd3801964efcb5a"
+cgram = "89ad89382fa37e65640043b1642cf76f3b2e8037451ec5947313e85ebb169df6"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "c2c1405e6167786903af44b3c292fef8fb5557e8b7dd1e99b7991db2fb064e77"
+
+[dump.song3f]
+wram = "458acb925dd2fe685041e7b9dc03dd83ce7e705eedab985f749b3977e271b8bb"
+vram = "c6f79846e2ca663a54949a68209747d2237969bb04d9c6c8835375339eeca5db"
+cgram = "874bc319874ea903d0a40d2f3872bf8747277a408c41c648b571f6a1289bf095"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "2ada4e305da0a39d61c64505dd1d0e4853c05ce3ceeb24a7ef5aa7634bfdfd0d"
+
+[dump.song41]
+wram = "2cd884309457cd4590bbe15a59a50d79fd9a86bc23cb5afe9e547805765af39f"
+vram = "4a93cc08f7c3431df5e7cc29f6b181d38a5b840e67a5cac33c32067f1375be16"
+cgram = "3508284bf2e9230e18b7a2629fab9189c8600e64aa085522b43f099715718fac"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "eedde00ea5f15e30ff528e4caa8d7940c7e1382e03e084e83ed71673706109ea"
+
+[dump.song49]
+wram = "b8c8164d97f0104e5023e63c0e3f93d7363eba6a59761b28df34b36360bdf0cc"
+vram = "45ab53a7b1e50f6c36c96cbcc5b159b9f26cb502615d3013dbdc66b3cafbcb59"
+cgram = "8d89ace6a6d415a90be8dbb250cc98bef41328dcd5d164570c4fe5bcfc5423a3"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "979efbe1c9041087937650f13cd23673c2220b49142ecebfc81210833130e6c8"
+
+[dump.song4f]
+wram = "9aa62a29100cb180cc3edc08f52f7a46c5c4d4f3db6487946f99c2f5dff60821"
+vram = "96ac2b9d953a5c95c2bb6d55e50ef6dcd7b52a84a7ff68415fd3801964efcb5a"
+cgram = "d96090fa5aadbafb607f92c679747b67ea4f307bb96e822b571bae0a10dae760"
+oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
+sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
+fb = "79987af45468018e20d51655bc151fdff240f6efe3a5308b7da7375da28e6466"

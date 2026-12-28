@@ -8,7 +8,8 @@
 # against validation/expected/<route>.toml (tools/ff6/regress_check.py), comparison with
 # the reference dumps <work>/ref/<rNN> (compare_dumps.py, PPU writes: compare_ppuw.py; only where
 # present; which dumps and kinds: validation/reference.toml, tools/ff6/ref_scope.py), miss report,
-# SPC RAM after every transfer of the sound program against the ROM (compare_spc.py).
+# SPC RAM after every transfer of the sound program against the ROM (compare_spc.py),
+# sound against <work>/ref/<rNN>/audio.wav where present (compare_audio.py, needs numpy).
 # Before each run tools/ff6/route_check.py checks the route script against the rules of the host
 # and the reference oracle; a route with a bad line fails and is not run.
 # Output: PASS/FAIL table. Logs: <work>/logs/regress_*, dumps: <work>/regress/<rNN> (replaced by each run).
@@ -107,11 +108,13 @@ for r in "${ROUTES[@]}"; do
   else
     row "$r" Script FAIL "$(tail -1 "$LOGS/regress_${r}_route.txt"), work/logs/regress_${r}_route.txt"; continue
   fi
+  # The sound is written only where the reference has it (tools/ff6/reference/run_route.sh with AUDIO=1).
+  audio=""; [ -f "$WORK/ref/$short/audio.wav" ] && audio="$R/audio.s16"
   T1=$SECONDS
   # cwd = run directory: saves/save.srm is relative to the cwd. So every route starts with an
   # empty SRAM; a new game writes into it and would otherwise change the next route.
   ( cd "$R" && SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy SNESRECOMP_DUMP_DIR="$R" \
-    SNESRECOMP_COVERAGE_DIR="$R" SNESRECOMP_TIER2_CAPTURE=1 FF6_SPC_DUMP_DIR="$R/spc" \
+    SNESRECOMP_COVERAGE_DIR="$R" SNESRECOMP_TIER2_CAPTURE=1 FF6_SPC_DUMP_DIR="$R/spc" FF6_AUDIO_DUMP="$audio" \
     timeout 600 "$GR/$EXE" --no-launcher --rom "$SNESRECOMP_ROM" --config "$CFG" \
       --script "$GR/validation/routes/$r.txt" ) > "$LOG" 2>&1
   rc=$?
@@ -121,7 +124,7 @@ for r in "${ROUTES[@]}"; do
   else
     row "$r" Run FAIL "rc=$rc, Log work/logs/regress_$r.log"; continue
   fi
-  # ok: the tool tests and the tripwire, miss and SPC rows of this route passed. Only then may --update
+  # ok: the tool tests and the tripwire, miss, SPC and audio rows of this route passed. Only then may --update
   # rewrite its expectation; a red run must not leave new hashes behind that look like a normal update.
   ok=$TESTS_OK
   # dispatch-oob: a dispatch value missing from a generated switch (always on,
@@ -156,10 +159,18 @@ for r in "${ROUTES[@]}"; do
     row "$r" "SPC RAM" FAIL "work/logs/regress_${r}_spc.txt"; ok=0
   fi
 
+  if [ -n "$audio" ]; then
+    if python tools/ff6/compare_audio.py "$R" "$WORK/ref/$short" > "$LOGS/regress_${r}_audio.txt" 2>&1; then
+      row "$r" Audio PASS "$(tail -1 "$LOGS/regress_${r}_audio.txt" | tr -d '\r')"
+    else
+      row "$r" Audio FAIL "work/logs/regress_${r}_audio.txt"; ok=0
+    fi
+  fi
+
   upd=()
   if [ ${#UPDATE[@]} -gt 0 ]; then
     if [ $ok = 1 ]; then upd=("${UPDATE[@]}")
-    else row "$r" Expectation SKIP "not rewritten: tool tests, tripwire, miss or SPC row failed, compared instead"; fi
+    else row "$r" Expectation SKIP "not rewritten: tool tests, tripwire, miss, SPC or audio row failed, compared instead"; fi
   fi
   python tools/ff6/regress_check.py "$r" "$R" "$LOG" "$R/miss_counts.json" "${upd[@]}" > "$LOGS/regress_${r}_check.txt"
   crc=$?

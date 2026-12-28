@@ -224,10 +224,13 @@ run to run; `FF6_WORK` names another place for it.
   the reference oracle). The host skips a bad line, often without a message,
   so the suite runs this check first and fails a route that does not pass.
 - `python tools/ff6/routes/make_routes.py` checks the generated routes (r06,
-  r10, r12 to r43, r48) against their generators in `tools/ff6/routes/`, and
+  r10, r12 to r43, r48, r49) against their generators in `tools/ff6/routes/`, and
   `--write` rewrites them. Change the generator, not the route file.
 - `tools/ff6/reference/` makes the reference runs: `build_snes9x.sh` builds
   snes9x with the framework's debug exports, `run_route.sh` runs a route on it.
+- `python tools/ff6/compare_audio.py <run> <reference>` compares the sound of a
+  run with snes9x (needs numpy; the suite calls it for routes whose reference
+  was recorded with `AUDIO=1`).
 - `bash tools/ff6/build_disasm.sh` builds the ff6 disassembly (a checkout next
   to this repository) and checks it against the ROM; `bash
   tools/ff6/authority.sh` then derives `tools/ff6/symbols_import.toml` and

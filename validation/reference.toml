@@ -656,3 +656,14 @@ water, tile and frame counters stand elsewhere: WRAM differs at every dump, VRAM
 sprites do not depend on them."""
 [routes.r48_songs.skip]
 echo5 = "differs: cgram"
+
+[routes.r49_audio]
+kinds = ["cgram", "oam"]
+tags = [
+    "song02", "song03", "song04", "song06", "song17", "song1e", "song20", "song24", "song27",
+    "song3f", "song41", "song49", "song4f", "quick", "echo3", "echo5",
+]
+ppuw = []
+reason = """The route checks the sound: compare_audio.py compares the output of the S-DSP with the reference before all 16 \
+dumps, compare_spc.py the SPC RAM. As in r48 the RDNMI wait after a song command sets the frame counters apart, so WRAM, \
+VRAM and picture differ at every dump; palette and sprites are equal."""

@@ -1,0 +1,173 @@
+# r49: what is heard (PLAN phase 10). Songs started as in r48 by event scripts in WRAM, each played for 300 frames.
+# The output of the S-DSP before every dump is compared with snes9x by tools/ff6/compare_audio.py.
+# Written by tools/ff6/routes/r49_gen.py.
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+poke 1FF7 F002FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 02 900
+until16 00E5 == 0000 900
+wait 300
+dump song02
+poke 1FF7 F003FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 03 900
+until16 00E5 == 0000 900
+wait 300
+dump song03
+poke 1FF7 F004FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 04 900
+until16 00E5 == 0000 900
+wait 300
+dump song04
+poke 1FF7 F006FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 06 900
+until16 00E5 == 0000 900
+wait 300
+dump song06
+poke 1FF7 F017FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 17 900
+until16 00E5 == 0000 900
+wait 300
+dump song17
+poke 1FF7 F01EFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 1E 900
+until16 00E5 == 0000 900
+wait 300
+dump song1e
+poke 1FF7 F020FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 20 900
+until16 00E5 == 0000 900
+wait 300
+dump song20
+poke 1FF7 F024FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 24 900
+until16 00E5 == 0000 900
+wait 300
+dump song24
+poke 1FF7 F027FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 27 900
+until16 00E5 == 0000 900
+wait 300
+dump song27
+poke 1FF7 F03FFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 3F 900
+until16 00E5 == 0000 900
+wait 300
+dump song3f
+poke 1FF7 F041FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 41 900
+until16 00E5 == 0000 900
+wait 300
+dump song41
+poke 1FF7 F049FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 49 900
+until16 00E5 == 0000 900
+wait 300
+dump song49
+poke 1FF7 F04FFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 4F 900
+until16 00E5 == 0000 900
+wait 300
+dump song4f
+poke 1FF7 F63A0000FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0A 900
+until16 00E5 == 0000 900
+wait 300
+dump quick
+poke 1FF7 F6FC0300F00BFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0B 900
+until16 00E5 == 0000 900
+wait 300
+dump echo3
+poke 1FF7 F6FC0500F00CFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0C 900
+until16 00E5 == 0000 900
+wait 300
+dump echo5
+quit

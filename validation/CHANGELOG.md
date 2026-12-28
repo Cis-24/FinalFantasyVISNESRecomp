@@ -4,6 +4,12 @@ Every change to `validation/expected/*.toml` (events, dump hashes) needs a justi
 entry here (PLAN 5.3). The expectations are written with
 `bash tools/ff6/regress.sh --quick --update` and checked without `--update`.
 
+## 2026-12-28: New route r49_audio, expectation `r49_audio.toml` added, existing expectations unchanged
+- `validation/routes/r49_audio.txt` (phase 10): 16 songs and song changes, 300 frames each; snes9x reference `work/ref/r49` with sound and SPC images.
+- `validation/reference.toml`: CGRAM and OAM compared at all 16 dumps; WRAM, VRAM and picture follow the frame counters as in r48.
+- New suite row `Audio` (`compare_audio.py`) where the reference has sound.
+- Check run without `--update`, 48 routes 8 at a time: 3205 PASS, 0 FAIL, 17 SKIP, 0 ROM misses and 0 tripwires in all 48 routes. Tool tests: 269 OK.
+
 ## 2026-12-28: New route r48_songs, expectation `r48_songs.toml` added, existing expectations unchanged
 - `validation/routes/r48_songs.txt` (phase 10): all 85 songs and 12 other song changes, 97 dumps; snes9x reference `work/ref/r48` with SPC images.
 - `validation/reference.toml`: CGRAM and OAM compared at 96 dumps; `echo5` differs in CGRAM (palette animation). WRAM, VRAM and picture follow the frame counters, which the RDNMI wait after a song command sets apart.

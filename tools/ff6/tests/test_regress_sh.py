@@ -20,6 +20,7 @@ GAME = """#!/usr/bin/env bash
 echo "script: loaded 1 entries from 'route.txt'"
 echo ran >> "$FAKE_CALLS.game"
 : > "$FF6_SPC_DUMP_DIR/told"
+[ -z "$FF6_AUDIO_DUMP" ] || : > "$FF6_AUDIO_DUMP"
 for t in ${FAKE_DUMPS:-}; do printf x > "$SNESRECOMP_DUMP_DIR/$t.wram.bin"; done
 if [ "${FAKE_CAPTURE:-1}" = 1 ]; then
   mkdir -p "$SNESRECOMP_COVERAGE_DIR/finalfantasyvi"
@@ -43,6 +44,11 @@ with open(os.environ["FAKE_CALLS"] + ".spc", "a") as f:
     f.write(" ".join(sys.argv[1:2] + sys.argv[3:]) + "\\n")
 print("spc: 1 transfers" if os.path.exists(os.path.join(sys.argv[2], "spc", "told")) else "no image")
 sys.exit(int(os.environ.get("FAKE_SPC_RC", "0")))
+"""
+# compare_audio.py: the game must have been told to write the sound.
+AUDIO = """import os, sys
+print("audio: 1 parts" if os.path.exists(os.path.join(sys.argv[1], "audio.s16")) else "no sound")
+sys.exit(int(os.environ.get("FAKE_AUDIO_RC", "0")))
 """
 # compare_dumps.py and compare_ppuw.py: record the call, pass.
 COMPARE = """import os, sys
@@ -89,6 +95,7 @@ class RegressShTest(unittest.TestCase):
         (self.gr / "tools" / "ff6" / "miss_report.py").write_text(MISS)
         (self.gr / "tools" / "ff6" / "regress_check.py").write_text(CHECK)
         (self.gr / "tools" / "ff6" / "compare_spc.py").write_text(SPC)
+        (self.gr / "tools" / "ff6" / "compare_audio.py").write_text(AUDIO)
         game = self.gr / "build" / "FinalFantasyViSNESRecomp.exe"
         game.write_text(GAME, newline="\n")
         game.chmod(0o755)
@@ -196,6 +203,23 @@ class RegressShTest(unittest.TestCase):
         rc, out, calls = self.run_suite(FAKE_SPC_RC=1)
         self.assertEqual(rc, 1, out)
         self.assertRegex(out, r"SPC RAM\s+FAIL\s+work/logs/regress_r01_test_spc.txt")
+        self.assertNotIn("--update", calls[0])
+
+    def test_the_sound_is_compared_only_with_a_reference(self):
+        rc, out, _ = self.run_suite()
+        self.assertNotIn("Audio", out)
+        ref = self.with_reference(None)
+        (ref / "audio.wav").write_bytes(b"x")
+        rc, out, _ = self.run_suite(FAKE_DUMPS="a b")
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"Audio\s+PASS\s+audio: 1 parts")
+
+    def test_a_wrong_sound_fails_and_blocks_the_update(self):
+        ref = self.with_reference(None)
+        (ref / "audio.wav").write_bytes(b"x")
+        rc, out, calls = self.run_suite(FAKE_DUMPS="a b", FAKE_AUDIO_RC=1)
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"Audio\s+FAIL\s+work/logs/regress_r01_test_audio.txt")
         self.assertNotIn("--update", calls[0])
 
     def test_tripwire_blocks_the_update(self):

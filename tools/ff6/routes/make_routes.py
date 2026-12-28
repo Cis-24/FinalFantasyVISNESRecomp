@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Runs the route generators in this directory: r06, r10, r12 to r43 and r48 of validation/routes.
+"""Runs the route generators in this directory: r06, r10, r12 to r43, r48 and r49 of validation/routes.
 
   python tools/ff6/routes/make_routes.py [r14 r16 ...]          check: is each route what its generator writes?
   python tools/ff6/routes/make_routes.py --write [r14 r16 ...]  rewrite the routes that differ
@@ -74,8 +74,9 @@ TABLE = {
     "r42": ("r42_gen", [OUT, J("r42_keys")], "head"),
     "r43": ("r43_gen", [OUT, J("r43_keys")], "head"),
     "r48": ("r48_gen", [OUT], ""),
+    "r49": ("r49_gen", [OUT], ""),
 }
-BASED_ON = {"r12": "r04", "r48": "r10", "r14": "r13", "r15": "r13",
+BASED_ON = {"r12": "r04", "r48": "r10", "r49": "r10", "r14": "r13", "r15": "r13",
             **{r: "r14" for r in "r18 r19 r20 r24 r27 r30 r31 r33 r34 r35 r36 r37".split()}}
 
 

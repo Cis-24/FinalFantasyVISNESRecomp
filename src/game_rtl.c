@@ -38,6 +38,7 @@
 
 #include "beam_frame_driver.h"
 #include "snes/interp_bridge.h"
+#include "audio_dump.h"
 #include "spc_dump.h"
 
 /* Declared idle polls (snesrecomp/docs/IDLE_POLL.md). Performance only: the
@@ -163,6 +164,7 @@ void GameRunOneFrame(void)
 #endif
     snes_beam_frame_driver_run_frame();
     SpcDumpFrame();
+    AudioDumpFrame();
 }
 
 void GameDrawPpuFrame(void)

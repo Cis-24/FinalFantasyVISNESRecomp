@@ -11,6 +11,8 @@
 # SPC=1 also writes <tag>.spc.bin, the SPC RAM at every dump, for tools/ff6/compare_spc.py; the core must come from the
 # build_snes9x.sh of 2026-12-28 or later. The trace it is taken from (about 100 KB per frame) is deleted afterwards.
 #
+# AUDIO=1 also writes audio.wav, the output of the S-DSP, for tools/ff6/compare_audio.py.
+#
 # Needs the framework's frontend (cmake -S snesrecomp/tools/snesref -B build/snesref -G Ninja && cmake --build
 # build/snesref) and a core: CORE, default ../toolchain/cores/snes9x_debug_libretro.dll from build_snes9x.sh.
 set -u
@@ -30,6 +32,7 @@ out="$WORK/ref/$name"; log="$WORK/logs/ref_$name.log"
 rm -rf "$out"; mkdir -p "$out" "$WORK/logs"
 trace=""
 if [ "${SPC:-0}" = 1 ]; then trace="$out/apuram.jsonl"; export SNESREF_APURAM_TRACE_FILE="$trace"; fi
+[ "${AUDIO:-0}" = 1 ] && export SNESREF_WAV="$out/audio.wav"
 SNESREF_HEADLESS=1 SNESREF_WRAM_FILL=0 SNESREF_SCRIPT="$route" SNESREF_DUMP_DIR="$out" \
   timeout "$limit" build/snesref/snesref.exe "$CORE" "$ROM" > "$log" 2>&1
 rc=$?
