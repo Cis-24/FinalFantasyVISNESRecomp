@@ -1,0 +1,903 @@
+# r48: every song and every way to change it (PLAN phase 10). Entry as in r10, then one event script in WRAM ($1FF7) per
+# step, started as in r06. $1305: current song, set right before the last transfer; $E5: 0 once the script has ended.
+# What a load leaves in the SPC RAM is compared with the ROM and with snes9x by tools/ff6/compare_spc.py.
+# Written by tools/ff6/routes/r48_gen.py.
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+poke 1FF7 F000FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 00 900
+until16 00E5 == 0000 900
+wait 8
+dump song00
+poke 1FF7 F001FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 01 900
+until16 00E5 == 0000 900
+wait 8
+dump song01
+poke 1FF7 F002FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 02 900
+until16 00E5 == 0000 900
+wait 8
+dump song02
+poke 1FF7 F003FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 03 900
+until16 00E5 == 0000 900
+wait 8
+dump song03
+poke 1FF7 F004FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 04 900
+until16 00E5 == 0000 900
+wait 8
+dump song04
+poke 1FF7 F005FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 05 900
+until16 00E5 == 0000 900
+wait 8
+dump song05
+poke 1FF7 F006FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 06 900
+until16 00E5 == 0000 900
+wait 8
+dump song06
+poke 1FF7 F007FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 07 900
+until16 00E5 == 0000 900
+wait 8
+dump song07
+poke 1FF7 F008FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 08 900
+until16 00E5 == 0000 900
+wait 8
+dump song08
+poke 1FF7 F009FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 09 900
+until16 00E5 == 0000 900
+wait 8
+dump song09
+poke 1FF7 F00AFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0A 900
+until16 00E5 == 0000 900
+wait 8
+dump song0a
+poke 1FF7 F00BFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0B 900
+until16 00E5 == 0000 900
+wait 8
+dump song0b
+poke 1FF7 F00CFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0C 900
+until16 00E5 == 0000 900
+wait 8
+dump song0c
+poke 1FF7 F00DFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0D 900
+until16 00E5 == 0000 900
+wait 8
+dump song0d
+poke 1FF7 F00EFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0E 900
+until16 00E5 == 0000 900
+wait 8
+dump song0e
+poke 1FF7 F00FFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0F 900
+until16 00E5 == 0000 900
+wait 8
+dump song0f
+poke 1FF7 F010FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 10 900
+until16 00E5 == 0000 900
+wait 8
+dump song10
+poke 1FF7 F011FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 11 900
+until16 00E5 == 0000 900
+wait 8
+dump song11
+poke 1FF7 F012FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 12 900
+until16 00E5 == 0000 900
+wait 8
+dump song12
+poke 1FF7 F013FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 13 900
+until16 00E5 == 0000 900
+wait 8
+dump song13
+poke 1FF7 F014FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 14 900
+until16 00E5 == 0000 900
+wait 8
+dump song14
+poke 1FF7 F015FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 15 900
+until16 00E5 == 0000 900
+wait 8
+dump song15
+poke 1FF7 F016FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 16 900
+until16 00E5 == 0000 900
+wait 8
+dump song16
+poke 1FF7 F017FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 17 900
+until16 00E5 == 0000 900
+wait 8
+dump song17
+poke 1FF7 F018FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 18 900
+until16 00E5 == 0000 900
+wait 8
+dump song18
+poke 1FF7 F019FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 19 900
+until16 00E5 == 0000 900
+wait 8
+dump song19
+poke 1FF7 F01AFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 1A 900
+until16 00E5 == 0000 900
+wait 8
+dump song1a
+poke 1FF7 F01BFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 1B 900
+until16 00E5 == 0000 900
+wait 8
+dump song1b
+poke 1FF7 F01CFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 1C 900
+until16 00E5 == 0000 900
+wait 8
+dump song1c
+poke 1FF7 F01DFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 1D 900
+until16 00E5 == 0000 900
+wait 8
+dump song1d
+poke 1FF7 F01EFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 1E 900
+until16 00E5 == 0000 900
+wait 8
+dump song1e
+poke 1FF7 F01FFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 1F 900
+until16 00E5 == 0000 900
+wait 8
+dump song1f
+poke 1FF7 F020FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 20 900
+until16 00E5 == 0000 900
+wait 8
+dump song20
+poke 1FF7 F021FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 21 900
+until16 00E5 == 0000 900
+wait 8
+dump song21
+poke 1FF7 F022FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 22 900
+until16 00E5 == 0000 900
+wait 8
+dump song22
+poke 1FF7 F023FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 23 900
+until16 00E5 == 0000 900
+wait 8
+dump song23
+poke 1FF7 F024FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 24 900
+until16 00E5 == 0000 900
+wait 8
+dump song24
+poke 1FF7 F025FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 25 900
+until16 00E5 == 0000 900
+wait 8
+dump song25
+poke 1FF7 F026FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 26 900
+until16 00E5 == 0000 900
+wait 8
+dump song26
+poke 1FF7 F027FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 27 900
+until16 00E5 == 0000 900
+wait 8
+dump song27
+poke 1FF7 F028FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 28 900
+until16 00E5 == 0000 900
+wait 8
+dump song28
+poke 1FF7 F029FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 29 900
+until16 00E5 == 0000 900
+wait 8
+dump song29
+poke 1FF7 F02AFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 2A 900
+until16 00E5 == 0000 900
+wait 8
+dump song2a
+poke 1FF7 F02BFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 2B 900
+until16 00E5 == 0000 900
+wait 8
+dump song2b
+poke 1FF7 F02CFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 2C 900
+until16 00E5 == 0000 900
+wait 8
+dump song2c
+poke 1FF7 F02DFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 2D 900
+until16 00E5 == 0000 900
+wait 8
+dump song2d
+poke 1FF7 F02EFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 2E 900
+until16 00E5 == 0000 900
+wait 8
+dump song2e
+poke 1FF7 F02FFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 2F 900
+until16 00E5 == 0000 900
+wait 8
+dump song2f
+poke 1FF7 F030FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 30 900
+until16 00E5 == 0000 900
+wait 8
+dump song30
+poke 1FF7 F031FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 31 900
+until16 00E5 == 0000 900
+wait 8
+dump song31
+poke 1FF7 F032FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 32 900
+until16 00E5 == 0000 900
+wait 8
+dump song32
+poke 1FF7 F033FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 33 900
+until16 00E5 == 0000 900
+wait 8
+dump song33
+poke 1FF7 F034FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 34 900
+until16 00E5 == 0000 900
+wait 8
+dump song34
+poke 1FF7 F035FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 35 900
+until16 00E5 == 0000 900
+wait 8
+dump song35
+poke 1FF7 F036FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 36 900
+until16 00E5 == 0000 900
+wait 8
+dump song36
+poke 1FF7 F037FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 37 900
+until16 00E5 == 0000 900
+wait 8
+dump song37
+poke 1FF7 F038FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 38 900
+until16 00E5 == 0000 900
+wait 8
+dump song38
+poke 1FF7 F039FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 39 900
+until16 00E5 == 0000 900
+wait 8
+dump song39
+poke 1FF7 F03AFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 3A 900
+until16 00E5 == 0000 900
+wait 8
+dump song3a
+poke 1FF7 F03BFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 3B 900
+until16 00E5 == 0000 900
+wait 8
+dump song3b
+poke 1FF7 F03CFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 3C 900
+until16 00E5 == 0000 900
+wait 8
+dump song3c
+poke 1FF7 F03DFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 3D 900
+until16 00E5 == 0000 900
+wait 8
+dump song3d
+poke 1FF7 F03EFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 3E 900
+until16 00E5 == 0000 900
+wait 8
+dump song3e
+poke 1FF7 F03FFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 3F 900
+until16 00E5 == 0000 900
+wait 8
+dump song3f
+poke 1FF7 F040FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 40 900
+until16 00E5 == 0000 900
+wait 8
+dump song40
+poke 1FF7 F041FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 41 900
+until16 00E5 == 0000 900
+wait 8
+dump song41
+poke 1FF7 F042FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 42 900
+until16 00E5 == 0000 900
+wait 8
+dump song42
+poke 1FF7 F043FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 43 900
+until16 00E5 == 0000 900
+wait 8
+dump song43
+poke 1FF7 F044FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 44 900
+until16 00E5 == 0000 900
+wait 8
+dump song44
+poke 1FF7 F045FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 45 900
+until16 00E5 == 0000 900
+wait 8
+dump song45
+poke 1FF7 F046FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 46 900
+until16 00E5 == 0000 900
+wait 8
+dump song46
+poke 1FF7 F047FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 47 900
+until16 00E5 == 0000 900
+wait 8
+dump song47
+poke 1FF7 F048FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 48 900
+until16 00E5 == 0000 900
+wait 8
+dump song48
+poke 1FF7 F049FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 49 900
+until16 00E5 == 0000 900
+wait 8
+dump song49
+poke 1FF7 F04AFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 4A 900
+until16 00E5 == 0000 900
+wait 8
+dump song4a
+poke 1FF7 F04BFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 4B 900
+until16 00E5 == 0000 900
+wait 8
+dump song4b
+poke 1FF7 F04CFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 4C 900
+until16 00E5 == 0000 900
+wait 8
+dump song4c
+poke 1FF7 F04DFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 4D 900
+until16 00E5 == 0000 900
+wait 8
+dump song4d
+poke 1FF7 F04EFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 4E 900
+until16 00E5 == 0000 900
+wait 8
+dump song4e
+poke 1FF7 F04FFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 4F 900
+until16 00E5 == 0000 900
+wait 8
+dump song4f
+poke 1FF7 F050FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 50 900
+until16 00E5 == 0000 900
+wait 8
+dump song50
+poke 1FF7 F051FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 51 900
+until16 00E5 == 0000 900
+wait 8
+dump song51
+poke 1FF7 F052FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 52 900
+until16 00E5 == 0000 900
+wait 8
+dump song52
+poke 1FF7 F053FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 53 900
+until16 00E5 == 0000 900
+wait 8
+dump song53
+poke 1FF7 F054FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 54 900
+until16 00E5 == 0000 900
+wait 8
+dump song54
+poke 1FF7 F006FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 06 900
+until16 00E5 == 0000 900
+wait 8
+dump sfxptrs
+poke 1FF7 F024FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 24 900
+until16 00E5 == 0000 900
+wait 8
+dump pause
+poke 1FF7 F006FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 06 900
+until16 00E5 == 0000 900
+wait 8
+dump resume
+poke 1FF7 F08DFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0D 900
+until16 00E5 == 0000 900
+wait 8
+dump alt
+poke 1FF7 F10E20FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0E 900
+until16 00E5 == 0000 900
+wait 8
+dump fadein
+poke 1FF7 F220FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0E 900
+until16 00E5 == 0000 900
+wait 8
+dump fadeout
+poke 1FF7 F320FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0D 900
+until16 00E5 == 0000 900
+wait 8
+dump previous
+poke 1FF7 F6F10000FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == FF 900
+until16 00E5 == 0000 900
+wait 8
+dump stop
+poke 1FF7 F001FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 01 900
+until16 00E5 == 0000 900
+wait 8
+dump afterstop
+poke 1FF7 F63A0000FE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0A 900
+until16 00E5 == 0000 900
+wait 8
+dump quick
+poke 1FF7 F6FC0300F00BFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0B 900
+until16 00E5 == 0000 900
+wait 8
+dump echo3
+poke 1FF7 F6FC0500F00CFE
+poke 05F4 F71F7E
+poke 0594 0000CA
+poke 05C7 01
+poke 00E5 F71F7E0300
+until 1305 == 0C 900
+until16 00E5 == 0000 900
+wait 8
+dump echo5
+quit

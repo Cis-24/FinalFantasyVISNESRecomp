@@ -4,6 +4,12 @@ Every change to `validation/expected/*.toml` (events, dump hashes) needs a justi
 entry here (PLAN 5.3). The expectations are written with
 `bash tools/ff6/regress.sh --quick --update` and checked without `--update`.
 
+## 2026-12-28: New route r48_songs, expectation `r48_songs.toml` added, existing expectations unchanged
+- `validation/routes/r48_songs.txt` (phase 10): all 85 songs and 12 other song changes, 97 dumps; snes9x reference `work/ref/r48` with SPC images.
+- `validation/reference.toml`: CGRAM and OAM compared at 96 dumps; `echo5` differs in CGRAM (palette animation). WRAM, VRAM and picture follow the frame counters, which the RDNMI wait after a song command sets apart.
+- New suite row `SPC RAM` (`compare_spc.py`) in every route: 828 transfers in 47 routes, 0 findings.
+- Check run without `--update` on this build, 47 routes 8 at a time: 3165 PASS, 0 FAIL, 17 SKIP, 0 ROM misses and 0 tripwires in all 47 routes. Tool tests: 259 OK.
+
 ## 2026-12-28: Mode 7 lines compared, expectations unchanged
 - `compare_ppuw.py` compares the registers in effect on every Mode 7 line of the reference, CPU and HDMA writes together, without slack. All 837 reference dumps with a write stream pass, 82 of them have Mode 7 lines (14970). No mask added.
 - Check run without `--update`: 9 routes (r01, r03, r04, r05, r07, r08, r45, r46, r47), 618 PASS, 0 FAIL. Tool tests: 244 OK.

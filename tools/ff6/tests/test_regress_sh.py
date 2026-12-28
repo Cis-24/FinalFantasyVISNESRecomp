@@ -19,6 +19,7 @@ GAME = """#!/usr/bin/env bash
 [ "${FAKE_SCRIPT_MSG:-0}" = 1 ] && echo "script: unknown command 'pres'"
 echo "script: loaded 1 entries from 'route.txt'"
 echo ran >> "$FAKE_CALLS.game"
+: > "$FF6_SPC_DUMP_DIR/told"
 for t in ${FAKE_DUMPS:-}; do printf x > "$SNESRECOMP_DUMP_DIR/$t.wram.bin"; done
 if [ "${FAKE_CAPTURE:-1}" = 1 ]; then
   mkdir -p "$SNESRECOMP_COVERAGE_DIR/finalfantasyvi"
@@ -36,6 +37,13 @@ with open(os.environ["FAKE_CALLS"], "a") as f:
 print(f"{sys.argv[1]:<16} Events           PASS")
 """
 
+# compare_spc.py: the run directory must have a place for the images, and the game must be told.
+SPC = """import os, sys
+with open(os.environ["FAKE_CALLS"] + ".spc", "a") as f:
+    f.write(" ".join(sys.argv[1:2] + sys.argv[3:]) + "\\n")
+print("spc: 1 transfers" if os.path.exists(os.path.join(sys.argv[2], "spc", "told")) else "no image")
+sys.exit(int(os.environ.get("FAKE_SPC_RC", "0")))
+"""
 # compare_dumps.py and compare_ppuw.py: record the call, pass.
 COMPARE = """import os, sys
 with open(os.environ["FAKE_CALLS"] + ".cmp", "a") as f:
@@ -80,6 +88,7 @@ class RegressShTest(unittest.TestCase):
         shutil.copy(TOOLS / "route_check.py", self.gr / "tools" / "ff6" / "route_check.py")
         (self.gr / "tools" / "ff6" / "miss_report.py").write_text(MISS)
         (self.gr / "tools" / "ff6" / "regress_check.py").write_text(CHECK)
+        (self.gr / "tools" / "ff6" / "compare_spc.py").write_text(SPC)
         game = self.gr / "build" / "FinalFantasyViSNESRecomp.exe"
         game.write_text(GAME, newline="\n")
         game.chmod(0o755)
@@ -169,6 +178,24 @@ class RegressShTest(unittest.TestCase):
         rc, out, calls = self.run_suite(FAKE_CAPTURE=0)
         self.assertEqual(rc, 1, out)
         self.assertRegex(out, r"Miss report\s+FAIL\s+no coverage capture")
+        self.assertNotIn("--update", calls[0])
+
+    def test_the_spc_images_are_checked(self):
+        rc, out, _ = self.run_suite()
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"SPC RAM\s+PASS\s+spc: 1 transfers")
+        self.assertEqual(Path(str(self.calls) + ".spc").read_text(), "check\n")
+
+    def test_reference_images_are_used_when_there_are_any(self):
+        ref = self.with_reference(None)
+        (ref / "a.spc.bin").write_bytes(b"x")
+        self.run_suite(FAKE_DUMPS="a b")
+        self.assertRegex(Path(str(self.calls) + ".spc").read_text(), r"^check --ref \S+/ref/r01\n$")
+
+    def test_a_wrong_spc_image_fails_and_blocks_the_update(self):
+        rc, out, calls = self.run_suite(FAKE_SPC_RC=1)
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"SPC RAM\s+FAIL\s+work/logs/regress_r01_test_spc.txt")
         self.assertNotIn("--update", calls[0])
 
     def test_tripwire_blocks_the_update(self):

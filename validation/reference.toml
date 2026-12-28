@@ -632,3 +632,27 @@ follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classe
 21 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
 there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 21 of \
 the 21."""
+
+[routes.r48_songs]
+kinds = ["cgram", "oam"]
+tags = [
+    "song00", "song01", "song02", "song03", "song04", "song05", "song06", "song07", "song08",
+    "song09", "song0a", "song0b", "song0c", "song0d", "song0e", "song0f", "song10", "song11",
+    "song12", "song13", "song14", "song15", "song16", "song17", "song18", "song19", "song1a",
+    "song1b", "song1c", "song1d", "song1e", "song1f", "song20", "song21", "song22", "song23",
+    "song24", "song25", "song26", "song27", "song28", "song29", "song2a", "song2b", "song2c",
+    "song2d", "song2e", "song2f", "song30", "song31", "song32", "song33", "song34", "song35",
+    "song36", "song37", "song38", "song39", "song3a", "song3b", "song3c", "song3d", "song3e",
+    "song3f", "song40", "song41", "song42", "song43", "song44", "song45", "song46", "song47",
+    "song48", "song49", "song4a", "song4b", "song4c", "song4d", "song4e", "song4f", "song50",
+    "song51", "song52", "song53", "song54", "sfxptrs", "pause", "resume", "alt", "fadein",
+    "fadeout", "previous", "stop", "afterstop", "quick", "echo3",
+]
+ppuw = []
+reason = """The route checks the sound program: compare_spc.py compares the sound tables in WRAM and the instrument \
+tables of the SPC RAM with the reference at all 97 dumps. After every song the event engine waits in `lda hRDNMI / bpl`, \
+which ends after another number of fields on the two sides (docs/STATUS.md, "SPC upload and song change (12-28)"), so the \
+water, tile and frame counters stand elsewhere: WRAM differs at every dump, VRAM and picture at most. Palette and \
+sprites do not depend on them."""
+[routes.r48_songs.skip]
+echo5 = "differs: cgram"

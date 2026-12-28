@@ -7,7 +7,8 @@
 # throttle (validation/regress.ini), tripwire search in the log, script events and dump hashes
 # against validation/expected/<route>.toml (tools/ff6/regress_check.py), comparison with
 # the reference dumps <work>/ref/<rNN> (compare_dumps.py, PPU writes: compare_ppuw.py; only where
-# present; which dumps and kinds: validation/reference.toml, tools/ff6/ref_scope.py), miss report.
+# present; which dumps and kinds: validation/reference.toml, tools/ff6/ref_scope.py), miss report,
+# SPC RAM after every transfer of the sound program against the ROM (compare_spc.py).
 # Before each run tools/ff6/route_check.py checks the route script against the rules of the host
 # and the reference oracle; a route with a bad line fails and is not run.
 # Output: PASS/FAIL table. Logs: <work>/logs/regress_*, dumps: <work>/regress/<rNN> (replaced by each run).
@@ -20,7 +21,7 @@
 #   --no-regen  do not generate src/gen again
 #   --no-build  do not build
 #   --update    rewrite the expectations (needs an entry in validation/CHANGELOG.md);
-#               only for routes whose tripwire and miss rows passed, the others are compared
+#               only for routes whose tripwire, miss and SPC rows passed, the others are compared
 set -uo pipefail
 
 GR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -98,7 +99,7 @@ fi
 for r in "${ROUTES[@]}"; do
   [ $PRE = 0 ] || break
   short=${r%%_*}; R="$RUNS/$short"; LOG="$LOGS/regress_$r.log"; MISS="$LOGS/regress_${r}_miss.txt"
-  rm -rf "$R"; mkdir -p "$R"
+  rm -rf "$R"; mkdir -p "$R/spc"
   # The host skips a bad script line, often without a message, and the run stays green while
   # the route does less than it says (issue #25). Such a route is not run at all.
   if python tools/ff6/route_check.py "validation/routes/$r.txt" > "$LOGS/regress_${r}_route.txt" 2>&1; then
@@ -110,7 +111,7 @@ for r in "${ROUTES[@]}"; do
   # cwd = run directory: saves/save.srm is relative to the cwd. So every route starts with an
   # empty SRAM; a new game writes into it and would otherwise change the next route.
   ( cd "$R" && SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy SNESRECOMP_DUMP_DIR="$R" \
-    SNESRECOMP_COVERAGE_DIR="$R" SNESRECOMP_TIER2_CAPTURE=1 \
+    SNESRECOMP_COVERAGE_DIR="$R" SNESRECOMP_TIER2_CAPTURE=1 FF6_SPC_DUMP_DIR="$R/spc" \
     timeout 600 "$GR/$EXE" --no-launcher --rom "$SNESRECOMP_ROM" --config "$CFG" \
       --script "$GR/validation/routes/$r.txt" ) > "$LOG" 2>&1
   rc=$?
@@ -120,7 +121,7 @@ for r in "${ROUTES[@]}"; do
   else
     row "$r" Run FAIL "rc=$rc, Log work/logs/regress_$r.log"; continue
   fi
-  # ok: the tool tests and the tripwire and miss rows of this route passed. Only then may --update
+  # ok: the tool tests and the tripwire, miss and SPC rows of this route passed. Only then may --update
   # rewrite its expectation; a red run must not leave new hashes behind that look like a normal update.
   ok=$TESTS_OK
   # dispatch-oob: a dispatch value missing from a generated switch (always on,
@@ -146,10 +147,19 @@ for r in "${ROUTES[@]}"; do
     row "$r" "Miss report" FAIL "no coverage capture written by the run"; ok=0
   fi
 
+  # Every route starts with InitSound, so every run has transfers. The reference part only where
+  # tools/ff6/reference/run_route.sh wrote SPC images (SPC=1).
+  spcref=(); compgen -G "$WORK/ref/$short/*.spc.bin" > /dev/null && spcref=(--ref "$WORK/ref/$short")
+  if python tools/ff6/compare_spc.py check "$R" "${spcref[@]}" > "$LOGS/regress_${r}_spc.txt" 2>&1; then
+    row "$r" "SPC RAM" PASS "$(tail -1 "$LOGS/regress_${r}_spc.txt" | tr -d '\r')"
+  else
+    row "$r" "SPC RAM" FAIL "work/logs/regress_${r}_spc.txt"; ok=0
+  fi
+
   upd=()
   if [ ${#UPDATE[@]} -gt 0 ]; then
     if [ $ok = 1 ]; then upd=("${UPDATE[@]}")
-    else row "$r" Expectation SKIP "not rewritten: tool tests, tripwire or miss row failed, compared instead"; fi
+    else row "$r" Expectation SKIP "not rewritten: tool tests, tripwire, miss or SPC row failed, compared instead"; fi
   fi
   python tools/ff6/regress_check.py "$r" "$R" "$LOG" "$R/miss_counts.json" "${upd[@]}" > "$LOGS/regress_${r}_check.txt"
   crc=$?

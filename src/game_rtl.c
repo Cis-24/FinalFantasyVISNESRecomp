@@ -38,6 +38,7 @@
 
 #include "beam_frame_driver.h"
 #include "snes/interp_bridge.h"
+#include "spc_dump.h"
 
 /* Declared idle polls (snesrecomp/docs/IDLE_POLL.md). Performance only: the
  * bridge replays the wait with the cycles it measured, and refuses whenever a
@@ -161,6 +162,7 @@ void GameRunOneFrame(void)
     CosimPortLogFrame();
 #endif
     snes_beam_frame_driver_run_frame();
+    SpcDumpFrame();
 }
 
 void GameDrawPpuFrame(void)

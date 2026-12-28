@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Builds the reference core: snes9x with the framework's debug exports (CGRAM, OAM, PPU writes, registers).
+# Builds the reference core: snes9x with the framework's debug exports (CGRAM, OAM, PPU writes, registers)
+# and the SPC RAM and DSP registers for the frontend's audio traces.
 # MSYS2 MINGW64, cwd = this repository:
 #
 #   bash tools/ff6/reference/build_snes9x.sh [--check]     --check: apply the patch only, do not build
@@ -31,9 +32,14 @@ if [ ! -f "$OUT/.patched" ]; then
   sed -i '0,/^#include "apu\/apu.h"$/s||&\n#include "libretro/snesref_debug.h"|' dma.cpp
   sed -i 's|^\(\s*\)\$(CORE_DIR)/libretro/libretro.cpp\s*$|\1$(CORE_DIR)/libretro/libretro.cpp \\\n\1$(CORE_DIR)/libretro/snesref_debug.cpp|' libretro/Makefile.common
   sed -i 's|SHARED := -shared -static-libgcc -static-libstdc++ -s -Wl,--version-script=link.T|SHARED := -shared -static -static-libgcc -static-libstdc++ -s -Wl,--version-script=link.T|' libretro/Makefile
+  # The SPC RAM (memory id 0x100) and the DSP registers as the SPC reads them (0x101): the frontend's SNESREF_APURAM_TRACE_FILE
+  # and SNESREF_DSPREG_TRACE_FILE ask for these ids, which upstream does not know.
+  sed -i -e '/^void\* retro_get_memory_data(unsigned type)/{n;s|{|{\n    if (type == 0x100) return SNES::smp.apuram;\n    if (type == 0x101) { static uint8 r[0x80]; for (int i = 0; i < 0x80; i++) r[i] = SNES::dsp.read(i); return r; }|}' \
+         -e '/^size_t retro_get_memory_size(unsigned type)/{n;s|{|{\n    if (type == 0x100) return 0x10000;\n    if (type == 0x101) return 0x80;|}' libretro/libretro.cpp
   for p in "snesref_debug.h libretro/libretro.cpp" "snesref_debug.h ppu.cpp" "snesref_debug.h dma.cpp" \
            "snesref_debug.cpp libretro/Makefile.common" "SNESREF_PPUW ppu.cpp" "SNESREF_PPUW dma.cpp" \
            "snesref_on_retro_run libretro/libretro.cpp" "snesref_hdma_init_snapshot dma.cpp" \
+           "SNES::smp.apuram libretro/libretro.cpp" "return.0x80; libretro/libretro.cpp" \
            "snesref_dbg libretro/link.T" "shared.-static.-static-libgcc libretro/Makefile"; do
     grep -q -- "${p%% *}" "${p#* }" || { echo "build_snes9x.sh: the patch is incomplete: no ${p%% *} in ${p#* }" >&2; exit 3; }
   done

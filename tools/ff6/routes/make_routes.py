@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Runs the route generators in this directory: r06, r10 and r12 to r43 of validation/routes.
+"""Runs the route generators in this directory: r06, r10, r12 to r43 and r48 of validation/routes.
 
   python tools/ff6/routes/make_routes.py [r14 r16 ...]          check: is each route what its generator writes?
   python tools/ff6/routes/make_routes.py --write [r14 r16 ...]  rewrite the routes that differ
 
 Without names all generated routes. Exit 0: all equal (or rewritten), 1: a route differs or a
-generator failed. r01 to r05, r11 and r44 were written by hand and have no generator.
+generator failed. r01 to r05, r07, r08, r11 and r44 to r47 were written by hand and have no generator.
 
 To change a route, change its generator or its inputs here (rNN_header.txt, rNN_battles.json,
 rNN_keys.json, battle_setup.txt, r06_prefix.txt) and run --write; a command that changes needs
@@ -73,8 +73,9 @@ TABLE = {
     "r41": ("r41_gen", [OUT, J("r41_keys")], "head rom"),
     "r42": ("r42_gen", [OUT, J("r42_keys")], "head"),
     "r43": ("r43_gen", [OUT, J("r43_keys")], "head"),
+    "r48": ("r48_gen", [OUT], ""),
 }
-BASED_ON = {"r12": "r04", "r14": "r13", "r15": "r13",
+BASED_ON = {"r12": "r04", "r48": "r10", "r14": "r13", "r15": "r13",
             **{r: "r14" for r in "r18 r19 r20 r24 r27 r30 r31 r33 r34 r35 r36 r37".split()}}
 
 
