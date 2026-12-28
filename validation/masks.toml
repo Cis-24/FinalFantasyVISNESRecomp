@@ -1758,3 +1758,185 @@ last   = 39
 reason = """The HDMA table of $211D starts at $05E4 on the vehicles, so line 39 reads the beam gauge $0630 (see its mask). Not visible: mode 7 only starts at line 79."""
 routes = ["r08"]
 tags   = ["air_again", "wor_air", "wor_turn", "wor_after", "choco_start", "choco_forest", "choco_left", "choco_coast", "choco_right", "choco_nomap", "tower_script"]
+
+# r45 to r47: event commands of the world map, mode 7 scenes, magitek train. VRAM, CGRAM and OAM are equal at every dump.
+
+[[mask]]
+file   = "wram"
+start  = 0x0630
+end    = 0x0632
+reason = """Beam gauge of the field's main loop (field/reset.asm:155-168), frozen since the last field frame; no code reads it for a decision."""
+routes = ["r45"]
+tags   = ["crash_smoke"]
+
+[[mask]]
+file   = "wram"
+start  = 0x0630
+end    = 0x0632
+reason = """Beam gauge of the field's main loop (field/reset.asm:155-168), frozen since the last field frame; no code reads it for a decision."""
+routes = ["r46"]
+tags   = ["trench_a", "trench_b", "trench_battle", "trench_after", "esper_terra", "veh_cmds", "pigeon", "vector_a", "vector_b", "vector_c"]
+
+[[mask]]
+file   = "wram"
+start  = 0x0630
+end    = 0x0632
+reason = """Beam gauge of the field's main loop (field/reset.asm:155-168), frozen since the last field frame; no code reads it for a decision."""
+routes = ["r47"]
+tags   = ["ride_start", "ride1", "ride2", "ride_end"]
+
+[[mask]]
+file   = "wram"
+start  = 0xF230
+end    = 0xF232
+reason = """Copy of the beam gauge $0630-$0632: PushMode7Vars (world/init.asm) saves $0520-$0BFF to $7E:F120."""
+routes = ["r45"]
+tags   = ["cmd_nomap", "cmd_moved", "cmd_ship", "figaro_down", "figaro_up", "crash_smoke", "crash_dive", "crash_land", "crash_fall"]
+
+[[mask]]
+file   = "wram"
+start  = 0xF230
+end    = 0xF232
+reason = """Copy of the beam gauge $0630-$0632: PushMode7Vars (world/init.asm) saves $0520-$0BFF to $7E:F120."""
+routes = ["r46"]
+tags   = ["trench_a", "trench_b", "trench_battle", "trench_after", "esper_terra", "veh_cmds", "pigeon", "vector_a", "vector_b", "vector_c", "judge1_a", "judge1_b", "judge2_a", "judge2_b", "falcon_rise", "falcon_ice", "falcon_air", "ruin_a", "ruin_b", "ruin_c"]
+
+[[mask]]
+file   = "wram"
+start  = 0xF230
+end    = 0xF232
+reason = """Copy of the beam gauge $0630-$0632: PushMode7Vars (world/init.asm) saves $0520-$0BFF to $7E:F120."""
+routes = ["r47"]
+tags   = ["ride_start", "ride1", "ride2", "ride_end", "jet_a", "jet_b"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15EF
+end    = 0x15EF
+reason = """Low byte of the PC in the frame of the last NMI (S = $15F1). It shows which of the two instructions of WorldMain's wait loop (EE049A lda $24, EE049C beq) the NMI interrupted."""
+routes = ["r45"]
+tags   = ["cmd_nomap", "cmd_ship"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15EE
+end    = 0x15F1
+reason = """Dead CPU stack directly below S = $15F1, as in r08: the reference holds the frame of an NMI taken in VehicleMain's wait loop (EE0238, EE023B), the recomp the return address of the last call. $15F2-$15FF is equal and stays checked."""
+routes = ["r45"]
+tags   = ["crash_smoke"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15EE
+end    = 0x15F1
+reason = """Dead CPU stack directly below S = $15F1, as in r08: the reference holds the frame of an NMI taken in VehicleMain's wait loop (EE0238, EE023B), the recomp the return address of the last call. $15F2-$15FF is equal and stays checked."""
+routes = ["r46"]
+tags   = ["trench_after", "esper_terra"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15CA
+end    = 0x15CD
+reason = """Dead CPU stack of the battle: residue of calls below the main loop's frame. The bytes above are equal and stay checked."""
+routes = ["r46"]
+tags   = ["trench_battle"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15DB
+end    = 0x15E8
+reason = """Dead CPU stack below the scene's main loop. The dumps fall just before or just after an NMI that is taken in the wait loop (lda $24, beq), or into another call: one side still holds the NMI's frame, the other the residue of the last call. The bytes above are equal and stay checked."""
+routes = ["r46"]
+tags   = ["vector_a", "vector_b", "vector_c", "judge1_b", "falcon_ice", "falcon_air"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15F3
+end    = 0x15F6
+reason = """Dead CPU stack below the scene's main loop. The dumps fall just before or just after an NMI that is taken in the wait loop (lda $24, beq), or into another call: one side still holds the NMI's frame, the other the residue of the last call. The bytes above are equal and stay checked."""
+routes = ["r47"]
+tags   = ["jet_a"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15EE
+end    = 0x15EE
+reason = """Low byte of the PC in the frame of the last NMI: the ride draws its picture over several frames, and the NMI interrupts UpdateTrainGfx (EE9F14, world/train_update.asm) a few instructions apart."""
+routes = ["r47"]
+tags   = ["ride_start", "ride1", "ride2"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15FB
+end    = 0x15FB
+reason = """Low byte of the PC in the frame of the last NMI on the field. It shows which of the two instructions of the wait loop (C00566, C00568) the NMI interrupted."""
+routes = ["r47"]
+tags   = ["ride_end"]
+
+[[mask]]
+file   = "wram"
+start  = 0x021E
+end    = 0x021E
+reason = """Frames of the game time: they count on through the loading and the battles, which differ by single frames."""
+routes = ["r47"]
+tags   = ["ride_start", "ride2"]
+
+[[mask]]
+file   = "wram"
+start  = 0x1C264
+end    = 0x1C266
+reason = """Picture buffer of the ride in $7F, which UpdateTrainGfx (EE9F14) is filling at this moment: the reference is a few pixels ahead. The finished picture in VRAM is equal."""
+routes = ["r47"]
+tags   = ["ride2"]
+
+[[mask]]
+file   = "wram"
+start  = 0x1CB66
+end    = 0x1CB66
+reason = """Picture buffer of the ride in $7F, which UpdateTrainGfx (EE9F14) is filling at this moment: the reference is one pixel ahead. The finished picture in VRAM is equal."""
+routes = ["r47"]
+tags   = ["ride1"]
+
+[[mask]]
+file   = "fb"
+rect   = [0, 78, 255, 78]
+reason = """VectorApproachIRQ (world/interrupt.asm) writes $2105 and $2130 in the H-blank of line 78 and $2131 = $A3 at the start of line 79 (dot 5). snes9x draws the whole line with the new value, the recomp uses it from the next line on, as at the chocobo's splits in r08: the framework replays CPU writes by whole lines (beam_frame_driver.c, ppu_rasterApplyLine(line - 1)). Every other line is equal."""
+routes = ["r46"]
+tags   = ["vector_a", "vector_b", "vector_c"]
+
+[[fb_green]]
+reason = """The minimap sprites are added to the map with half addition (CGADSUB $63), as in r07: snes9x has 6 bits of green, so for an odd sum the reference is one step higher. Not a bug of the recomp."""
+routes = ["r45"]
+tags   = ["cmd_moved", "cmd_ship", "figaro_down"]
+
+[[ppuw]]
+reg    = [0x211D]
+first  = 10
+last   = 10
+reason = """The HDMA table of $211D runs across the beam gauge $0630 (see its mask), as in r08; the height of the horizon decides on which line. Not visible: mode 7 starts further down."""
+routes = ["r45"]
+tags   = ["crash_smoke"]
+
+[[ppuw]]
+reg    = [0x211D]
+first  = 25
+last   = 25
+reason = """The HDMA table of $211D runs across the beam gauge $0630 (see its mask), as in r08; the height of the horizon decides on which line. Not visible: mode 7 starts further down."""
+routes = ["r46"]
+tags   = ["esper_terra"]
+
+[[ppuw]]
+reg    = [0x211D]
+first  = 37
+last   = 37
+reason = """The HDMA table of $211D runs across the beam gauge $0630 (see its mask), as in r08; the height of the horizon decides on which line. Not visible: mode 7 starts further down."""
+routes = ["r46"]
+tags   = ["trench_after"]
+
+[[ppuw]]
+reg    = [0x211D]
+first  = 39
+last   = 39
+reason = """The HDMA table of $211D runs across the beam gauge $0630 (see its mask), as in r08; the height of the horizon decides on which line. Not visible: mode 7 starts further down."""
+routes = ["r46"]
+tags   = ["trench_a", "trench_b", "veh_cmds", "pigeon", "vector_a", "vector_b", "vector_c"]

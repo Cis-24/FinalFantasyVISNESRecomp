@@ -278,11 +278,11 @@ events = [
 ]
 
 [miss]  # only reported, not decisive
-discoveries = 266
+discoveries = 265
 rom = 0
-allowlist = 5
+allowlist = 4
 wram = 261
-interpreted = 99993415
+interpreted = 99993408
 
 [dump.s_eqd1_0]
 wram = "54451a859e2ca712059badce9998aab3457b4f461c931484071874f50465043e"

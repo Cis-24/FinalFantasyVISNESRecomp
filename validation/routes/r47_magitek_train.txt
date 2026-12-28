@@ -1,0 +1,187 @@
+# r47: the magitek train ride (PLAN phase 9, TrainCmdTbl) with its three kinds of battle, and the ending's flight of the
+# Falcon (EndingAirshipScene2), both started by the field's event commands.
+# $1501 == $A94D: TrainNMI is installed, the ride runs. $34 is its script pointer, 5 bytes per command.
+# Entry as in r08. Keys: $19 leaving the module ($FF), $23 screen brightness, $EA-$EC script, $ED offset in it, $EF count
+# of the running command, $F0 command, $7E:B850 water animation counter.
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+# Set $45/$46 equal on both sides, see r10.
+# Same phase of the field animation, whose counters stand still while the world module runs
+until 106A == 21 60
+poke 10D1 0000
+poke 10E7 00
+poke 10E9 00
+poke 0045 000000
+# Game time: it counts every frame, and the battle takes its random numbers from it (battle/init.asm)
+poke 021B 00000000
+# Event command $AE (cutscene TRAIN, event_main.asm:96657). Battles: monsters dead by poke, then A through the messages.
+# After the second one the ride goes on at offset $A0, just before the boss
+poke 00E5 AC80CC
+until16 1501 == A94D 900
+until 0023 == 0F 900
+wait 40
+dump ride_start
+poke 021B 00000000
+until 7BCB == 00 6000
+until 7BC2 == 05 3000
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+poke 3EEC 800080008000800080008000
+press a 2
+wait 60
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+poke 3EEC 800080008000800080008000
+press a 2
+wait 60
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+poke 3EEC 800080008000800080008000
+press a 2
+wait 60
+until 3A77 == 00 2000
+wait 100
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == A94D 600
+until 0034 == 23 900
+until 0036 == 10 200
+dump ride1
+poke 021B 00000000
+until 7BCB == 00 6000
+until 7BC2 == 05 3000
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+poke 3EEC 800080008000800080008000
+press a 2
+wait 60
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+poke 3EEC 800080008000800080008000
+press a 2
+wait 60
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+poke 3EEC 800080008000800080008000
+press a 2
+wait 60
+until 3A77 == 00 2000
+wait 100
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == A94D 600
+until 0034 == 41 900
+until 0036 == 10 200
+dump ride2
+poke 021B 00000000
+poke 0034 A000
+until 7BCB == 00 6000
+until 7BC2 == 05 3000
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+poke 3EEC 800080008000800080008000
+press a 2
+wait 60
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+poke 3EEC 800080008000800080008000
+press a 2
+wait 60
+poke 3BF4 0F270F270F27
+poke 3EE4 0000000000000000
+poke 3EEC 800080008000800080008000
+press a 2
+wait 60
+until 3A77 == 00 2000
+wait 100
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+press a 2
+wait 40
+until16 1501 == A94D 600
+until 0022 == 00 3000
+until16 1501 != A94D 3000
+wait 200
+dump ride_end
+# Event command $BF (cutscene FALCON, 8409)
+poke 00E5 E936CA
+until 0023 == 00 900
+until 0023 == 0F 900
+wait 60
+dump jet_a
+wait 120
+dump jet_b
+quit

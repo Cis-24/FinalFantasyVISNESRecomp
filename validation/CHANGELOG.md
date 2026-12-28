@@ -4,6 +4,13 @@ Every change to `validation/expected/*.toml` (events, dump hashes) needs a justi
 entry here (PLAN 5.3). The expectations are written with
 `bash tools/ff6/regress.sh --quick --update` and checked without `--update`.
 
+## 2026-12-28: New routes r45 to r47 (world module), expectations added, `[miss]` counts of the 43 older routes rewritten
+- `validation/routes/r45_world_commands.txt`, `r46_world_scenes.txt`, `r47_magitek_train.txt` (phase 9): event commands on foot, serpent trench and mode 7 scenes, magitek train; 35 dumps; snes9x references `work/ref/r45` to `r47`.
+- Masks in `validation/masks.toml`, all for these routes only: WRAM (beam gauge and copy, PC of the last NMI, dead stack, game time, picture buffer of the ride), picture row 78 at Vector (the framework replays CPU writes by whole lines), `[[fb_green]]` for the minimap and `[[ppuw]]` for `$211D` on the line of the beam gauge. No existing entry changed.
+- 43 entries for `WorldCmdTbl` and 15 for "The End" (`src/gen` `eb713d8612c53fac`). The other routes give the same events and hashes.
+- `validation/miss_allowlist.toml`: entry for `LoadMap` (C0BEBC M1X0) removed, the routine is native now. All 43 older routes have one tolerated miss and one discovery less and up to a few dozen interpreted instructions less; only these three counts changed in their expectations.
+- Check run without `--update` on this build, before the counts were rewritten (43 rows INFO), 46 routes 8 at a time: 2876 PASS, 0 FAIL, 16 SKIP, 0 ROM misses and 0 tripwires in all 46 routes. Tool tests: 235 OK. After the rewrite: quick suite 375 PASS, 0 FAIL, counts of all 46 routes equal.
+
 ## 2026-12-26: New route r08_airship, expectation `r08_airship.toml` added, existing expectations unchanged
 - `validation/routes/r08_airship.txt` (phase 9): airship, Falcon and chocobo, 23 dumps; snes9x reference `work/ref/r08`.
 - Masks in `validation/masks.toml`, all for r08 only: 6 WRAM entries (beam gauge and copy, PC of the last NMI, dead stack), 2 picture lines on the chocobo (the framework replays CPU writes by whole lines), one `[[fb_green]]` and one `[[ppuw]]` entry. No existing entry changed.

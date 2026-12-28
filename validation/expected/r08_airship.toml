@@ -98,11 +98,11 @@ events = [
 ]
 
 [miss]  # only reported, not decisive
-discoveries = 271
+discoveries = 270
 rom = 0
-allowlist = 10
+allowlist = 9
 wram = 261
-interpreted = 120733014
+interpreted = 120733006
 
 [dump.air_again]
 wram = "257bc7da8dc45b970e3cf1aa034078dd026edbb0e1ef9f63e07898ec59f6c972"

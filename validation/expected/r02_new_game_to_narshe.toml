@@ -37,11 +37,11 @@ events = [
 ]
 
 [miss]  # only reported, not decisive
-discoveries = 266
+discoveries = 265
 rom = 0
-allowlist = 3
+allowlist = 2
 wram = 263
-interpreted = 153320776
+interpreted = 153320770
 
 [dump.cliff]
 wram = "66b7393108d79dac02cc42c175e6aa80c97bdb9a4eeb0230f0eb413887a4486b"

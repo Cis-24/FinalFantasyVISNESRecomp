@@ -1,0 +1,186 @@
+# r46: the serpent trench and the mode 7 scenes of the vehicle module (PLAN phase 9, VehicleCmdTbl): the trench with its
+# battle, Terra as an esper, the vehicle commands no other route reaches, the pigeon, the approach to Vector, the light of
+# judgment twice, the Falcon rising from the sea and the end of the world.
+# Entry as in r08. Keys: $19 leaving the module ($FF), $23 screen brightness, $EA-$EC script, $ED offset in it, $EF count
+# of the running command, $F0 command, $7E:B850 water animation counter.
+until 0019 == 09 6000
+wait 60
+press a 2
+until 0082 == 12 8000
+until 00D3 == 01 4000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 00D3 == 01 1000
+press a 2
+until 0019 == 02 3000
+wait 120
+press a 2
+until 0082 == 13 20000
+until 00D3 == 01 1500
+press a 2
+until16 00E5 == 0000 3000
+until 00E7 == CA 100
+wait 60
+# Set $45/$46 equal on both sides, see r10.
+# Same phase of the field animation, whose counters stand still while the world module runs
+until 106A == 21 60
+poke 10D1 0000
+poke 10E7 00
+poke 10E9 00
+poke 0045 000000
+# Game time: it counts every frame, and the battle takes its random numbers from it (battle/init.asm)
+poke 021B 00000000
+# World of Balance on foot, no airship, no random battles
+poke 1EB9 20
+poke 1EB7 00
+poke 1F60 3658
+poke 1F62 3658
+poke 11FA 00
+poke 1F64 0000
+poke 0084 01
+wait 2
+until 0020 == 03 900
+until 0023 == 0F 900
+wait 8
+# Serpent trench (event_main.asm:21248): map 2 with the script behind its load_map, entered as ExitVehicle takes it
+poke 0019 FF
+poke 001C 7578
+poke 00F4 0224
+poke 00F1 01
+poke 00EA E98ACA
+until 0023 == 00 900
+until 0019 == 00 900
+until 0023 == 0F 900
+until 00ED == 11 900
+until 00EF == 10 900
+dump trench_a
+until 00ED == 1D 2000
+until 00EF == 08 900
+dump trench_b
+until 7BCB == 00 6000
+until 7BC2 == 05 3000
+dump trench_battle
+wait 60
+poke 3EE4 0000000000000000
+poke 3EEC 8000800080008000800080008000
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+press a 2
+wait 58
+until 0020 == 04 3000
+until 0023 == 0F 900
+until 00EF == 08 900
+dump trench_after
+# Terra as an esper (106905), then a script in WRAM ($7E:0E00) with the remaining vehicle commands
+poke 0019 FF
+poke 001C 5422
+poke 00F4 0004
+poke 00F1 01
+poke 00EA 7DBFCC
+until 0023 == 00 900
+until 0019 == 00 900
+until 0023 == 0F 900
+until 00ED == 05 900
+until 00EF == 10 900
+until B850 == 80 60
+dump esper_terra
+poke 0E00 C15A00C2B400C30100C40100C50030C60002C74050C8CC01C9CC01D1E002D0DAE002DBE002DCE002DDE002DFE002FF
+poke 00EA 000E7E0000
+poke 00E7 41
+until 00F0 == FF 900
+wait 8
+until B850 == 80 60
+dump veh_cmds
+# The pigeon ($F7, 86170)
+poke 001C 45B8
+poke 00F4 0104
+poke 00F1 01
+poke 00EA 673FCC
+poke 0019 FF
+until 0023 == 00 900
+until 0019 == 00 900
+until 0023 == 0F 900
+until 00EF == A0 900
+until B850 == 80 60
+dump pigeon
+# One script in WRAM, read through its mirror $80:0E00 so that it lasts over the map changes: the game's scripts of the five
+# scenes with their load_map (43709, 1842, 1530, 11176, 12261). They end on a black screen, too late to set the next one
+poke 0E00 FED201043F6801F3D201041A3701F5D201049E3301C020C26400FAD20004607701F8D20620100640
+poke 001C 8CCB
+poke 00F4 0004
+poke 00F1 01
+poke 00EA 000E80
+poke 0019 FF
+until 0023 == 00 3000
+until 0023 == 0F 2000
+until16 0064 == F348 900
+dump vector_a
+until16 0064 == F34F 900
+dump vector_b
+until16 0064 == F834 900
+dump vector_c
+poke 6B2E 1000
+until 00F0 == F3 900
+until 0023 == 00 3000
+until 0023 == 0F 2000
+wait 30
+dump judge1_a
+wait 60
+dump judge1_b
+until 00F0 == F5 3000
+until 0023 == 00 3000
+until 0023 == 0F 2000
+wait 30
+dump judge2_a
+wait 60
+dump judge2_b
+until 00F0 == FA 3000
+until 0023 == 00 3000
+until 0023 == 0F 2000
+wait 40
+dump falcon_rise
+wait 100
+dump falcon_ice
+wait 150
+dump falcon_air
+until 00F0 == F8 3000
+until 0023 == 00 3000
+until 0023 == 0F 2000
+wait 40
+dump ruin_a
+wait 60
+dump ruin_b
+wait 80
+dump ruin_c
+until16 0082 == 0006 3000
+wait 60
+quit

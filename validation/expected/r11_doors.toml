@@ -43,11 +43,11 @@ events = [
 ]
 
 [miss]  # only reported, not decisive
-discoveries = 266
+discoveries = 265
 rom = 0
-allowlist = 5
+allowlist = 4
 wram = 261
-interpreted = 84332852
+interpreted = 84332840
 
 [dump.door_m006]
 wram = "f3e78ad97baedb35dd1856d320b43043e2c734d2c2efb91652679e455f70b67f"

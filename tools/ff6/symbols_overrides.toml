@@ -2831,6 +2831,397 @@ entry_m = 0
 entry_x = 0
 note = "Landing by JMP: vehicle event command, jmp (VehicleCmdTbl,x) in ExecVehicleCmd (world/event.asm)"
 
+# Every target of WorldCmdTbl (world/event.asm, ExecWorldCmd; r45, 2026-12-28): as for VehicleCmdTbl above, region-paced
+# code leaves the jump at EE791D to the interpreter. One jump, one state: longa before it, longi at the entry of
+# ExecWorldCmd and restored by every command that sets shorti, so M0X0 for all of them (r45 observes it).
+
+[[func]]
+name = "WorldCmd_00"
+addr = "7922"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_80"
+addr = "7932"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_a0"
+addr = "79d5"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_a1"
+addr = "7a04"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_a2"
+addr = "7a2e"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_a3"
+addr = "7a5d"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_a4"
+addr = "7a8c"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_a5"
+addr = "7abc"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_a6"
+addr = "7aee"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_a7"
+addr = "7b19"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_a8"
+addr = "7b44"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_a9"
+addr = "7b76"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_aa"
+addr = "7ba6"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_ab"
+addr = "7bd6"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_b0"
+addr = "7c06"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_b8"
+addr = "7c80"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_c0"
+addr = "7d02"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_c1"
+addr = "7d0b"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_c2"
+addr = "7d14"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_c3"
+addr = "7d1d"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_c4"
+addr = "7d26"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_c5"
+addr = "7d2f"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_c8"
+addr = "7d46"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_c9"
+addr = "7d6f"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_cc"
+addr = "7d9e"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_cd"
+addr = "7dae"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_ce"
+addr = "7dbe"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_cf"
+addr = "7dce"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_d0"
+addr = "7dde"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_d1"
+addr = "7de9"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_d2"
+addr = "7df4"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_d3"
+addr = "7e4c"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_d4"
+addr = "7ea7"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_d5"
+addr = "7edb"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_d8"
+addr = "7f0e"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_d9"
+addr = "7f17"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_dd"
+addr = "7f1e"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_de"
+addr = "7f33"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_e0"
+addr = "7f45"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_e1"
+addr = "7f76"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_fd"
+addr = "7f7f"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_fe"
+addr = "808a"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
+[[func]]
+name = "WorldCmd_ff"
+addr = "817e"
+bank = 0xee
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Landing by JMP: world event command, jmp (WorldCmdTbl,x) in ExecWorldCmd (world/event.asm)"
+
 # >>> BEGIN promote_misses (generated, do not edit by hand)
 [[func]]
 name = "LoadMapCharGfx_ext"
@@ -18700,6 +19091,24 @@ entry_x = 0
 note = "Promoted from a miss (promote_misses.py)"
 
 [[func]]
+name = "UpdateFadePal"
+addr = "1037"
+bank = 0xc3
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "UpdateFadeColor"
+addr = "1051"
+bank = 0xc3
+emit = true
+entry_m = 0
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
 name = "ResetTasks"
 addr = "1114"
 bank = 0xc3
@@ -27568,6 +27977,123 @@ note = "Promoted from a miss (promote_misses.py)"
 name = "PushMode7Vars_D4CF3B"
 addr = "cf3b"
 bank = 0xd4
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "PopMode7Vars_D4CF4B"
+addr = "cf4b"
+bank = 0xd4
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "InitTheEndStar"
+addr = "f98e"
+bank = 0xe5
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "ResetTheEndStars"
+addr = "fa16"
+bank = 0xe5
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "UpdateTheEndHDMA"
+addr = "fa28"
+bank = 0xe5
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "DrawTheEndStars"
+addr = "fa57"
+bank = 0xe5
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "DrawTheEndStars_00"
+addr = "fa6b"
+bank = 0xe5
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "DrawTheEndStars_01"
+addr = "faeb"
+bank = 0xe5
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "DrawTheEndStars_02"
+addr = "fb6b"
+bank = 0xe5
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "DrawTheEndStars_03"
+addr = "fbeb"
+bank = 0xe5
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "Sub_E5FC6B"
+addr = "fc6b"
+bank = 0xe5
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "Sub_E5FC88"
+addr = "fc88"
+bank = 0xe5
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "Sub_E5FCA5"
+addr = "fca5"
+bank = 0xe5
+emit = true
+entry_m = 1
+entry_x = 0
+note = "Promoted from a miss (promote_misses.py)"
+
+[[func]]
+name = "Sub_E5FCC2"
+addr = "fcc2"
+bank = 0xe5
 emit = true
 entry_m = 1
 entry_x = 0

@@ -857,11 +857,11 @@ events = [
 ]
 
 [miss]  # only reported, not decisive
-discoveries = 269
+discoveries = 268
 rom = 0
-allowlist = 8
+allowlist = 7
 wram = 261
-interpreted = 195264662
+interpreted = 195264653
 
 [dump.b1_a03]
 wram = "6f6882d1031355bca4ee3624ed7ef7a5e955d2598c51cca5108bd15baaab0139"

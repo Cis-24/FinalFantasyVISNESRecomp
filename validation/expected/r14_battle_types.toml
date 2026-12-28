@@ -96,11 +96,11 @@ events = [
 ]
 
 [miss]  # only reported, not decisive
-discoveries = 269
+discoveries = 268
 rom = 0
-allowlist = 8
+allowlist = 7
 wram = 261
-interpreted = 89117713
+interpreted = 89117704
 
 [dump.back_after]
 wram = "e728c7b1ae98c51705d8d92ae69c8a7875381044402b7ace282c19fa81d012d9"

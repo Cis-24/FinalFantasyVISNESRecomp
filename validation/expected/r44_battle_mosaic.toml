@@ -32,11 +32,11 @@ events = [
 ]
 
 [miss]  # only reported, not decisive
-discoveries = 264
+discoveries = 263
 rom = 0
-allowlist = 3
+allowlist = 2
 wram = 261
-interpreted = 78624673
+interpreted = 78624667
 
 [dump.mz_13]
 wram = "3894e896542bfd3ca34eec3191a106902788c91ea63a2c1f857fa340e6011fb6"

@@ -7,16 +7,6 @@
 #   reason  = "..."
 #   resolve = "..."
 
-# Decision 2026-10-29 (owner): tolerate the misses for now and finish the rest of phase 5
-# first. With the state of 609 entries (2026-10-30, pin 1933c214865e) ExecEvent, EventCmd_b2 and
-# EventCmd_a9 are resolved; LoadMap remains.
-
-[[miss]]
-target = 0xC0BEBC
-mx = "M1X0"
-reason = "LoadMap: unproven_call_at_C0C06E_to_C09A5A_m1x0 (ExecEvent is AOT, but its exit width is unproven)"
-resolve = "Prove the exit width of ExecEvent; depends on the dispatch targets and the menu chain C0C6CA -> C30000, see docs/STATUS.md"
-
 # r02/r03 (2026-10-30): the analyzer is right here, the functions stay in the interpreter.
 # entrance.asm:120/300: `jsr SetParentMap` returns with M=1 (shorta0, entrance.asm:230), while the
 # caller is assembled as .a16 after it (`and #$01ff`, entrance.asm:122). That gives
