@@ -3,7 +3,7 @@
 ## Phase
 Since 11-04 there is a new history: `main` consists of a single commit with the state of phase 8 (r05 still pending). Work happens directly on `main`, large changes go through a branch and a PR (working rules); phase branches are gone. The old history exists only locally under `archiv/main`, `archiv/phase/03-scaffold` to `archiv/phase/08-battle` and the tags `m04-first-build` to `m07-menu`; the commit IDs further down refer to it. Push none of it. Details: "Session end 11-04 (GitHub preparation)".
 
-Phase 9 (world map and Mode 7) started 12-20: routes r07 (world map on foot) and r08 (vehicles) done, the world module's dispatch coverage (PLAN item "World-Modul") done 12-28 with r45 to r47, the mode 7 matrix and the IRQ splits compared line by line (12-28); next the milestone `m09-world`. The last P3 issue group ("Framework-Pin", #26) is on `main` since 12-26 (PR #50): snesrecomp pin `31c677078fcf`, fork branch `ff6/rebase-upstream`.
+Phase 9 (world map and Mode 7) completed: tag `m09-world` (12-28), see "World milestone (12-28)"; next is phase 10 (sound). It started 12-20: routes r07 (world map on foot) and r08 (vehicles) done, the world module's dispatch coverage (PLAN item "World-Modul") done 12-28 with r45 to r47, the mode 7 matrix and the IRQ splits compared line by line (12-28). The last P3 issue group ("Framework-Pin", #26) is on `main` since 12-26 (PR #50): snesrecomp pin `31c677078fcf`, fork branch `ff6/rebase-upstream`.
 
 Phase 8 (battle) completed: tag `m08-battle` (12-19), see "Battle milestone (12-19)".
 
@@ -966,6 +966,17 @@ Done 11-05: r05 misses resolved, r05 in `validation/routes` and `QUICK` (see "r0
 - **Against snes9x:** VRAM, CGRAM and OAM equal in all 23 dumps; pictures equal in 14, in `ground`, `landed` and `choco_off` but for the green rounding, on the chocobo also but for the two lines below. WRAM: 1 to 12 bytes per dump (beam gauge `$0630` and its copy `$F230`, the PC in the frame of the last NMI, dead stack). PPU write stream: only `$211D` on line 39, whose HDMA table runs across the beam gauge; not visible, mode 7 starts at line 79. The masks were written by a script that stops at any difference outside these classes.
 - **Chocobo, two masked lines:** `ChocoIRQ` waits for the end of the H-blank and writes `$2105` and `$2131` at the start of lines 79 and 157 (dots 49 and 46). snes9x draws the whole line with the new value; the framework replays CPU writes by whole lines, those of line L before line L + 1 (`beam_frame_driver.c`, `ppu_rasterApplyLine(line - 1)`), so picture rows 78 (240 pixels) and 156 (up to 64) show the old one. The console would switch within the line. A fix belongs in the framework (replay with the dot position); then both masks go.
 - Not covered: the serpent trench, the magitek train and the mode 7 cutscenes (`$E1` to `$FE` of `VehicleCmdTbl`, `TrainCmdTbl`); they belong to the PLAN item "World-Modul".
+
+## World milestone (12-28)
+- **Full suite:** 2876 PASS, 0 FAIL, 16 SKIP in the route rows, 0 ROM misses and 0 tripwires in all 46 routes (921 s, eight at a time), on `src/gen` `eb713d8612c53fac` and the build of the same tree. The SKIP rows are the routes with dumps outside their reference scope. It was not run again for the tag: `src/gen`, `recomp/`, the pin and the runtime are the same since. What changed later was checked on its own: the allowlist entry of `LoadMap` and the miss counts against the runs of all 46 routes, the Mode 7 line check against all 837 dumps with a write stream, then nine routes again (618 PASS, 0 FAIL) and 244 tool tests OK.
+- **PLAN checks of phase 9:** (1) pictures equal the snes9x reference at the fixed scenes of r07, r08 and r45 to r47 within the green rounding, but for the rows below. (2) Mode 7 registers equal on every line, see "Mode 7 lines (12-28)".
+- **Known limits that go with the tag:** rows 78 and 156 on the chocobo and row 78 at Vector (the framework replays CPU writes by whole lines, needs a pin session); no co-sim of the world routes, since every route with the new-game opening splits in frame 3519 on this pin; "The End" and the unused vehicle commands are entries without a route; no world scene was played by hand for this milestone.
+
+## Session end 12-28 (world milestone)
+- Block: "Commit, Tag `m09-world`" of phase 9.
+- State: this repository on `main`, tag `m09-world` on the commit of this entry (local, tags are not pushed); submodule unchanged (`31c677078fcf`). `src/gen` and `build/` of this state are in the worktree `FinalFantasyVISNESRecomp-pin26`; the main checkout still needs a regen and build.
+- Open misses: none. No running jobs.
+- Next step: phase 10 (sound), first PLAN item: SPC upload and song change (`sound_code` C5, `$2140` to `$2143`). The co-sim split in frame 3519 starts at the same handshake.
 
 ## Mode 7 lines (12-28)
 - **What was missing:** `compare_ppuw.py` compared the HDMA writes per line and the CPU writes with a slack of two lines (INFO). It said nothing about what both together leave in the registers, and the values from before the field were not compared.
