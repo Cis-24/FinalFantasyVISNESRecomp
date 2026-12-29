@@ -7,8 +7,8 @@ America as Final Fantasy III), built on
 The game's 65816 code is translated ahead of time into C and compiled into a
 native executable. Code that cannot be proven statically still runs in the
 framework's interpreter, so the port stays correct while more of it moves to
-native code. Progress is checked with scripted input routes; some of them
-are also compared with a reference emulator.
+native code. Progress is checked with scripted input routes, which are also
+compared with a reference emulator, fully or in part.
 
 > **You must legally own a copy of the game.** No ROM data is distributed with
 > this project, in the repository or in any release. The recompiled C is
@@ -24,8 +24,22 @@ Work in progress; not yet playable from start to finish.
 
 - Boots to the title screen and runs the intro, the field (walking, doors,
   map changes), the main menu and battles.
-- The world map (on foot, by chocobo and by airship) comes next; no route
-  covers it yet.
+- The world map runs in both worlds: on foot, by chocobo and with both
+  airships, with the change between the worlds, a random battle, the Doom
+  Gaze battle, Figaro Castle diving and surfacing and the airship's crash.
+  So do the serpent trench, the magitek train ride with its battles, and
+  the flying scenes (Terra as an esper, Vector, the light of judgment, the
+  Falcon rising from the sea, the end of the world and the Falcon's flight
+  in the ending).
+- All songs load into the sound memory exactly as the ROM holds them, in
+  every way the game can change a song. In a one-off comparison of each
+  song with the reference emulator the sound chip got the same register
+  values in the same order, and the level was at most 0.6 dB apart. After
+  a song command an event can stand still for up to a second, longer than
+  on the reference; which of the two the console follows is still open.
+  Sound effects on their own and the opera as played are not compared yet.
+- Current work: a listening test at fixed scenes; after it, save files that
+  can be exchanged with other emulators.
 - The first battle and two battles with the player commands
   (Fight, Magic, Summon, Item, Steal, SwdTech, Throw, Tools,
   Blitz, Sketch, Slot, Dance; Lore, X-Magic, Morph, Revert, Runic, Capture,
@@ -71,8 +85,8 @@ Work in progress; not yet playable from start to finish.
   animation script commands and entries that no attack uses, AI
   targets, conditions and effects that no monster script uses, and text,
   menu and graphics commands that no text, template or script contains.
-  One AI target (all fallen monsters) ran only before the last change to
-  the CPU timing; no current route is known to reach it.
+  One AI target (all fallen monsters) ran only under an earlier CPU
+  timing; no current route is known to reach it.
 
 Validated routes (`validation/routes`): boot to title, new game to Narshe,
 field walk, menu tour, first battle, battle commands (two routes), field
@@ -89,26 +103,41 @@ Phantasm), summon effects against the reference (Crusader's circle
 and Mode 7 rotation, Bismark's wave, Terrato's circle and wave), the
 monster Mode 7 attacks against the reference (H-Bomb, S. Cross,
 Overcast), the color math and mosaic effects of spells against the
-reference (Fire 3, Ice 3, Bio, Slow 2, Bserk's rainbow, Warp), and the
-field's mosaic into a battle.
+reference (Fire 3, Ice 3, Bio, Slow 2, Bserk's rainbow, Warp), the
+field's mosaic into a battle, the world map on foot, the airships and the
+chocobo, the event commands of the world map, the serpent trench and the
+flying scenes, the magitek train, every song and song change, and the
+sound of 16 songs and song changes.
 
 Each route replays fixed input and records memory, video memory and the
 frame buffer at checkpoints; every later run is checked against these
-stored results. Fifteen routes are also compared with the reference
+stored results. Twenty routes are also compared with the reference
 emulator at every checkpoint: boot to title, new game, field walk, menu
 tour, field modes, doors, menu scrolling, the first battle, both battle
 command routes, battle types, the summon effects, the monster Mode 7
-attacks, the color math and mosaic effects and the mosaic into a
-battle. Known and explained
-differences from the reference are masked in `validation/masks.toml`,
-each with a reason and the routes it applies to. The stored results are
-compared byte for byte, without masks.
+attacks, the color math and mosaic effects, the mosaic into a battle and
+the five world map routes. Known and explained differences from the
+reference are masked in `validation/masks.toml`, each with a reason and
+the routes it applies to. The stored results are compared byte for byte,
+without masks.
+
+On every line that the reference draws in Mode 7, the video registers in
+effect are compared as well; they are equal in all routes. One limit of the
+framework shows on the world map: a register write in the middle of a line
+takes effect one line later than on the reference. It touches two picture
+lines on the chocobo and one on the approach to Vector, all masked.
+
+The sound memory is checked against the ROM after every transfer in every
+route. The two sound routes are compared with the reference in palettes,
+sprites and the sound program's tables, and one of them also in the sound
+itself.
 
 The other 26 battle routes were written for the stored results and the
 co-simulation, with fixed waits, so their memory follows each side's lag
 frames. They are compared with the reference in picture, video memory,
-palettes and sprites at the 324 of their 506 checkpoints where all four
-equal it, and at 201 of these also in every per line register write.
+palettes and sprites at the checkpoints where all four equal it (more than
+three quarters of them), and at nearly all of these also in every per line
+register write.
 `validation/reference.toml` lists for each of them the checkpoints left
 out, with what differs there; most of them are at victories, messages
 and attack animations, or on the field after a battle, where the steam
@@ -131,7 +160,13 @@ on the framework's interpreter, both with the same route script, and
 compares their memory after every frame. For this the generated code
 charges every memory access at the speed of its address and can stop at
 every instruction, as the interpreter does, so both sides keep the same
-CPU timing. The battle routes and the menu tour run through it without a
+CPU timing but for one detail: the time that HDMA takes from the CPU is
+charged at a slightly different moment. On the previous framework version
+the battle routes and the menu tour ran through the co-simulation without
+a lasting difference. On the current one that detail can shift the sound
+processor by one cycle, and nearly every route splits for good shortly
+before the new game starts. A single stretch still compares: the first
+battle, started on both sides from the same saved state, ran without a
 lasting difference. Both sides share the framework's emulation of the
 video, sound and DMA hardware and of the interrupts, so the co-simulation
 shows that the translated code behaves like the interpreter; an error in
@@ -265,7 +300,7 @@ Never synthesise a result to get past uncovered code, and never edit
 
 | Path | What lives there |
 |---|---|
-| `recomp/` | Analysis input: `bank*.cfg`, `symbols.toml`, `disassembly-layout.json`, generated `funcs.h` |
+| `recomp/` | Analysis input: `bank*.cfg`, `symbols.toml`, `disassembly-layout.json`, the recipe `generate.toml`, generated `funcs.h` |
 | `rom_identity.txt` | ROM digests, read by the build, `tools/regen.sh` and CI |
 | `src/` | Host code: `main.c`, `game_rtl.c` |
 | `src/gen/` | Generated C. Never committed; regenerate locally |
