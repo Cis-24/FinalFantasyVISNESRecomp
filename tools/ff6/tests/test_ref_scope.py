@@ -63,6 +63,14 @@ class ScopeTest(unittest.TestCase):
     def test_ppuw_outside_tags_is_refused(self):
         self.refused(ENTRY.replace('ppuw = ["a_start"]', 'ppuw = ["a_victory"]'))
 
+    def test_wram_is_compared_at_the_dumps_named_for_it(self):
+        text = ENTRY.replace('ppuw = ["a_start"]', 'ppuw = ["a_start"]\nwram = ["a_after"]')
+        self.assertEqual(self.scope(text), [("a_start", ["vram", "fb"], True), ("a_after", ["wram", "vram", "fb"], False)])
+
+    def test_wram_outside_tags_or_beside_the_kind_is_refused(self):
+        self.refused(ENTRY.replace('ppuw = ["a_start"]', 'ppuw = ["a_start"]\nwram = ["a_victory"]'))
+        self.refused(ENTRY.replace('"vram", "fb"', '"wram", "vram"').replace('ppuw = ["a_start"]', 'ppuw = []\nwram = ["a_start"]'))
+
     def test_an_entry_without_reason_is_refused(self):
         self.refused(ENTRY.replace('reason = "WRAM follows the lag frames."\n', ""))
 

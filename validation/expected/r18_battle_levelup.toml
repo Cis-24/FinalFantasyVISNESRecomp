@@ -4,107 +4,107 @@
 events = [
   "f=3442 until 00019 ok after 3442 frames",
   "f=6546 until 00082 ok after 3041 frames",
-  "f=8561 until 000D3 ok after 2015 frames",
-  "f=8671 until 000D3 ok after 107 frames",
-  "f=8933 until 000D3 ok after 259 frames",
-  "f=9215 until 000D3 ok after 279 frames",
-  "f=9302 until 000D3 ok after 84 frames",
-  "f=9553 until 000D3 ok after 248 frames",
-  "f=9815 until 000D3 ok after 259 frames",
-  "f=10943 until 00019 ok after 1125 frames",
-  "f=11098 until 00082 ok after 32 frames",
-  "f=11497 until 000D3 ok after 399 frames",
-  "f=11638 until 000E5 ok after 138 frames",
-  "f=11638 until 000E7 ok after 0 frames",
-  "f=11715 until 0106A ok after 17 frames",
-  "f=11771 until 08233 ok after 2 frames",
-  "f=11804 until 07BCB ok after 29 frames",
-  "f=12036 until 07BC2 ok after 232 frames",
-  "f=12062 dump a_start ok",
-  "f=12065 until 07BC2 ok after 0 frames",
-  "f=12082 until 07BCB ok after 12 frames",
-  "f=12111 until 07BC2 ok after 29 frames",
-  "f=12116 until 07BC2 ok after 0 frames",
-  "f=12409 until 0628D ok after 288 frames",
-  "f=12409 dump a_victory ok",
-  "f=12486 until 0E9F5 ok after 77 frames",
-  "f=12494 dump a_msg1 ok",
-  "f=12515 until 0E9F5 ok after 18 frames",
-  "f=12516 until 0E9F5 ok after 1 frames",
-  "f=12524 dump a_msg2 ok",
-  "f=12545 until 0E9F5 ok after 18 frames",
-  "f=12546 until 0E9F5 ok after 1 frames",
-  "f=12554 dump a_msg3 ok",
-  "f=12575 until 0E9F5 ok after 18 frames",
-  "f=12576 until 0E9F5 ok after 1 frames",
-  "f=12584 dump a_msg4 ok",
-  "f=12605 until 0E9F5 ok after 18 frames",
-  "f=12606 until 0E9F5 ok after 1 frames",
-  "f=12614 dump a_msg5 ok",
-  "f=12635 until 0E9F5 ok after 18 frames",
-  "f=12725 until 01501 ok after 90 frames",
-  "f=12725 until 00082 ok after 0 frames",
-  "f=12773 until 000E5 ok after 48 frames",
-  "f=12773 until 000E7 ok after 0 frames",
-  "f=12837 until 0106A ok after 4 frames",
-  "f=12837 dump a_after ok",
-  "f=12879 until 08233 ok after 2 frames",
-  "f=12912 until 07BCB ok after 29 frames",
-  "f=13086 until 07BC2 ok after 174 frames",
-  "f=13112 dump b_start ok",
-  "f=13115 until 07BC2 ok after 0 frames",
-  "f=13132 until 07BCB ok after 12 frames",
-  "f=13161 until 07BC2 ok after 29 frames",
-  "f=13166 until 07BC2 ok after 0 frames",
-  "f=13457 until 0628D ok after 286 frames",
-  "f=13457 dump b_victory ok",
-  "f=13535 until 0E9F5 ok after 78 frames",
-  "f=13543 dump b_msg1 ok",
-  "f=13564 until 0E9F5 ok after 18 frames",
-  "f=13565 until 0E9F5 ok after 1 frames",
-  "f=13573 dump b_msg2 ok",
-  "f=13594 until 0E9F5 ok after 18 frames",
-  "f=13595 until 0E9F5 ok after 1 frames",
-  "f=13603 dump b_msg3 ok",
-  "f=13624 until 0E9F5 ok after 18 frames",
-  "f=13625 until 0E9F5 ok after 1 frames",
-  "f=13633 dump b_msg4 ok",
-  "f=13654 until 0E9F5 ok after 18 frames",
-  "f=13744 until 01501 ok after 90 frames",
-  "f=13744 until 00082 ok after 0 frames",
-  "f=13784 until 000E5 ok after 40 frames",
-  "f=13784 until 000E7 ok after 0 frames",
-  "f=13848 until 0106A ok after 4 frames",
-  "f=13848 dump b_after ok",
-  "f=13890 until 08233 ok after 2 frames",
-  "f=13923 until 07BCB ok after 29 frames",
-  "f=14093 until 07BC2 ok after 170 frames",
-  "f=14119 dump c_start ok",
-  "f=14122 until 07BC2 ok after 0 frames",
-  "f=14139 until 07BCB ok after 12 frames",
-  "f=14168 until 07BC2 ok after 29 frames",
-  "f=14173 until 07BC2 ok after 0 frames",
-  "f=14464 until 0628D ok after 286 frames",
-  "f=14464 dump c_victory ok",
-  "f=14542 until 0E9F5 ok after 78 frames",
-  "f=14550 dump c_msg1 ok",
-  "f=14571 until 0E9F5 ok after 18 frames",
-  "f=14572 until 0E9F5 ok after 1 frames",
-  "f=14580 dump c_msg2 ok",
-  "f=14601 until 0E9F5 ok after 18 frames",
-  "f=14602 until 0E9F5 ok after 1 frames",
-  "f=14610 dump c_msg3 ok",
-  "f=14631 until 0E9F5 ok after 18 frames",
-  "f=14633 until 0E9F5 ok after 2 frames",
-  "f=14641 dump c_msg4 ok",
-  "f=14662 until 0E9F5 ok after 18 frames",
-  "f=14751 until 01501 ok after 89 frames",
-  "f=14751 until 00082 ok after 0 frames",
-  "f=14791 until 000E5 ok after 40 frames",
-  "f=14791 until 000E7 ok after 0 frames",
-  "f=14855 until 0106A ok after 4 frames",
-  "f=14855 dump c_after ok",
-  "f=14855 quit",
+  "f=8558 until 000D3 ok after 2012 frames",
+  "f=8668 until 000D3 ok after 107 frames",
+  "f=8930 until 000D3 ok after 259 frames",
+  "f=9212 until 000D3 ok after 279 frames",
+  "f=9299 until 000D3 ok after 84 frames",
+  "f=9550 until 000D3 ok after 248 frames",
+  "f=9812 until 000D3 ok after 259 frames",
+  "f=10940 until 00019 ok after 1125 frames",
+  "f=11095 until 00082 ok after 32 frames",
+  "f=11492 until 000D3 ok after 397 frames",
+  "f=11633 until 000E5 ok after 138 frames",
+  "f=11633 until 000E7 ok after 0 frames",
+  "f=11711 until 0106A ok after 18 frames",
+  "f=11767 until 08233 ok after 2 frames",
+  "f=11800 until 07BCB ok after 29 frames",
+  "f=12032 until 07BC2 ok after 232 frames",
+  "f=12058 dump a_start ok",
+  "f=12061 until 07BC2 ok after 0 frames",
+  "f=12078 until 07BCB ok after 12 frames",
+  "f=12107 until 07BC2 ok after 29 frames",
+  "f=12112 until 07BC2 ok after 0 frames",
+  "f=12404 until 0628D ok after 287 frames",
+  "f=12404 dump a_victory ok",
+  "f=12482 until 0E9F5 ok after 78 frames",
+  "f=12490 dump a_msg1 ok",
+  "f=12511 until 0E9F5 ok after 18 frames",
+  "f=12512 until 0E9F5 ok after 1 frames",
+  "f=12520 dump a_msg2 ok",
+  "f=12541 until 0E9F5 ok after 18 frames",
+  "f=12542 until 0E9F5 ok after 1 frames",
+  "f=12550 dump a_msg3 ok",
+  "f=12571 until 0E9F5 ok after 18 frames",
+  "f=12572 until 0E9F5 ok after 1 frames",
+  "f=12580 dump a_msg4 ok",
+  "f=12601 until 0E9F5 ok after 18 frames",
+  "f=12602 until 0E9F5 ok after 1 frames",
+  "f=12610 dump a_msg5 ok",
+  "f=12631 until 0E9F5 ok after 18 frames",
+  "f=12721 until 01501 ok after 90 frames",
+  "f=12721 until 00082 ok after 0 frames",
+  "f=12769 until 000E5 ok after 48 frames",
+  "f=12769 until 000E7 ok after 0 frames",
+  "f=12833 until 0106A ok after 4 frames",
+  "f=12833 dump a_after ok",
+  "f=12875 until 08233 ok after 2 frames",
+  "f=12908 until 07BCB ok after 29 frames",
+  "f=13082 until 07BC2 ok after 174 frames",
+  "f=13108 dump b_start ok",
+  "f=13111 until 07BC2 ok after 0 frames",
+  "f=13128 until 07BCB ok after 12 frames",
+  "f=13157 until 07BC2 ok after 29 frames",
+  "f=13162 until 07BC2 ok after 0 frames",
+  "f=13453 until 0628D ok after 286 frames",
+  "f=13453 dump b_victory ok",
+  "f=13531 until 0E9F5 ok after 78 frames",
+  "f=13539 dump b_msg1 ok",
+  "f=13560 until 0E9F5 ok after 18 frames",
+  "f=13561 until 0E9F5 ok after 1 frames",
+  "f=13569 dump b_msg2 ok",
+  "f=13590 until 0E9F5 ok after 18 frames",
+  "f=13591 until 0E9F5 ok after 1 frames",
+  "f=13599 dump b_msg3 ok",
+  "f=13620 until 0E9F5 ok after 18 frames",
+  "f=13621 until 0E9F5 ok after 1 frames",
+  "f=13629 dump b_msg4 ok",
+  "f=13650 until 0E9F5 ok after 18 frames",
+  "f=13740 until 01501 ok after 90 frames",
+  "f=13740 until 00082 ok after 0 frames",
+  "f=13780 until 000E5 ok after 40 frames",
+  "f=13780 until 000E7 ok after 0 frames",
+  "f=13844 until 0106A ok after 4 frames",
+  "f=13844 dump b_after ok",
+  "f=13886 until 08233 ok after 2 frames",
+  "f=13919 until 07BCB ok after 29 frames",
+  "f=14089 until 07BC2 ok after 170 frames",
+  "f=14115 dump c_start ok",
+  "f=14118 until 07BC2 ok after 0 frames",
+  "f=14135 until 07BCB ok after 12 frames",
+  "f=14164 until 07BC2 ok after 29 frames",
+  "f=14169 until 07BC2 ok after 0 frames",
+  "f=14460 until 0628D ok after 286 frames",
+  "f=14460 dump c_victory ok",
+  "f=14538 until 0E9F5 ok after 78 frames",
+  "f=14546 dump c_msg1 ok",
+  "f=14567 until 0E9F5 ok after 18 frames",
+  "f=14568 until 0E9F5 ok after 1 frames",
+  "f=14576 dump c_msg2 ok",
+  "f=14597 until 0E9F5 ok after 18 frames",
+  "f=14598 until 0E9F5 ok after 1 frames",
+  "f=14606 dump c_msg3 ok",
+  "f=14627 until 0E9F5 ok after 18 frames",
+  "f=14629 until 0E9F5 ok after 2 frames",
+  "f=14637 dump c_msg4 ok",
+  "f=14658 until 0E9F5 ok after 18 frames",
+  "f=14747 until 01501 ok after 89 frames",
+  "f=14747 until 00082 ok after 0 frames",
+  "f=14787 until 000E5 ok after 40 frames",
+  "f=14787 until 000E7 ok after 0 frames",
+  "f=14851 until 0106A ok after 4 frames",
+  "f=14851 dump c_after ok",
+  "f=14851 quit",
 ]
 
 [miss]  # only reported, not decisive
@@ -112,10 +112,10 @@ discoveries = 268
 rom = 0
 allowlist = 7
 wram = 261
-interpreted = 88140743
+interpreted = 88232651
 
 [dump.a_after]
-wram = "f36fc4160ff9ffd44e53b7bd3e38b9331c35841f2ecbc299441acdeda4106b17"
+wram = "2a8f3c016bef1a0b8395242f2f6039b620c66cb88d37763062ae6277e3d216c5"
 vram = "b9ac2781ea36d8e98373024d43b57059f234fa794ae93794888b6b22846fa339"
 cgram = "8d89ace6a6d415a90be8dbb250cc98bef41328dcd5d164570c4fe5bcfc5423a3"
 oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
@@ -123,7 +123,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "e10b0b48c6f1536bc54ea50c5f573bcd3fb7bee17a9893f1c998d00ccd4d0c29"
 
 [dump.a_msg1]
-wram = "19b52eab759c1529915349045c719cbe54225fe48f7dc6ef52e92e43b9b31ff0"
+wram = "5dae3ca797c871199e0c43f1736fe1a0f97df43318dbb3fa39e4447e535d68b1"
 vram = "a17adae13e970541226ef34386a1d473c18b2874818cb7141ccc71b2264e81aa"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "f37808670c45afef401be4527d6478092d3dff129c43ac0c31092cc88c960900"
@@ -131,7 +131,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "a5cfb68c0f353b5129bc378c2aa7db14446b725e65525a292ed7169e738f506c"
 
 [dump.a_msg2]
-wram = "3ad67cc630bf77607de04bf7f1649eb481ac9b78436df410dbd50eb3a8254556"
+wram = "068480dc4b8ba5dbad1bdeeef842f1e5e9b27f9dd6e3033333bd6371fcdf6a64"
 vram = "b85371af86b15fd73cfff2fdbb6226c760f241fc187f802b1d7ce014d5a1b6a9"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "f37808670c45afef401be4527d6478092d3dff129c43ac0c31092cc88c960900"
@@ -139,7 +139,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "2807411c3223c21ca4aab981a03196488bfedf1a8f92988b95194c01116ff18d"
 
 [dump.a_msg3]
-wram = "4321b8b459360714fd4225085f090de624519d05f3ce5ce6a763823aedb9d354"
+wram = "a669829a1838a7b53589c50a72773a07fe6f98ad2887bbb9cc76d2e93e55f9e3"
 vram = "ee43f79e32e1c224e026622dd64a3254bed806d81e31abcab072f16324d37ff6"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "f37808670c45afef401be4527d6478092d3dff129c43ac0c31092cc88c960900"
@@ -147,7 +147,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "9c30c96ae69d78cbb50a6103fa81678ec109b768ad4374a155050dada3c23621"
 
 [dump.a_msg4]
-wram = "4b421f5d86e64fe7821421222474e052c53b7a5078cf756249f1f94f14dbed75"
+wram = "11881d2653e8d050fa93d1ba8562a06788fbeeb38f52914831bdaa8d52f73979"
 vram = "16cc779e3df7aec02382f7589ae7f1c82454b8c746b1cef12370d0bb4a316ba3"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "f37808670c45afef401be4527d6478092d3dff129c43ac0c31092cc88c960900"
@@ -155,7 +155,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "18c091bd46abddf94ec9a34f52da383111f8b731f4e17193a702b3f263bcfd52"
 
 [dump.a_msg5]
-wram = "bb24c33fc58431408132968108c9bdde80c3d3dc95ee094f6857e37b79582f83"
+wram = "65f812f5b1b806f210bf350803959eed62ca1783e3df32be62121744b7082a08"
 vram = "141c2fec209b3673a87ae6f8fe27e4c3da2ed92f99661f9ba18c6fb8c533d5ec"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "f37808670c45afef401be4527d6478092d3dff129c43ac0c31092cc88c960900"
@@ -163,7 +163,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "eb5e017f98e43567e3795c54a313153a77df92cf07b3022a965bb81ae852cbda"
 
 [dump.a_start]
-wram = "9a99e989eee12d8726cd1f7c3d81cc0ab6b13119dc77bd693ff9fcbde8138abf"
+wram = "de5fe55e4126ed94526b12594e42779f42105a7bf38b8decc9f35d675c9caffb"
 vram = "0923c3b04b5bbbc369153ecb8af43f08e2b3d8a741b4756142d549e6ff8bb564"
 cgram = "78fc93f0494cfcd45fef74b5353d288032ef12b3d684057a72298d5cbf1fa531"
 oam = "4bd405613133fc9ddeebcbe5a7b36b287b0afe40014b469d9343d94a8a3018b5"
@@ -171,15 +171,15 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "804953866581e033b11f3ea2480cb5b10a7a75a254fe36c197466c4b1252c7d2"
 
 [dump.a_victory]
-wram = "f492f64660f9bb6461ef1b8af919bfd6d01cac664cd03973f43308de9bce1bed"
-vram = "7c4fd50621034844bbece58804ca3201d7f3c9d451dced90bb50746c95a54b56"
+wram = "f232f915161fce1b3a782abc8bd167fa256a636c189270f50e93194a2630b30b"
+vram = "7e62957e994ee7715d66791aa90ed99d993cb14740362cc221968e982c296c2f"
 cgram = "2c667a2799edcf793b68464300f3bb1d629b71e06bb521187db704089bba1185"
 oam = "84a134cfba21d71087a955012a0af3d37df25e47349b2d02f55a7d5b2d162899"
 sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
-fb = "6b693191e51219dc87e18ea4a3a91df281fb5a0dcf00638f948d62ac54b13023"
+fb = "8c5db970743237957724b5885599e20ad95a8371b7fdab336a35d2db26895a01"
 
 [dump.b_after]
-wram = "69101db57907bdd168ef1baa54dd8a6f5872e3eb242f2bceeb970f5cb5c2ea79"
+wram = "b8a0146b0d2963ba3a0f1d06905c0c7e4414e04982bf8514791f96ef91ee4ab8"
 vram = "b9ac2781ea36d8e98373024d43b57059f234fa794ae93794888b6b22846fa339"
 cgram = "8d89ace6a6d415a90be8dbb250cc98bef41328dcd5d164570c4fe5bcfc5423a3"
 oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
@@ -187,7 +187,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "e10b0b48c6f1536bc54ea50c5f573bcd3fb7bee17a9893f1c998d00ccd4d0c29"
 
 [dump.b_msg1]
-wram = "a8ba834bbb510aa374c4b05aab9d7437b4763fefa82d2176f58f84ffa9ee9f10"
+wram = "a121e3153f63a37957cd020edb77138e67f6d48c02e78216f4d2a164b138fd51"
 vram = "0e002325709942572875caaffc6927abe48ccd57d3a842a98ec7529d5f6ed027"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "a6c0876b13f528de94ddccda93ac019ea4912ea7d5a9ff014530d5c7d1c9834a"
@@ -195,7 +195,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "3f79a04ec83c3663169ef44a1b47e649bcaf167bace1ceb6675475cc87daa43b"
 
 [dump.b_msg2]
-wram = "b364e22eca53eb12c690fec85e225b74d46bfdd88b3eeca99b2706c10a62809f"
+wram = "2579cb04086b9965bd177a4274bdf8c5a2a0ec0891eb569b33e115929a4fab58"
 vram = "d9019169bcfbf624f1d7b2d5833bf805e8803e5ae550c9541eba4281d8eefd50"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "a6c0876b13f528de94ddccda93ac019ea4912ea7d5a9ff014530d5c7d1c9834a"
@@ -203,7 +203,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "d2c7fc39610ba0b8b0dd06ac27f1c768603c39410e81dcd7d89f52606b47650f"
 
 [dump.b_msg3]
-wram = "0fa9128a2b76177005b786e0e5658dda356dd2d661f49bf6c8ed60bf6ea44fc8"
+wram = "31bd823a60064d542abbcdad380e08b8b6838c7d7d1016aa17c7f100ec912089"
 vram = "88c41954b86413481de3ce722fe187c2f34bc23483adc76a4551eddcd4db1bfc"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "cea273a18227f05cb1756c1e7c28c1b2172e9f1cac616bf8e25225da62f9b5f2"
@@ -211,7 +211,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "0ffb7175d429e03ad830368b3d1ab655864c77a600ead4b9eef91db6a25a7570"
 
 [dump.b_msg4]
-wram = "4d2c7ae5985566baf159c39314e28415b273f191f210ae0b41f6f529e84b029d"
+wram = "57805715a82e132260f01f3b0a0810b31218cce152e7e740d99208f899560a51"
 vram = "8ec19475fdfae966656fc07f0cb4b22b8ff1b737f7f23dd5197578fa813830d5"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "d1a4e668dd77439343a95c740a27410a67ef255a12ca441419d4086efe77a349"
@@ -219,7 +219,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "7d1e73f381edddb368b4582085e23aecbb16ee70ddda605ab546a2c87203f0b2"
 
 [dump.b_start]
-wram = "32261e382eeefa9d7c12606da379fe1aff6bdc73913b97c9c1d1fe568099ba3a"
+wram = "0db8323f4a1ddb46497c25bef2a0ae8ae7525bcaa4ebd5228b5b53d20b587dff"
 vram = "b0bd256386fcdbd6c9d8de272497c4ee8da9c8091d1df7af601dcaf2e7d88219"
 cgram = "78fc93f0494cfcd45fef74b5353d288032ef12b3d684057a72298d5cbf1fa531"
 oam = "ffbcd7ecdc16f1b7797eac54ceb2d6a691098bcca422f15ebc587db4caa1f27d"
@@ -227,7 +227,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "1b6db8dd39fc8f4bf442f15cf94378e43e1198fe6c2e0d42fc05f007193d9e4f"
 
 [dump.b_victory]
-wram = "39404f628259268ecc768583d5599eecb4a725d442fe15c48e51a55ecefa9542"
+wram = "0d119e6fa6fb321a8396cd2316c81e0e661bb37723e03a22acdbdd216b93d973"
 vram = "6ff030caf75d4d1d4dbb0d1b6ad6a6ff595ca62af98096a1e41e5e78d6760706"
 cgram = "2c667a2799edcf793b68464300f3bb1d629b71e06bb521187db704089bba1185"
 oam = "cfafc20e01ca7b541d6a5b884cc44434922d144d3d3b10a4b85d80f81186ae21"
@@ -235,7 +235,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "7025fba22fb1cf2e1780b0b25cc77fde31447eafe43b0d422c4f35e90759f9c4"
 
 [dump.c_after]
-wram = "387d307a2c92a41364dbb8d90ec02682dfd38e22ab67ebcba0ae9bdc20283771"
+wram = "f8214b53caa8bacc432bd2697df5faee601fc26ff76d2c978b1ecf9ddf24d4c0"
 vram = "b9ac2781ea36d8e98373024d43b57059f234fa794ae93794888b6b22846fa339"
 cgram = "8d89ace6a6d415a90be8dbb250cc98bef41328dcd5d164570c4fe5bcfc5423a3"
 oam = "beabc7a077c0a6c2a4840eb8c651abdf77611f31ec161f4706aa0e7790328835"
@@ -243,7 +243,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "e10b0b48c6f1536bc54ea50c5f573bcd3fb7bee17a9893f1c998d00ccd4d0c29"
 
 [dump.c_msg1]
-wram = "2b7529f0719589e96bde1194e65452419cb0460e700e89f7282e5c3550347f9f"
+wram = "e3f7099446a88eda161db0c08bd679e1425cb1e6670912358f06d2fe1116d0a2"
 vram = "66a1d02a6c1edda34ca38d629f1e6916b8b803562382214397a07a45a260e498"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "4c43c959ffc28d909bc3caea0eed225fcfe00abb9874aa5f8761d1cdf79d3835"
@@ -251,7 +251,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "e85f92472f8918eb5612b56d7ab1145578076aa0d2b126e44a7517e5697825a4"
 
 [dump.c_msg2]
-wram = "b978e89b8b0ba6ca4a9dcd943c14caeaacac283fa4bf86371b4096058149b0b6"
+wram = "e8c28a003ca8549a2711e3c788b89ee1f705dcf3d797892e3c1999101b83c01b"
 vram = "e9d7576dca8c594a1d5dd656245bc35e23eb532ab3eb2ee91cabf61878465d68"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "e1a07ac1b2ee9f8526de1fdac3d7e8fdd5fca28ccbabe6ed074b0d6e2ecfb096"
@@ -259,7 +259,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "59257356d2e8fcdca425860375f1f862ec8b3027b87920bc9a87ce46521788a4"
 
 [dump.c_msg3]
-wram = "9378b8d9e9a2a297472d7e305bcdd009128fbd860105fb31eb02d128ca7a9a63"
+wram = "3461b0ae45832fe1b3e759ed27800493c0876fc0789f21338998cd953cc0ec74"
 vram = "7251f87514542800f508f694b10c15af0af2d32dca954d9e32923841acefb176"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "e3f19a5ebdd9427a37ef10bceeb48934cfdebcf2e3d90d8831f891e3b898171f"
@@ -267,7 +267,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "f66d4a6e461c49457f865b34d56e7dcb01981331d38482baca5758e2a047b75f"
 
 [dump.c_msg4]
-wram = "397121e415bff65b2bed35c2e5c19171dedef2e09d44522af96b837d421fc268"
+wram = "03a70a7a18de6e555157d8e788a8484c80c2856bb85545f14970311ea3881327"
 vram = "dc599dba7b286d60fc4d8866fe3d703cdaea4a4261931946f8a3eb34f839116c"
 cgram = "459a63ce5bf9b1c02e5f59cdc1536394b24bd2ad1cedf51e441cbd40e991e739"
 oam = "e3f19a5ebdd9427a37ef10bceeb48934cfdebcf2e3d90d8831f891e3b898171f"
@@ -275,7 +275,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "551d4ba016c098977ceb20266fcc2d96ca0cab1284cbdac871fba426add82cae"
 
 [dump.c_start]
-wram = "fe7263917d7838f5031fc0ba0b3cb2df70d90828e387297b28fba27096217cf6"
+wram = "2e1bb5de7de98271f2b5be3970d892ca79475e23c14b3109bf38a801b5ca2b72"
 vram = "b4e2c46ecd4d2aaea84f7e9fa4d3d10d367050cf36e4399c0bdd47d6fe78a057"
 cgram = "78fc93f0494cfcd45fef74b5353d288032ef12b3d684057a72298d5cbf1fa531"
 oam = "0d4e199e9bdddfcb0997384864e759bb23e138485f631859808533d5a4bda1c7"
@@ -283,7 +283,7 @@ sram = "6afbcf1ee326d0e1f163feeee2c49e5deb17bcf7d29ebb7a15b8c4433752cc7a"
 fb = "336a4b4d2ca04437bed5e917472a4216337f002ec57d63dbbd01e2736e80d271"
 
 [dump.c_victory]
-wram = "a9af35915b1ca75f9613176d6fef038d1d152678678b03a44d401e6e50f8f864"
+wram = "813a0fcdd262e506a0537b5a881b80ab7362394713bd3260c7ab40e8b38fc64b"
 vram = "99c8c430ec9f0bdac769ff9090d2478fa2ac80a71703b0e5822bf9ba206a065a"
 cgram = "2c667a2799edcf793b68464300f3bb1d629b71e06bb521187db704089bba1185"
 oam = "4baf4829ccc92a71dc4e6a50ac1a12252912119299b581fd9203cb6d6a3cdd0a"

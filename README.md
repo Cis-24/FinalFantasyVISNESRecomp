@@ -35,8 +35,7 @@ Work in progress; not yet playable from start to finish.
   every way the game can change a song. In a one-off comparison of each
   song with the reference emulator the sound chip got the same register
   values in the same order, and the level was at most 0.6 dB apart. After
-  a song command an event can stand still for up to a second, longer than
-  on the reference; which of the two the console follows is still open.
+  a song command an event waits as long as on the reference.
   Sound effects on their own and the opera as played are not compared yet.
 - Current work: a listening test at fixed scenes; after it, save files that
   can be exchanged with other emulators.
@@ -135,8 +134,9 @@ itself.
 The other 26 battle routes were written for the stored results and the
 co-simulation, with fixed waits, so their memory follows each side's lag
 frames. They are compared with the reference in picture, video memory,
-palettes and sprites at the checkpoints where all four equal it (more than
-three quarters of them), and at nearly all of these also in every per line
+palettes and sprites at the checkpoints where all four equal it (about
+six in seven of them), at most of these also in the main memory, and at
+nearly all of them in every per line
 register write.
 `validation/reference.toml` lists for each of them the checkpoints left
 out, with what differs there; most of them are at victories, messages

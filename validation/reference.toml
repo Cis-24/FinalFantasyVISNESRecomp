@@ -2,26 +2,60 @@
 # WS/work/ref/<rNN>, and with which kinds. tools/ff6/ref_scope.py reads and checks this file.
 #
 # A route without an entry compares every dump that has a reference dump, with every kind and with
-# its PPU write stream: the scene-keyed routes r01 to r14 and r41 to r43, whose differences from the
+# its PPU write stream: the scene-keyed routes r01 to r12 and r41 to r47, whose differences from the
 # reference are masked one by one in masks.toml.
 #
 # The battle routes r15 to r40 were written for the self-regression and the co-simulation, with
 # fixed waits rather than waits on scene values, and battles depend on lag frames (ATB, random
-# numbers). Their WRAM is not compared. Picture, VRAM, CGRAM and OAM are compared at the dumps where
-# all four equal the reference (the masks of masks.toml apply), the PPU write stream where it is
-# equal too. Masks are keyed by tag and would change the self-regression hashes of every route that
-# shares a tag (issue #10), so the scope is kept per route here instead.
-# Chosen from the runs of 2026-12-20 (snesrecomp pin 31c677078fcf on upstream 60d8b0d8): 394 of 508 dumps
-# compared, the PPU write stream at 376 of them. Before (pin a0e367312c28, 2026-12-18): 324 and 201.
+# numbers). Picture, VRAM, CGRAM and OAM are compared at the dumps where all four equal the reference
+# (the masks of masks.toml apply), the PPU write stream and WRAM where they are equal too. Masks are
+# keyed by tag and would change what other routes compare that share a tag (issue #10), so the scope
+# is kept per route here instead.
+# Chosen from the runs of 2026-12-30 (snesrecomp pin deae00c6, RDNMI at the clock of the read): 436 of
+# 508 dumps compared, WRAM at 380 and the PPU write stream at 434 of them. Before (pin
+# 31c677078fcf, 2026-12-20): 394, 0 and 376.
 #
 # An entry [routes.<route>]:
 #   kinds   the kinds compared at the dumps in `tags` (wram, vram, cgram, oam, fb)
 #   tags    the dumps compared with the reference
 #   ppuw    the dumps of `tags` whose PPU write stream is compared too
+#   wram    the dumps of `tags` whose WRAM is compared too (optional; not when `kinds` names wram)
 #   reason  why WRAM and the dumps in `skip` are not compared
 #   skip    every other dump of the route, with what differs from the reference
 # Every dump of the route is in `tags` or in `skip`; ref_scope.py fails the route otherwise.
 
+
+[routes.r13_battle_commands2]
+kinds = ["wram", "vram", "cgram", "oam", "fb"]
+tags = [
+    "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13",
+    "c14", "c15", "c16", "c17", "c_msg1", "c_msg2", "c_msg3", "c_after",
+]
+ppuw = [
+    "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13",
+    "c14", "c15", "c16", "c17", "c_msg1", "c_msg2", "c_msg3", "c_after",
+]
+reason = """A scene-keyed route: everything is compared, but for one dump that falls into a change of text on \
+one side."""
+[routes.r13_battle_commands2.skip]
+c_victory = "the wait for $628D = 01 ends on another frame than at the dumps around it, in the middle of a change of text: vram 5 bytes, fb 199 px; equal again at c_msg1"
+
+[routes.r14_battle_types]
+kinds = ["wram", "vram", "cgram", "oam", "fb"]
+tags = [
+    "back_start", "back_osmose", "back_victory", "back_msg1", "back_msg2", "back_msg3",
+    "back_after", "pincer_start", "pincer_victory", "pincer_msg1", "pincer_after", "side_start",
+    "side_msg1", "side_msg2", "side_msg3", "side_after",
+]
+ppuw = [
+    "back_start", "back_osmose", "back_victory", "back_msg1", "back_msg2", "back_msg3",
+    "back_after", "pincer_start", "pincer_victory", "pincer_msg1", "pincer_after", "side_start",
+    "side_msg1", "side_msg2", "side_msg3", "side_after",
+]
+reason = """A scene-keyed route: everything is compared, but for one dump that falls into a change of text on \
+one side."""
+[routes.r14_battle_types.skip]
+side_victory = "the wait for $628D = 01 ends on another frame than at the dumps around it, in the middle of a change of text: vram 36 bytes, fb 199 px; equal again at side_msg1"
 
 [routes.r15_battle_ai]
 kinds = ["vram", "cgram", "oam", "fb"]
@@ -30,17 +64,19 @@ tags = [
     "guards_after", "tekarmor_start", "tekarmor_mid", "tekarmor_victory", "tekarmor_msg1",
     "tekarmor_after",
 ]
+wram = [
+    "guards_start", "guards_mid", "guards_victory", "guards_msg1", "guards_msg2", "guards_msg3",
+    "guards_after", "tekarmor_start", "tekarmor_mid", "tekarmor_victory", "tekarmor_msg1",
+    "tekarmor_after",
+]
 ppuw = [
     "guards_start", "guards_mid", "guards_victory", "guards_msg1", "guards_msg2", "guards_msg3",
     "guards_after", "tekarmor_start", "tekarmor_mid", "tekarmor_victory", "tekarmor_msg1",
     "tekarmor_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 12 of 12 dumps, where the frame of the \
-reference minus that of the run is -4 (frame counters, ATB gauges, the RNG index and animation state \
-follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). 12 of \
-12 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
-there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 12 of \
-the 12."""
+reason = """The two sides stand on the same frame at 12 of 12 dumps. 12 of 12 dumps equal the reference in \
+picture, VRAM, CGRAM and OAM and are compared. WRAM is compared at 12 of them (`wram`), where only \
+the classes of masks.toml differ. The PPU write stream is compared at 12 of the 12."""
 
 [routes.r16_battle_spells]
 kinds = ["vram", "cgram", "oam", "fb"]
@@ -48,54 +84,64 @@ tags = [
     "b1_start", "b1_c08", "b1_c17", "b1_victory", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after",
     "b2_start", "b2_victory", "b2_msg1", "b2_after",
 ]
+wram = [
+    "b1_start", "b1_c08", "b1_c17", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after", "b2_start",
+    "b2_victory", "b2_msg1", "b2_after",
+]
 ppuw = [
     "b1_start", "b1_c08", "b1_c17", "b1_victory", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after",
     "b2_start", "b2_victory", "b2_msg1", "b2_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 12 of 12 dumps, where the frame of the \
-reference minus that of the run is -4 (frame counters, ATB gauges, the RNG index and animation state \
-follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). 12 of \
-12 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
-there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 12 of \
-the 12."""
+reason = """The two sides stand on the same frame at 11 of 12 dumps (the frame of the reference minus that of \
+the run is -1 to 0). 12 of 12 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared. WRAM is compared at 11 of them (`wram`), where only the classes of masks.toml differ; at \
+the others it differs beyond them (random numbers and counters that follow a frame of offset, not \
+examined). The PPU write stream is compared at 12 of the 12."""
 
 [routes.r17_battle_spells2]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
-    "b3_start", "b3_c36", "b3_msg1", "b3_msg2", "b3_msg3", "b3_after", "b4_start", "b4_c52",
-    "b4_victory", "b4_msg1", "b4_after", "b5_start", "b5_after",
+    "b3_start", "b3_c36", "b3_victory", "b3_msg1", "b3_msg2", "b3_msg3", "b3_after", "b4_start",
+    "b4_c52", "b4_victory", "b4_msg1", "b4_after", "b5_start", "b5_after",
+]
+wram = [
+    "b3_start", "b3_c36", "b3_victory", "b3_msg1", "b3_msg2", "b3_msg3", "b3_after", "b4_start",
+    "b4_c52", "b4_victory", "b4_msg1", "b4_after", "b5_start", "b5_after",
 ]
 ppuw = [
-    "b3_start", "b3_c36", "b3_msg1", "b3_msg2", "b3_msg3", "b3_after", "b4_start", "b4_c52",
-    "b4_victory", "b4_msg1", "b4_after", "b5_start", "b5_after",
+    "b3_start", "b3_c36", "b3_victory", "b3_msg1", "b3_msg2", "b3_msg3", "b3_after", "b4_start",
+    "b4_c52", "b4_victory", "b4_msg1", "b4_after", "b5_start", "b5_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 14 of 14 dumps, where the frame of the \
-reference minus that of the run is -5 to -2 (frame counters, ATB gauges, the RNG index and animation \
-state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). \
-13 of 14 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others \
-differ there (`skip`, not examined one by one unless said here). The PPU write stream is compared at \
-13 of the 13."""
-[routes.r17_battle_spells2.skip]
-b3_victory = "differs: fb 111 px; vram 88 bytes; cgram 1 byte"
+reason = """The two sides stand on the same frame at 12 of 14 dumps (the frame of the reference minus that of \
+the run is 0 to 1). 14 of 14 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared. WRAM is compared at 14 of them (`wram`), where only the classes of masks.toml differ. The \
+PPU write stream is compared at 14 of the 14."""
 
 [routes.r18_battle_levelup]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
-    "a_start", "a_victory", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "a_after", "b_start",
-    "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_msg4", "b_after", "c_start", "c_victory",
-    "c_msg1", "c_msg2", "c_msg3", "c_msg4", "c_after",
+    "a_start", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "a_after", "b_start", "b_victory",
+    "b_msg1", "b_msg2", "b_msg3", "b_msg4", "b_after", "c_start", "c_victory", "c_msg1", "c_msg2",
+    "c_msg3", "c_msg4", "c_after",
+]
+wram = [
+    "a_start", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "a_after", "b_start", "b_msg1",
+    "b_msg2", "b_msg3", "b_msg4", "b_after", "c_start", "c_victory", "c_msg1", "c_msg2", "c_msg3",
+    "c_msg4", "c_after",
 ]
 ppuw = [
-    "a_start", "a_victory", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "a_after", "b_start",
-    "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_msg4", "b_after", "c_start", "c_victory",
-    "c_msg1", "c_msg2", "c_msg3", "c_msg4", "c_after",
+    "a_start", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "a_after", "b_start", "b_victory",
+    "b_msg1", "b_msg2", "b_msg3", "b_msg4", "b_after", "c_start", "c_victory", "c_msg1", "c_msg2",
+    "c_msg3", "c_msg4", "c_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 22 of 22 dumps, where the frame of the \
-reference minus that of the run is -4 to -3 (frame counters, ATB gauges, the RNG index and animation \
-state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). \
-22 of 22 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others \
-differ there (`skip`, not examined one by one unless said here). The PPU write stream is compared at \
-22 of the 22."""
+reason = """The two sides stand on the same frame at 20 of 22 dumps (the frame of the reference minus that of \
+the run is 0 to 1). 21 of 22 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 20 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 21 of the 21."""
+[routes.r18_battle_levelup.skip]
+a_victory = "differs: fb 3 px; vram 93 bytes"
 
 [routes.r19_battle_monsters]
 kinds = ["vram", "cgram", "oam", "fb"]
@@ -105,18 +151,23 @@ tags = [
     "b38_start", "b38_mid", "b38_msg2", "b38_msg3", "b38_after", "b158_start", "b158_mid",
     "b158_msg1", "b158_msg2", "b158_msg3", "b158_after",
 ]
+wram = [
+    "b235_start", "b235_mid", "b235_victory", "b235_after", "b64_start", "b64_mid", "b64_victory",
+    "b64_msg1", "b64_after", "b17_start", "b17_mid", "b17_victory", "b17_msg1", "b17_after",
+    "b38_start", "b38_mid", "b158_start", "b158_msg1", "b158_msg2", "b158_msg3",
+]
 ppuw = [
     "b235_start", "b235_mid", "b235_victory", "b235_after", "b64_start", "b64_mid", "b64_victory",
     "b64_msg1", "b64_after", "b17_start", "b17_mid", "b17_victory", "b17_msg1", "b17_after",
     "b38_start", "b38_mid", "b38_msg2", "b38_msg3", "b38_after", "b158_start", "b158_mid",
     "b158_msg1", "b158_msg2", "b158_msg3", "b158_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 30 of 30 dumps, where the frame of the \
-reference minus that of the run is -4 to -2 (frame counters, ATB gauges, the RNG index and animation \
-state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). \
-25 of 30 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others \
-differ there (`skip`, not examined one by one unless said here). The PPU write stream is compared at \
-25 of the 25."""
+reason = """The two sides stand on the same frame at 19 of 30 dumps (the frame of the reference minus that of \
+the run is 0 to 2). 25 of 30 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 20 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 25 of the 25."""
 [routes.r19_battle_monsters.skip]
 b38_victory = "differs: fb 308 px; vram 37 bytes"
 b38_msg1 = "differs: fb 3 px; vram 3 bytes"
@@ -130,8 +181,13 @@ tags = [
     "b387_start", "b387_mid", "b387_pre", "b387_victory", "b387_after", "b452_start", "b452_mid",
     "b452_pre", "b452_victory", "b452_after", "b444_start", "b444_mid", "b444_pre", "b444_victory",
     "b444_after", "b462_start", "b462_mid", "b462_pre", "b462_victory", "b462_after", "b440_start",
-    "b440_pre", "b440_victory", "b440_after", "b460_start", "b460_mid", "b460_pre", "b460_victory",
-    "b460_after",
+    "b440_after", "b460_start", "b460_mid", "b460_pre", "b460_victory", "b460_after",
+]
+wram = [
+    "b387_start", "b387_mid", "b387_pre", "b387_victory", "b387_after", "b452_start", "b452_mid",
+    "b452_pre", "b452_victory", "b452_after", "b444_start", "b444_mid", "b444_pre", "b444_victory",
+    "b444_after", "b462_mid", "b462_pre", "b462_victory", "b462_after", "b440_start", "b460_start",
+    "b460_mid", "b460_pre", "b460_victory", "b460_after",
 ]
 ppuw = [
     "b387_start", "b387_mid", "b387_pre", "b387_victory", "b387_after", "b452_start", "b452_mid",
@@ -139,14 +195,16 @@ ppuw = [
     "b444_after", "b462_start", "b462_mid", "b462_pre", "b462_victory", "b462_after", "b440_start",
     "b440_after", "b460_start", "b460_mid", "b460_pre", "b460_victory", "b460_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 30 of 30 dumps, where the frame of the \
-reference minus that of the run is -4 to -3 (frame counters, ATB gauges, the RNG index and animation \
-state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). \
-29 of 30 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others \
-differ there (`skip`, not examined one by one unless said here). The PPU write stream is compared at \
-27 of the 29. Where it is not, the first difference is an HDMA write of $210D in line 6 (2)."""
+reason = """The two sides stand on the same frame at 24 of 30 dumps (the frame of the reference minus that of \
+the run is 0 to 3). 27 of 30 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 25 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 27 of the 27."""
 [routes.r20_battle_bosses.skip]
 b440_mid = "differs: fb 82 px; oam 13 bytes"
+b440_pre = "differs: fb 410 px; vram 387 bytes"
+b440_victory = "differs: fb 410 px; vram 387 bytes"
 
 [routes.r21_battle_summons]
 kinds = ["vram", "cgram", "oam", "fb"]
@@ -154,18 +212,22 @@ tags = [
     "b1_start", "b1_e02", "b1_e06", "b1_victory", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after",
     "b2_start", "b2_e13", "b2_after", "b3_after",
 ]
+wram = [
+    "b1_start", "b1_e02", "b1_e06", "b1_victory", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after",
+    "b2_start", "b2_e13",
+]
 ppuw = [
     "b1_start", "b1_e02", "b1_e06", "b1_victory", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after",
     "b2_start", "b2_e13", "b2_after", "b3_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 25 of 25 dumps, where the frame of the \
-reference minus that of the run is -4 to -2 (frame counters, ATB gauges, the RNG index and animation \
-state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). \
-12 of 25 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others \
-differ there (`skip`, not examined one by one unless said here). The PPU write stream is compared at \
-12 of the 12. The dumps of battle 3 differ only at the party's HP digits (x 184-199, y 175-194): at \
-b3_start Wedge has 795 and Vicks 748 HP in the reference, 788 and 752 in the run (damage values come \
-from the random numbers, the damage spread class of r06)."""
+reason = """The two sides stand on the same frame at 22 of 25 dumps (the frame of the reference minus that of \
+the run is 0 to 1). 12 of 25 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 10 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 12 of the 12. The dumps of battle 3 differ only at the party's HP \
+digits (x 184-199, y 175-194): $180F and $1834 already stand apart after battle 2, one random roll \
+of its reward (the damage and random number class of r06)."""
 [routes.r21_battle_summons.skip]
 b2_e17 = "differs: fb 252 px; vram 111 bytes; oam 4 bytes"
 b2_victory = "differs: fb 223 px; vram 32 bytes; cgram 1 byte"
@@ -188,17 +250,21 @@ tags = [
     "b2_start", "b2_a03", "b2_a07", "b2_a11", "b2_pepup", "b2_victory", "b2_after", "b3_start",
     "b3_a00", "b3_a01", "b3_after",
 ]
+wram = [
+    "b1_start", "b1_a03", "b1_a07", "b1_a11", "b1_a15", "b1_a19", "b2_start", "b2_a03", "b2_a07",
+    "b2_a11", "b2_pepup", "b2_victory", "b2_after", "b3_start", "b3_a00", "b3_a01", "b3_after",
+]
 ppuw = [
     "b1_start", "b1_a03", "b1_a07", "b1_a11", "b1_a15", "b1_a19", "b1_exploder", "b1_after",
     "b2_start", "b2_a03", "b2_a07", "b2_a11", "b2_pepup", "b2_victory", "b2_after", "b3_start",
     "b3_a00", "b3_a01", "b3_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 20 of 20 dumps, where the frame of the \
-reference minus that of the run is -6 to -4 (frame counters, ATB gauges, the RNG index and animation \
-state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). \
-19 of 20 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others \
-differ there (`skip`, not examined one by one unless said here). The PPU write stream is compared at \
-19 of the 19."""
+reason = """The two sides stand on the same frame at 7 of 20 dumps (the frame of the reference minus that of the \
+run is -2 to 0). 19 of 20 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 17 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 19 of the 19."""
 [routes.r22_battle_effects.skip]
 b1_victory = "differs: fb 124 px; vram 19 bytes; cgram 1 byte"
 
@@ -207,15 +273,18 @@ kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
     "b1_start", "b1_a01", "b1_a03", "b1_after",
 ]
+wram = [
+    "b1_start", "b1_a01", "b1_a03",
+]
 ppuw = [
     "b1_start", "b1_a01", "b1_a03", "b1_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 8 of 8 dumps, where the frame of the \
-reference minus that of the run is -4 to 1 (frame counters, ATB gauges, the RNG index and animation \
-state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). \
-4 of 8 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
-there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 4 of \
-the 4."""
+reason = """The two sides stand on the same frame at 3 of 8 dumps (the frame of the reference minus that of the \
+run is 0 to 5). 4 of 8 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; \
+the others differ there (`skip`, not examined one by one unless said here). WRAM is compared at 3 of \
+them (`wram`), where only the classes of masks.toml differ; at the others it differs beyond them \
+(random numbers and counters that follow a frame of offset, not examined). The PPU write stream is \
+compared at 4 of the 4."""
 [routes.r23_battle_blitz.skip]
 b1_a05 = "differs: vram 88 bytes"
 b1_a07 = "differs: fb 30 px; vram 220 bytes"
@@ -231,6 +300,12 @@ tags = [
     "b469_after", "b455_start", "b455_p0", "b455_p1", "b455_after", "b441_start", "b441_p0",
     "b441_pre", "b441_victory", "b441_after",
 ]
+wram = [
+    "b450_start", "b450_p0", "b450_pre", "b450_victory", "b450_after", "b454_start", "b454_p0",
+    "b454_pre", "b454_victory", "b454_after", "b468_start", "b468_p0", "b468_p1", "b468_pre",
+    "b468_victory", "b468_after", "b469_start", "b469_p0", "b455_start", "b455_p0", "b441_pre",
+    "b441_victory", "b441_after",
+]
 ppuw = [
     "b450_start", "b450_p0", "b450_pre", "b450_victory", "b450_after", "b454_start", "b454_p0",
     "b454_pre", "b454_victory", "b454_after", "b468_start", "b468_p0", "b468_p1", "b468_pre",
@@ -238,12 +313,12 @@ ppuw = [
     "b469_after", "b455_start", "b455_p0", "b455_p1", "b455_after", "b441_start", "b441_p0",
     "b441_pre", "b441_victory", "b441_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 33 of 33 dumps, where the frame of the \
-reference minus that of the run is -4 to -2 (frame counters, ATB gauges, the RNG index and animation \
-state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). \
-30 of 33 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others \
-differ there (`skip`, not examined one by one unless said here). The PPU write stream is compared at \
-30 of the 30."""
+reason = """The two sides stand on the same frame at 16 of 33 dumps (the frame of the reference minus that of \
+the run is 0 to 3). 30 of 33 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 23 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 30 of the 30."""
 [routes.r24_battle_specials.skip]
 b455_p2 = "differs: fb 102 px; oam 2 bytes"
 b455_pre = "differs: fb 363 px; vram 820 bytes"
@@ -253,165 +328,161 @@ b455_victory = "differs: fb 363 px; vram 820 bytes"
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
     "b1_start", "b1_shock", "b1_health", "b1_elixir", "b1_victory", "b1_after", "b2_start",
-    "b2_r09", "b2_r19", "b2_r29", "b2_r49", "b2_r59", "b2_after", "b3_start", "b3_elixir",
+    "b2_r09", "b2_r19", "b2_r29", "b2_r39", "b2_r49", "b2_r59", "b2_after", "b3_start",
+    "b3_elixir", "b3_possess", "b3_after",
+]
+wram = [
+    "b1_start", "b1_shock", "b1_health", "b1_elixir", "b1_victory", "b1_after", "b2_start",
+    "b2_r09", "b2_r19", "b2_r29", "b2_r39", "b2_r49", "b2_r59", "b3_start", "b3_elixir",
     "b3_possess", "b3_after",
 ]
 ppuw = [
     "b1_start", "b1_shock", "b1_health", "b1_elixir", "b1_victory", "b1_after", "b2_start",
-    "b2_r09", "b2_r19", "b2_r29", "b2_r49", "b2_r59", "b2_after", "b3_start", "b3_elixir",
-    "b3_possess", "b3_after",
+    "b2_r09", "b2_r19", "b2_r29", "b2_r39", "b2_r49", "b2_r59", "b2_after", "b3_start",
+    "b3_elixir", "b3_possess", "b3_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 19 of 19 dumps, where the frame of the \
-reference minus that of the run is -5 to 0 (frame counters, ATB gauges, the RNG index and animation \
-state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). \
-17 of 19 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others \
-differ there (`skip`, not examined one by one unless said here). The PPU write stream is compared at \
-17 of the 17."""
+reason = """The two sides stand on the same frame at 13 of 19 dumps (the frame of the reference minus that of \
+the run is 0 to 1). 18 of 19 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 17 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 18 of the 18."""
 [routes.r25_battle_muddle.skip]
-b2_r39 = "differs: fb 3 px; vram 3 bytes"
-b2_victory = "differs: fb 138 px; vram 166 bytes; oam 2 bytes"
+b2_victory = "differs: fb 138 px; oam 2 bytes"
 
 [routes.r26_battle_umaro]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
     "b1_start", "b1_w19", "b1_w39", "b1_w59", "b1_victory", "b1_after",
 ]
+wram = [
+    "b1_start", "b1_w19", "b1_w39", "b1_w59", "b1_victory", "b1_after",
+]
 ppuw = [
     "b1_start", "b1_w19", "b1_w39", "b1_w59", "b1_victory", "b1_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 6 of 6 dumps, where the frame of the \
-reference minus that of the run is -4 (frame counters, ATB gauges, the RNG index and animation state \
-follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). 6 of \
-6 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
-there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 6 of \
-the 6."""
+reason = """The two sides stand on the same frame at 6 of 6 dumps. 6 of 6 dumps equal the reference in picture, \
+VRAM, CGRAM and OAM and are compared. WRAM is compared at 6 of them (`wram`), where only the classes \
+of masks.toml differ. The PPU write stream is compared at 6 of the 6."""
 
 [routes.r27_battle_monster_effects]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
-    "b46_after", "b300_start", "b300_after", "b402_start", "b402_after", "b315_start",
-    "b315_after", "b501_after", "b422_start",
+    "b46_start", "b46_after", "b300_start", "b300_p0", "b300_p1", "b300_pre", "b300_victory",
+    "b300_after", "b402_start", "b402_p0", "b402_pre", "b402_victory", "b402_after", "b315_start",
+    "b315_p0", "b315_pre", "b315_victory", "b315_after", "b501_start", "b501_p0", "b501_pre",
+    "b501_victory", "b501_after", "b422_start", "b422_p0", "b422_after",
+]
+wram = [
+    "b46_start", "b46_after", "b300_start", "b300_p0", "b300_p1", "b300_pre", "b300_victory",
+    "b300_after", "b402_start", "b402_p0", "b402_pre", "b402_victory", "b402_after", "b315_start",
+    "b315_p0", "b315_pre", "b315_victory", "b315_after", "b501_start", "b501_p0", "b501_pre",
+    "b501_victory", "b501_after", "b422_start", "b422_p0", "b422_after",
 ]
 ppuw = [
-    "b300_start",
+    "b46_start", "b46_after", "b300_start", "b300_p0", "b300_p1", "b300_pre", "b300_victory",
+    "b300_after", "b402_start", "b402_p0", "b402_pre", "b402_victory", "b402_after", "b315_start",
+    "b315_p0", "b315_pre", "b315_victory", "b315_after", "b501_start", "b501_p0", "b501_pre",
+    "b501_victory", "b501_after", "b422_start", "b422_p0", "b422_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 26 of 26 dumps, where the frame of the \
-reference minus that of the run is -285 to -101 (frame counters, ATB gauges, the RNG index and \
-animation state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes \
-one by one). 9 of 26 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the \
-others differ there (`skip`, not examined one by one unless said here). The PPU write stream is \
-compared at 1 of the 9. Where it is not, the first difference is a CPU write of $211F (3), an HDMA \
-write of $2111 in line 2 (2), an HDMA write of $2112 in line 1 (2), an HDMA write of $2112 in line 3 \
-(1)."""
-[routes.r27_battle_monster_effects.skip]
-b46_start = "differs: fb 2218 px; vram 194 bytes; cgram 30 bytes; oam 15 bytes"
-b300_p0 = "differs: fb 4834 px; vram 2306 bytes; cgram 6 bytes; oam 9 bytes"
-b300_p1 = "differs: fb 313 px; vram 7443 bytes; cgram 92 bytes; oam 38 bytes"
-b300_pre = "differs: fb 1333 px; vram 872 bytes; cgram 1 byte"
-b300_victory = "differs: fb 1333 px; vram 872 bytes; cgram 1 byte"
-b402_p0 = "differs: fb 166 px; vram 2558 bytes; cgram 92 bytes; oam 65 bytes"
-b402_pre = "differs: fb 1305 px; vram 867 bytes"
-b402_victory = "differs: fb 1305 px; vram 867 bytes"
-b315_p0 = "differs: fb 4872 px; vram 5760 bytes; cgram 73 bytes; oam 33 bytes"
-b315_pre = "differs: fb 470 px; vram 905 bytes; cgram 1 byte"
-b315_victory = "differs: fb 470 px; vram 905 bytes; cgram 1 byte"
-b501_start = "differs: fb 28 px; oam 22 bytes"
-b501_p0 = "differs: fb 342 px; vram 8476 bytes; cgram 97 bytes; oam 20 bytes"
-b501_pre = "differs: fb 443 px; vram 412 bytes"
-b501_victory = "differs: fb 443 px; vram 412 bytes"
-b422_p0 = "differs: fb 129 px; vram 1927 bytes; cgram 6 bytes"
-b422_after = "differs: fb 697 px; vram 161 bytes; oam 20 bytes"
+reason = """The two sides stand on the same frame at 26 of 26 dumps. 26 of 26 dumps equal the reference in \
+picture, VRAM, CGRAM and OAM and are compared. WRAM is compared at 26 of them (`wram`), where only \
+the classes of masks.toml differ. The PPU write stream is compared at 26 of the 26."""
 
 [routes.r28_battle_dances]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
     "b1_start", "b1_inputs", "b1_w019", "b1_w039", "b1_w059", "b1_victory", "b1_after", "b2_start",
-    "b2_w019", "b2_w039", "b2_after", "b3_start", "b3_inputs", "b3_w039", "b3_w059", "b3_after",
-    "b4_start", "b4_inputs", "b4_after", "b5_start", "b5_inputs", "b5_w019", "b5_w039", "b5_after",
-    "b6_start", "b6_inputs", "b6_w019", "b6_w039", "b6_victory", "b6_after",
+    "b2_inputs", "b2_w019", "b2_w039", "b2_victory", "b2_after", "b3_start", "b3_inputs",
+    "b3_w019", "b3_w039", "b3_w059", "b3_w079", "b3_w099", "b3_w119", "b3_w139", "b3_w159",
+    "b3_w179", "b3_w199", "b3_w219", "b3_w239", "b3_victory", "b3_after", "b4_start", "b4_w039",
+    "b4_after", "b5_start", "b5_after", "b6_start", "b6_inputs", "b6_w039", "b6_victory",
+    "b6_after",
+]
+wram = [
+    "b1_start", "b1_inputs", "b1_w019", "b1_w059", "b1_victory", "b1_after", "b2_start",
+    "b2_inputs", "b2_w019", "b2_w039", "b2_victory", "b2_after", "b3_start", "b3_inputs",
+    "b3_w019", "b3_w039", "b3_w059", "b3_w079", "b3_w099", "b3_w119", "b3_w139", "b3_w159",
+    "b3_w179", "b3_w199", "b3_w219", "b3_w239", "b3_victory", "b3_after", "b4_start", "b5_start",
 ]
 ppuw = [
     "b1_start", "b1_inputs", "b1_w019", "b1_w039", "b1_w059", "b1_victory", "b1_after", "b2_start",
-    "b2_w019", "b2_w039", "b2_after", "b3_start", "b3_inputs", "b3_w039", "b3_w059", "b4_start",
-    "b4_inputs", "b4_after", "b5_start", "b5_inputs", "b5_w019", "b5_w039", "b5_after", "b6_start",
-    "b6_inputs", "b6_w019", "b6_w039", "b6_victory", "b6_after",
+    "b2_inputs", "b2_w019", "b2_w039", "b2_victory", "b2_after", "b3_start", "b3_inputs",
+    "b3_w019", "b3_w039", "b3_w059", "b3_w079", "b3_w099", "b3_w119", "b3_w139", "b3_w159",
+    "b3_w179", "b3_w199", "b3_w219", "b3_w239", "b3_victory", "b3_after", "b4_start", "b4_w039",
+    "b4_after", "b5_start", "b5_after", "b6_start", "b6_inputs", "b6_w039", "b6_victory",
+    "b6_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 47 of 47 dumps, where the frame of the \
-reference minus that of the run is -4 to 288 (frame counters, ATB gauges, the RNG index and \
-animation state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes \
-one by one). 30 of 47 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; \
-the others differ there (`skip`, not examined one by one unless said here). The PPU write stream is \
-compared at 29 of the 30. Where it is not, the first difference is an HDMA write of $2112 in line 1 \
-(1)."""
+reason = """The two sides stand on the same frame at 33 of 47 dumps (the frame of the reference minus that of \
+the run is -6 to 146). 39 of 47 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 30 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 39 of the 39."""
 [routes.r28_battle_dances.skip]
-b2_inputs = "differs: fb 2318 px"
-b2_victory = "differs: vram 64 bytes"
-b3_w019 = "differs: cgram 103 bytes"
-b3_w079 = "differs: fb 817 px; vram 225 bytes; cgram 60 bytes; oam 38 bytes"
-b3_w099 = "differs: fb 348 px; vram 4120 bytes; cgram 91 bytes; oam 26 bytes"
-b3_w119 = "differs: fb 5169 px; vram 2098 bytes; cgram 70 bytes; oam 16 bytes"
-b3_w139 = "differs: fb 227 px; vram 2383 bytes; oam 4 bytes"
-b3_w159 = "differs: fb 577 px; vram 2469 bytes; cgram 60 bytes; oam 49 bytes"
-b3_w179 = "differs: fb 778 px; vram 248 bytes; oam 74 bytes"
-b3_w199 = "differs: fb 3039 px; vram 4053 bytes; cgram 102 bytes; oam 83 bytes"
-b3_w219 = "differs: fb 1192 px; vram 326 bytes; oam 57 bytes"
-b3_w239 = "differs: fb 5474 px; vram 739 bytes; cgram 6 bytes; oam 19 bytes"
-b3_victory = "differs: fb 248 px; vram 293 bytes; oam 2 bytes"
-b4_w019 = "differs: fb 1165 px; vram 41 bytes; oam 7 bytes"
-b4_w039 = "differs: fb 107 px; vram 234 bytes"
-b4_victory = "differs: fb 236 px; vram 441 bytes; oam 3 bytes"
-b5_victory = "differs: vram 89 bytes"
+b4_inputs = "differs: fb 209 px"
+b4_w019 = "differs: fb 806 px; vram 14 bytes; oam 53 bytes"
+b4_victory = "differs: fb 24 px; vram 195 bytes"
+b5_inputs = "differs: fb 202 px; vram 88 bytes"
+b5_w019 = "differs: fb 4367 px; vram 94 bytes; oam 38 bytes"
+b5_w039 = "differs: fb 676 px; vram 4641 bytes; cgram 72 bytes; oam 12 bytes"
+b5_victory = "differs: fb 231 px; vram 2605 bytes; cgram 61 bytes; oam 4 bytes"
+b6_w019 = "differs: fb 3 px; vram 3 bytes"
 
 [routes.r29_battle_backgrounds]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
     "b1_start", "b1_f039", "b1_fought", "b1_victory", "b1_after", "b2_start", "b2_victory",
-    "b2_after", "b3_start", "b3_after", "b4_start", "b4_victory", "b4_after", "b5_start",
-    "b5_after", "b6_start", "b6_victory", "b6_after", "b7_start", "b7_after",
+    "b2_after", "b3_start", "b3_victory", "b3_after", "b4_start", "b4_after", "b5_start",
+    "b5_victory", "b5_after", "b6_start", "b6_victory", "b6_after", "b7_start", "b7_victory",
+    "b7_after",
+]
+wram = [
+    "b1_start", "b1_f039", "b1_fought", "b1_victory", "b1_after", "b2_start", "b2_victory",
+    "b2_after", "b3_start", "b3_victory", "b3_after", "b4_start", "b5_victory", "b6_victory",
+    "b6_after", "b7_start", "b7_victory", "b7_after",
 ]
 ppuw = [
     "b1_start", "b1_f039", "b1_fought", "b1_victory", "b1_after", "b2_start", "b2_victory",
-    "b2_after", "b3_start", "b3_after", "b4_start", "b4_victory", "b4_after", "b5_start",
-    "b5_after", "b6_start", "b6_victory", "b6_after", "b7_start", "b7_after",
+    "b2_after", "b3_start", "b3_victory", "b3_after", "b4_start", "b4_after", "b5_start",
+    "b5_victory", "b5_after", "b6_start", "b6_victory", "b6_after", "b7_start", "b7_victory",
+    "b7_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 23 of 23 dumps, where the frame of the \
-reference minus that of the run is -6 to -3 (frame counters, ATB gauges, the RNG index and animation \
-state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). \
-20 of 23 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others \
-differ there (`skip`, not examined one by one unless said here). The PPU write stream is compared at \
-20 of the 20."""
+reason = """The two sides stand on the same frame at 12 of 23 dumps (the frame of the reference minus that of \
+the run is 0 to 3). 22 of 23 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 18 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 22 of the 22."""
 [routes.r29_battle_backgrounds.skip]
-b3_victory = "differs: fb 8925 px; vram 102 bytes"
-b5_victory = "differs: fb 14058 px; vram 102 bytes"
-b7_victory = "differs: vram 102 bytes"
+b4_victory = "differs: fb 30503 px; vram 102 bytes"
 
 [routes.r30_battle_monster_attacks]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
-    "b247_start", "b247_p0", "b247_pre", "b247_victory", "b247_after", "b137_start", "b137_p0",
-    "b137_pre", "b137_victory", "b137_after", "b427_start", "b427_p0", "b427_pre", "b427_victory",
-    "b427_after", "b460_start", "b460_p0", "b460_pre", "b460_victory", "b460_after", "b514_start",
-    "b514_p0", "b514_p1", "b514_pre", "b514_after",
+    "b64_start", "b64_p0", "b64_pre", "b64_victory", "b64_after", "b247_start", "b247_p0",
+    "b247_pre", "b247_victory", "b247_after", "b137_start", "b137_p0", "b137_pre", "b137_victory",
+    "b137_after", "b427_start", "b427_p0", "b427_pre", "b427_victory", "b427_after", "b460_start",
+    "b460_p0", "b460_pre", "b460_victory", "b460_after", "b514_start", "b514_p0", "b514_p1",
+    "b514_pre", "b514_after",
+]
+wram = [
+    "b64_start", "b64_p0", "b64_pre", "b64_victory", "b64_after", "b247_start", "b247_p0",
+    "b247_pre", "b247_victory", "b247_after", "b137_start", "b137_p0", "b137_pre", "b137_victory",
+    "b137_after", "b427_start", "b427_p0", "b427_pre", "b427_victory", "b427_after", "b460_start",
+    "b460_p0", "b460_pre", "b460_victory", "b460_after", "b514_start", "b514_p0", "b514_p1",
+    "b514_pre", "b514_after",
 ]
 ppuw = [
-    "b247_start", "b247_p0", "b137_start", "b137_p0", "b137_pre", "b137_victory", "b137_after",
-    "b427_start", "b427_p0", "b427_pre", "b427_victory", "b427_after", "b460_start", "b460_p0",
-    "b460_pre", "b460_victory", "b460_after", "b514_start", "b514_p0", "b514_p1", "b514_pre",
-    "b514_after",
+    "b64_start", "b64_p0", "b64_pre", "b64_victory", "b64_after", "b247_start", "b247_p0",
+    "b247_pre", "b247_victory", "b247_after", "b137_start", "b137_p0", "b137_pre", "b137_victory",
+    "b137_after", "b427_start", "b427_p0", "b427_pre", "b427_victory", "b427_after", "b460_start",
+    "b460_p0", "b460_pre", "b460_victory", "b460_after", "b514_start", "b514_p0", "b514_p1",
+    "b514_pre", "b514_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 30 of 30 dumps, where the frame of the \
-reference minus that of the run is -375 to -109 (frame counters, ATB gauges, the RNG index and \
-animation state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes \
-one by one). 25 of 30 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; \
-the others differ there (`skip`, not examined one by one unless said here). The PPU write stream is \
-compared at 22 of the 25. Where it is not, the first difference is an HDMA write of $2112 in line 3 \
-(3)."""
-[routes.r30_battle_monster_attacks.skip]
-b64_start = "differs: fb 582 px; vram 6899 bytes; cgram 92 bytes; oam 12 bytes"
-b64_p0 = "differs: fb 617 px; vram 3080 bytes; cgram 82 bytes; oam 5 bytes"
-b64_pre = "differs: fb 1221 px; vram 803 bytes; cgram 1 byte"
-b64_victory = "differs: fb 1221 px; vram 803 bytes; cgram 1 byte"
-b64_after = "differs: fb 7 px; cgram 2 bytes"
+reason = """The two sides stand on the same frame at 30 of 30 dumps. 30 of 30 dumps equal the reference in \
+picture, VRAM, CGRAM and OAM and are compared. WRAM is compared at 30 of them (`wram`), where only \
+the classes of masks.toml differ. The PPU write stream is compared at 30 of the 30."""
 
 [routes.r31_battle_blocks]
 kinds = ["vram", "cgram", "oam", "fb"]
@@ -421,70 +492,76 @@ tags = [
     "b_weapons_after", "b_ursus_start", "b_ursus_after", "b_frog_start", "b_frog_p0", "b_frog_pre",
     "b_frog_victory", "b_frog_after",
 ]
+wram = [
+    "b_block_start", "b_block_p0", "b_block_pre", "b_block_victory", "b_block_after",
+    "b_weapons_start", "b_weapons_p1", "b_weapons_pre", "b_weapons_victory", "b_weapons_after",
+    "b_ursus_start", "b_ursus_after", "b_frog_start", "b_frog_p0", "b_frog_pre", "b_frog_victory",
+    "b_frog_after",
+]
 ppuw = [
     "b_block_start", "b_block_p0", "b_block_pre", "b_block_victory", "b_block_after",
     "b_weapons_start", "b_weapons_p0", "b_weapons_p1", "b_weapons_pre", "b_weapons_victory",
     "b_weapons_after", "b_ursus_start", "b_ursus_after", "b_frog_start", "b_frog_p0", "b_frog_pre",
     "b_frog_victory", "b_frog_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 18 of 18 dumps, where the frame of the \
-reference minus that of the run is -4 (frame counters, ATB gauges, the RNG index and animation state \
-follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). 18 of \
-18 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
-there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 18 of \
-the 18."""
+reason = """The two sides stand on the same frame at 18 of 18 dumps. 18 of 18 dumps equal the reference in \
+picture, VRAM, CGRAM and OAM and are compared. WRAM is compared at 17 of them (`wram`), where only \
+the classes of masks.toml differ; at the others it differs beyond them (random numbers and counters \
+that follow a frame of offset, not examined). The PPU write stream is compared at 18 of the 18."""
 
 [routes.r32_battle_slot]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
     "b1_start", "b1_equip", "b1_reels", "b1_hbomb", "b1_victory", "b1_after",
 ]
+wram = [
+    "b1_start", "b1_equip", "b1_reels", "b1_hbomb",
+]
 ppuw = [
     "b1_start", "b1_equip", "b1_reels", "b1_hbomb", "b1_victory", "b1_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 6 of 6 dumps, where the frame of the \
-reference minus that of the run is -4 (frame counters, ATB gauges, the RNG index and animation state \
-follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). 6 of \
-6 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
-there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 6 of \
-the 6."""
+reason = """The two sides stand on the same frame at 6 of 6 dumps. 6 of 6 dumps equal the reference in picture, \
+VRAM, CGRAM and OAM and are compared. WRAM is compared at 4 of them (`wram`), where only the classes \
+of masks.toml differ; at the others it differs beyond them (random numbers and counters that follow \
+a frame of offset, not examined). The PPU write stream is compared at 6 of the 6."""
 
 [routes.r33_battle_change]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
-    "b514_after", "b451_start", "b452_start", "b456_start",
+    "b471_start", "b471_p", "b512_start", "b512_p", "b514_after", "b451_start", "b451_after",
+    "b452_start", "b456_start",
+]
+wram = [
+    "b471_start", "b471_p", "b512_start",
 ]
 ppuw = [
-    "b514_after", "b451_start", "b452_start", "b456_start",
+    "b471_start", "b471_p", "b512_start", "b512_p", "b451_start", "b452_start", "b456_start",
 ]
-reason = """WRAM is not compared: it differs from the reference at 23 of 23 dumps, where the frame of the \
-reference minus that of the run is 47 to 737 (frame counters, ATB gauges, the RNG index and \
-animation state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes \
-one by one). 4 of 25 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the \
-others differ there (`skip`, not examined one by one unless said here). The PPU write stream is \
-compared at 4 of the 4. The reference run ends after b456_pre: there the wait for $628D = 01 (the \
-victory) times out after 6000 frames on snes9x, so b456_victory and b456_after have no reference \
-dump (Chadarnook's battle, driven by fixed waits, takes another course there; not examined)."""
+reason = """The two sides stand on the same frame at 4 of 23 dumps (the frame of the reference minus that of the \
+run is -3249 to 4). 9 of 25 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 3 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 7 of the 9. Where it is not, the first difference is an HDMA write \
+of $2111 in line 1 (1), an HDMA write of $2112 in line 1 (1). The reference run ends after b456_pre: \
+there the wait for $628D = 01 (the victory) times out after 6000 frames on snes9x, so b456_victory \
+and b456_after have no reference dump (Chadarnook's battle, driven by fixed waits, takes another \
+course there; not examined)."""
 [routes.r33_battle_change.skip]
-b471_start = "differs: fb 726 px; vram 8353 bytes; cgram 60 bytes; oam 5 bytes"
-b471_p = "differs: fb 13324 px; vram 5697 bytes; oam 20 bytes"
-b512_start = "differs: fb 13481 px; vram 6255 bytes; cgram 66 bytes; oam 48 bytes"
-b512_p = "differs: fb 28071 px; vram 12688 bytes; cgram 190 bytes; oam 47 bytes"
-b513_start = "differs: fb 26520 px; vram 6215 bytes; cgram 64 bytes; oam 17 bytes"
-b513_p = "differs: fb 30535 px; vram 2859 bytes; cgram 6 bytes; oam 20 bytes"
-b514_start = "differs: fb 30475 px; vram 2861 bytes; cgram 6 bytes; oam 20 bytes"
-b514_pre = "differs: fb 17896 px; vram 2614 bytes; cgram 92 bytes; oam 49 bytes"
-b451_p0 = "differs: fb 209 px; vram 4569 bytes; cgram 93 bytes; oam 28 bytes"
-b451_pre = "differs: fb 1346 px; vram 773 bytes; cgram 2 bytes"
-b451_victory = "differs: fb 1346 px; vram 773 bytes; cgram 2 bytes"
-b451_after = "differs: fb 7 px; cgram 2 bytes"
-b452_p0 = "differs: vram 3540 bytes; cgram 92 bytes; oam 74 bytes"
-b452_pre = "differs: fb 1110 px; vram 882 bytes; cgram 1 byte"
-b452_victory = "differs: fb 1110 px; vram 882 bytes; cgram 1 byte"
-b452_after = "differs: vram 32 bytes"
-b456_p0 = "differs: vram 76 bytes; oam 4 bytes"
-b456_p2 = "differs: fb 8044 px; vram 5408 bytes; cgram 79 bytes; oam 61 bytes"
-b456_pre = "differs: fb 4184 px; vram 5691 bytes; cgram 97 bytes; oam 68 bytes"
+b513_start = "differs: fb 13400 px; vram 166 bytes"
+b513_p = "differs: fb 7377 px; vram 513 bytes; oam 18 bytes"
+b514_start = "differs: fb 7431 px; vram 513 bytes; oam 18 bytes"
+b514_pre = "differs: fb 7622 px; vram 2769 bytes; cgram 98 bytes; oam 83 bytes"
+b451_p0 = "differs: fb 83 px; vram 1892 bytes; cgram 6 bytes; oam 4 bytes"
+b451_pre = "differs: fb 842 px; vram 361 bytes; cgram 1 byte"
+b451_victory = "differs: fb 842 px; vram 361 bytes; cgram 1 byte"
+b452_p0 = "differs: fb 78 px; vram 3479 bytes; cgram 92 bytes; oam 64 bytes"
+b452_pre = "differs: fb 842 px; vram 361 bytes; cgram 2 bytes"
+b452_victory = "differs: fb 842 px; vram 361 bytes; cgram 2 bytes"
+b452_after = "differs: fb 7 px; cgram 2 bytes"
+b456_p0 = "differs: fb 60 px; vram 4460 bytes; cgram 61 bytes; oam 4 bytes"
+b456_p2 = "differs: fb 8140 px; vram 5507 bytes; cgram 78 bytes; oam 11 bytes"
+b456_pre = "differs: fb 4280 px; vram 5851 bytes; cgram 97 bytes; oam 18 bytes"
 b456_victory = "no reference dump: the reference run ends before it (see the reason)"
 b456_after = "no reference dump: the reference run ends before it (see the reason)"
 
@@ -492,123 +569,136 @@ b456_after = "no reference dump: the reference run ends before it (see the reaso
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
     "b447_start", "b447_pre", "b447_after", "b385_start", "b385_pre", "b385_after", "b497_start",
-    "b497_pre", "b497_after", "b387_start", "b387_p", "b387_pre", "b387_victory", "b387_after",
+    "b497_pre", "b497_after", "b387_start", "b387_p", "b387_after",
+]
+wram = [
+    "b447_start", "b447_pre", "b447_after", "b385_start", "b385_pre", "b385_after", "b497_start",
+    "b497_pre", "b497_after", "b387_start",
 ]
 ppuw = [
     "b447_start", "b447_pre", "b447_after", "b385_start", "b385_pre", "b385_after", "b497_start",
-    "b497_pre", "b497_after", "b387_start", "b387_p", "b387_pre", "b387_victory", "b387_after",
+    "b497_pre", "b497_after", "b387_start", "b387_p", "b387_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 14 of 14 dumps, where the frame of the \
-reference minus that of the run is -4 (frame counters, ATB gauges, the RNG index and animation state \
-follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). 14 of \
-14 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
-there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 14 of \
-the 14."""
+reason = """The two sides stand on the same frame at 13 of 14 dumps (the frame of the reference minus that of \
+the run is -1 to 0). 12 of 14 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 10 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 12 of the 12."""
+[routes.r34_battle_events.skip]
+b387_pre = "differs: fb 7 px; cgram 1 byte"
+b387_victory = "differs: fb 7 px; cgram 1 byte"
 
 [routes.r35_battle_gau]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
-    "leap_start", "leap_pre", "leap_after", "return_start", "return_kill", "return_after",
-    "hit_start", "hit_kill", "hit_menu", "hit_pre", "hit_after",
+    "leap_start", "leap_pre", "leap_after", "return_start", "return_kill", "return_end",
+    "return_pre", "return_after", "hit_start", "hit_kill", "hit_end", "hit_menu", "hit_pre",
+    "hit_after",
+]
+wram = [
+    "leap_start", "leap_pre", "leap_after", "return_start", "return_kill", "return_end",
+    "return_pre", "return_after", "hit_start", "hit_kill", "hit_end", "hit_menu", "hit_pre",
+    "hit_after",
 ]
 ppuw = [
-    "leap_start", "leap_pre", "leap_after", "return_start", "return_kill", "return_after",
-    "hit_start", "hit_kill", "hit_menu", "hit_pre", "hit_after",
+    "leap_start", "leap_pre", "leap_after", "return_start", "return_kill", "return_end",
+    "return_pre", "return_after", "hit_start", "hit_kill", "hit_end", "hit_menu", "hit_pre",
+    "hit_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 14 of 14 dumps, where the frame of the \
-reference minus that of the run is -19 to -4 (frame counters, ATB gauges, the RNG index and \
-animation state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes \
-one by one). 11 of 14 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; \
-the others differ there (`skip`, not examined one by one unless said here). The PPU write stream is \
-compared at 11 of the 11."""
-[routes.r35_battle_gau.skip]
-return_end = "differs: fb 1252 px; vram 3 bytes; cgram 30 bytes; oam 2 bytes"
-return_pre = "differs: fb 835 px; vram 476 bytes; cgram 2 bytes"
-hit_end = "differs: fb 199 px; vram 5 bytes"
+reason = """The two sides stand on the same frame at 14 of 14 dumps. 14 of 14 dumps equal the reference in \
+picture, VRAM, CGRAM and OAM and are compared. WRAM is compared at 14 of them (`wram`), where only \
+the classes of masks.toml differ. The PPU write stream is compared at 14 of the 14."""
 
 [routes.r36_battle_banon]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
     "gestahl_start", "gestahl_pre", "gestahl_after", "banon_start", "banon_pre", "banon_after",
 ]
+wram = [
+    "gestahl_start", "gestahl_pre", "gestahl_after", "banon_start", "banon_pre", "banon_after",
+]
 ppuw = [
     "gestahl_start", "gestahl_pre", "gestahl_after", "banon_start", "banon_pre", "banon_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 6 of 6 dumps, where the frame of the \
-reference minus that of the run is -4 (frame counters, ATB gauges, the RNG index and animation state \
-follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). 6 of \
-6 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
-there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 6 of \
-the 6."""
+reason = """The two sides stand on the same frame at 6 of 6 dumps. 6 of 6 dumps equal the reference in picture, \
+VRAM, CGRAM and OAM and are compared. WRAM is compared at 6 of them (`wram`), where only the classes \
+of masks.toml differ. The PPU write stream is compared at 6 of the 6."""
 
 [routes.r37_battle_ai_targets]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
-    "dadaluma_start", "ultros_start", "specter_start", "phunbaba_start", "phunbaba_after",
-    "vargas_start", "vargas_after", "piranha_start", "piranha_pre", "piranha_victory",
-    "piranha_after", "wrexsoul_start", "wrexsoul_p", "wrexsoul_pre", "wrexsoul_victory",
-    "wrexsoul_after", "face_start", "face_p", "face_pre", "face_after",
+    "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "dadaluma_after",
+    "ultros_start", "ultros_p", "ultros_pre", "ultros_victory", "ultros_after", "specter_start",
+    "specter_p", "specter_pre", "specter_victory", "specter_after", "phunbaba_start", "phunbaba_p",
+    "phunbaba_pre", "phunbaba_after", "vargas_start", "vargas_after", "piranha_start",
+    "face_start", "face_after",
+]
+wram = [
+    "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "dadaluma_after",
+    "ultros_start", "ultros_p", "ultros_pre", "ultros_victory", "ultros_after", "specter_start",
+    "specter_p", "specter_pre", "specter_victory", "specter_after", "phunbaba_start",
 ]
 ppuw = [
-    "dadaluma_start", "ultros_start", "specter_start", "phunbaba_start", "vargas_start",
-    "vargas_after", "piranha_start", "wrexsoul_start", "wrexsoul_p", "wrexsoul_pre",
-    "wrexsoul_victory", "wrexsoul_after", "face_start", "face_p", "face_pre", "face_after",
+    "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "dadaluma_after",
+    "ultros_start", "ultros_p", "ultros_pre", "ultros_victory", "ultros_after", "specter_start",
+    "specter_p", "specter_pre", "specter_victory", "specter_after", "phunbaba_start", "phunbaba_p",
+    "phunbaba_pre", "phunbaba_after", "vargas_start", "vargas_after", "piranha_start",
+    "face_start", "face_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 37 of 37 dumps, where the frame of the \
-reference minus that of the run is -392 to -4 (frame counters, ATB gauges, the RNG index and \
-animation state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes \
-one by one). 20 of 37 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; \
-the others differ there (`skip`, not examined one by one unless said here). The PPU write stream is \
-compared at 16 of the 20. Where it is not, the first difference is an HDMA write of $2112 in line 3 \
-(3), an HDMA write of $2112 in line 1 (1)."""
+reason = """The two sides stand on the same frame at 4 of 37 dumps (the frame of the reference minus that of the \
+run is -306 to 86). 24 of 37 dumps equal the reference in picture, VRAM, CGRAM and OAM and are \
+compared; the others differ there (`skip`, not examined one by one unless said here). WRAM is \
+compared at 16 of them (`wram`), where only the classes of masks.toml differ; at the others it \
+differs beyond them (random numbers and counters that follow a frame of offset, not examined). The \
+PPU write stream is compared at 24 of the 24."""
 [routes.r37_battle_ai_targets.skip]
-dadaluma_p = "differs: fb 220 px; vram 2945 bytes; cgram 50 bytes; oam 58 bytes"
-dadaluma_pre = "differs: fb 50609 px; vram 41497 bytes; cgram 473 bytes; oam 515 bytes"
-dadaluma_victory = "differs: fb 50609 px; vram 41497 bytes; cgram 473 bytes; oam 515 bytes"
-dadaluma_after = "differs: fb 7 px; vram 32 bytes; cgram 2 bytes"
-ultros_p = "differs: fb 1689 px; vram 201 bytes; oam 39 bytes"
-ultros_pre = "differs: fb 7 px; vram 32 bytes; cgram 1 byte"
-ultros_victory = "differs: fb 7 px; vram 32 bytes; cgram 1 byte"
-ultros_after = "differs: vram 32 bytes"
-specter_p = "differs: fb 138 px; vram 1014 bytes; cgram 90 bytes; oam 23 bytes"
-specter_pre = "differs: fb 1310 px; vram 938 bytes; cgram 1 byte"
-specter_victory = "differs: fb 1310 px; vram 938 bytes; cgram 1 byte"
-specter_after = "differs: fb 7 px; vram 32 bytes; cgram 2 bytes"
-phunbaba_p = "differs: fb 161 px; vram 47 bytes"
-phunbaba_pre = "differs: fb 200 px; vram 72 bytes"
-vargas_p = "differs: vram 75 bytes"
-vargas_pre = "differs: fb 6222 px; vram 75 bytes; cgram 8 bytes; oam 136 bytes"
-piranha_p = "differs: fb 167 px; vram 81 bytes; oam 45 bytes"
+vargas_p = "differs: vram 105 bytes"
+vargas_pre = "differs: fb 9078 px; vram 105 bytes; cgram 12 bytes; oam 136 bytes"
+piranha_p = "differs: fb 1171 px; vram 2776 bytes; cgram 28 bytes; oam 39 bytes"
+piranha_pre = "differs: fb 1312 px; vram 889 bytes; cgram 2 bytes"
+piranha_victory = "differs: fb 1312 px; vram 889 bytes; cgram 2 bytes"
+piranha_after = "differs: fb 7 px; cgram 2 bytes"
+wrexsoul_start = "differs: fb 198 px; vram 366 bytes"
+wrexsoul_p = "differs: vram 3845 bytes; cgram 68 bytes; oam 40 bytes"
+wrexsoul_pre = "differs: fb 49920 px; vram 736 bytes; cgram 475 bytes; oam 515 bytes"
+wrexsoul_victory = "differs: fb 49920 px; vram 736 bytes; cgram 475 bytes; oam 515 bytes"
+wrexsoul_after = "differs: fb 7 px; cgram 2 bytes"
+face_p = "differs: fb 2417 px; vram 6876 bytes; cgram 91 bytes; oam 50 bytes"
+face_pre = "differs: fb 1312 px; vram 889 bytes; cgram 1 byte"
 
 [routes.r38_battle_shadowfang]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
     "b1_start", "b1_f015", "b1_fought", "b1_victory", "b1_after",
 ]
+wram = [
+    "b1_start", "b1_f015", "b1_fought", "b1_victory", "b1_after",
+]
 ppuw = [
     "b1_start", "b1_f015", "b1_fought", "b1_victory", "b1_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 5 of 5 dumps, where the frame of the \
-reference minus that of the run is -4 (frame counters, ATB gauges, the RNG index and animation state \
-follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). 5 of \
-5 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
-there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 5 of \
-the 5."""
+reason = """The two sides stand on the same frame at 5 of 5 dumps. 5 of 5 dumps equal the reference in picture, \
+VRAM, CGRAM and OAM and are compared. WRAM is compared at 5 of them (`wram`), where only the classes \
+of masks.toml differ. The PPU write stream is compared at 5 of the 5."""
 
 [routes.r39_battle_runic_dance]
 kinds = ["vram", "cgram", "oam", "fb"]
 tags = [
     "b1_start", "b1_absorbed", "b1_stumbled", "b1_after",
 ]
+wram = [
+    "b1_start", "b1_absorbed", "b1_stumbled",
+]
 ppuw = [
     "b1_start", "b1_absorbed", "b1_stumbled", "b1_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 5 of 5 dumps, where the frame of the \
-reference minus that of the run is -4 to -2 (frame counters, ATB gauges, the RNG index and animation \
-state follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). \
-4 of 5 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
-there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 4 of \
-the 4."""
+reason = """The two sides stand on the same frame at 1 of 5 dumps (the frame of the reference minus that of the \
+run is -1 to 1). 4 of 5 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; \
+the others differ there (`skip`, not examined one by one unless said here). WRAM is compared at 3 of \
+them (`wram`), where only the classes of masks.toml differ; at the others it differs beyond them \
+(random numbers and counters that follow a frame of offset, not examined). The PPU write stream is \
+compared at 4 of the 4."""
 [routes.r39_battle_runic_dance.skip]
 b1_victory = "differs: vram 19 bytes"
 
@@ -620,18 +710,22 @@ tags = [
     "ifrit_p", "ifrit_pre", "ifrit_victory", "ifrit_after", "chad_start", "chad_p", "chad_pre",
     "chad_victory", "chad_after",
 ]
+wram = [
+    "b1_start", "b1_reels", "b1_joker", "b1_victory", "b1_after", "icedragon_start", "icedragon_p",
+    "icedragon_pre", "icedragon_victory", "icedragon_after", "ifrit_start", "ifrit_p", "ifrit_pre",
+    "ifrit_victory", "ifrit_after", "chad_start", "chad_p", "chad_pre", "chad_victory",
+    "chad_after",
+]
 ppuw = [
     "b1_start", "b1_revivify", "b1_reels", "b1_joker", "b1_victory", "b1_after", "icedragon_start",
     "icedragon_p", "icedragon_pre", "icedragon_victory", "icedragon_after", "ifrit_start",
     "ifrit_p", "ifrit_pre", "ifrit_victory", "ifrit_after", "chad_start", "chad_p", "chad_pre",
     "chad_victory", "chad_after",
 ]
-reason = """WRAM is not compared: it differs from the reference at 21 of 21 dumps, where the frame of the \
-reference minus that of the run is -4 (frame counters, ATB gauges, the RNG index and animation state \
-follow the lag frames; the scene-keyed routes r05, r06 and r13 mask these classes one by one). 21 of \
-21 dumps equal the reference in picture, VRAM, CGRAM and OAM and are compared; the others differ \
-there (`skip`, not examined one by one unless said here). The PPU write stream is compared at 21 of \
-the 21."""
+reason = """The two sides stand on the same frame at 21 of 21 dumps. 21 of 21 dumps equal the reference in \
+picture, VRAM, CGRAM and OAM and are compared. WRAM is compared at 20 of them (`wram`), where only \
+the classes of masks.toml differ; at the others it differs beyond them (random numbers and counters \
+that follow a frame of offset, not examined). The PPU write stream is compared at 21 of the 21."""
 
 [routes.r48_songs]
 kinds = ["cgram", "oam"]
@@ -649,13 +743,13 @@ tags = [
     "fadeout", "previous", "stop", "afterstop", "quick", "echo3",
 ]
 ppuw = []
-reason = """The route checks the sound program: compare_spc.py compares the sound tables in WRAM and the instrument \
-tables of the SPC RAM with the reference at all 97 dumps. After every song the event engine waits in `lda hRDNMI / bpl`, \
-which ends after another number of fields on the two sides (docs/STATUS.md, "SPC upload and song change (12-28)"), so the \
-water, tile and frame counters stand elsewhere: WRAM differs at every dump, VRAM and picture at most. Palette and \
-sprites do not depend on them."""
+reason = """The route checks the sound program: compare_spc.py compares the sound tables in WRAM and the \
+instrument tables of the SPC RAM with the reference at all 97 dumps. The wait for RDNMI after a song \
+command takes as long as on snes9x on average, but not frame by frame, so the water, tile and frame \
+counters stand elsewhere: WRAM differs at every dump, VRAM and picture at most. Palette and sprites \
+do not depend on them."""
 [routes.r48_songs.skip]
-echo5 = "differs: cgram"
+echo5 = "differs: cgram 1 bytes"
 
 [routes.r49_audio]
 kinds = ["cgram", "oam"]
@@ -664,6 +758,6 @@ tags = [
     "song3f", "song41", "song49", "song4f", "quick", "echo3", "echo5",
 ]
 ppuw = []
-reason = """The route checks the sound: compare_audio.py compares the output of the S-DSP with the reference before all 16 \
-dumps, compare_spc.py the SPC RAM. As in r48 the RDNMI wait after a song command sets the frame counters apart, so WRAM, \
-VRAM and picture differ at every dump; palette and sprites are equal."""
+reason = """The route checks the sound: compare_audio.py compares the output of the S-DSP with the reference \
+before all 16 dumps, compare_spc.py the SPC RAM. As in r48 the frame counters stand a few frames \
+apart, so WRAM differs at every dump, VRAM and picture at most; palette and sprites are equal."""

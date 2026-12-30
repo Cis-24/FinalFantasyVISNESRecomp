@@ -3,13 +3,13 @@
 ## Phase
 Since 11-04 there is a new history: `main` consists of a single commit with the state of phase 8 (r05 still pending). Work happens directly on `main`, large changes go through a branch and a PR (working rules); phase branches are gone. The old history exists only locally under `archiv/main`, `archiv/phase/03-scaffold` to `archiv/phase/08-battle` and the tags `m04-first-build` to `m07-menu`; the commit IDs further down refer to it. Push none of it. Details: "Session end 11-04 (GitHub preparation)".
 
-Phase 9 (world map and Mode 7) completed: tag `m09-world` (12-28), see "World milestone (12-28)". Phase 10 (sound) started 12-28: SPC upload and song change checked, see "SPC upload and song change (12-28)", sound compared with snes9x, see "Audio comparison (12-28)". Phase 9 started 12-20: routes r07 (world map on foot) and r08 (vehicles) done, the world module's dispatch coverage (PLAN item "World-Modul") done 12-28 with r45 to r47, the mode 7 matrix and the IRQ splits compared line by line (12-28). The last P3 issue group ("Framework-Pin", #26) is on `main` since 12-26 (PR #50): snesrecomp pin `31c677078fcf`, fork branch `ff6/rebase-upstream`.
+Phase 9 (world map and Mode 7) completed: tag `m09-world` (12-28), see "World milestone (12-28)". Phase 10 (sound) started 12-28: SPC upload and song change checked, see "SPC upload and song change (12-28)", sound compared with snes9x, see "Audio comparison (12-28)". Phase 9 started 12-20: routes r07 (world map on foot) and r08 (vehicles) done, the world module's dispatch coverage (PLAN item "World-Modul") done 12-28 with r45 to r47, the mode 7 matrix and the IRQ splits compared line by line (12-28). The last P3 issue group ("Framework-Pin", #26) is on `main` since 12-26 (PR #50): snesrecomp pin `31c677078fcf`, since 12-30 `deae00c603b3`, fork branch `ff6/rebase-upstream`.
 
 Phase 8 (battle) completed: tag `m08-battle` (12-19), see "Battle milestone (12-19)".
 
 Phase 7 (menu) completed: squash commit on `main`, tag `m07-menu` (11-02), intermediate states on `phase/07-menu`. Phase 8 (battle) started on `phase/08-battle`. Result of phase 7: menu tour `r04` in the quick suite (0 ROM misses, 101/101 dumps equal to the reference, see "Menu dispatch list"), `r12_menu_scroll` checks list scrolling frame by frame (112/112 equal, see "Menu interrupts, window HDMA, list scrolling"), manual test passed (see "Manual menu test"). Phase 6: tag `m06-field` (39a8a3b, 11-01). Phase 5: squash commit 6ac334c, tag `m05-title` (10-29). Phase 4: tag m04-first-build (767d33a).
 
-Summary (12-30, RDNMI wait, fix ready for a pin session): the open question of 12-28 is answered. The long waits after a song command (up to 58 frames, snes9x at most 10) are a bug of the framework, not the console: `$4210` answers with the flag as it was when the reading instruction started. A test loop ends at 69% of the fields on bsnes, Mesen and snes9x and at 23% here. The fix is a local commit on the framework branch `ff6/rdnmi-read-clock`, the pin is unchanged. With it the waits equal snes9x (sum over 97 steps 431 to 432), and 851 of 1074 dumps lie within one frame of the reference instead of 50. It changes the expectations of most routes, so it needs its own pin session. See "RDNMI at the read's clock (12-30)".
+Summary (12-30, pin session, RDNMI at the read's clock): snesrecomp pin `deae00c603b3` (one commit on `31c677078fcf`). The long waits after a song command (up to 58 frames, snes9x at most 10) were a bug of the framework, not the console: `$4210` answered with the flag as it was when the reading instruction started. A test loop ends at 69% of the fields on bsnes, Mesen and snes9x and ended at 23% here. Now the waits equal snes9x (sum over 97 steps 431 to 432), and 694 of 1074 dumps stand on the very frame of the reference, before 17. All expectations are written again. The battle routes compare more: 436 of 508 dumps (before 394), 380 of them with WRAM (before none). 271 tool tests OK, 3301 PASS, 0 FAIL, 17 SKIP in the route rows, 0 ROM misses and 0 tripwires in all 48 routes. See "RDNMI at the read's clock (12-30)" and "Pin session 12-30".
 
 Summary (12-28, audio comparison, r49): the second PLAN item of phase 10. Before it: no dispatch miss in the last run. All 85 songs and 12 other song changes, five seconds each, recorded on both sides: the SPC program writes the same values to the DSP registers in the same order, at most 4 samples apart, and the sound is the same but for small differences of the mixer (level at most 0.56 dB). The framework's per-clock DSP gives the samples of snes9x bit for bit; the game uses the framework's faster native mixer, which does not. New route `r49_audio.txt` and suite row `Audio` (`compare_audio.py`). No change to the runtime or `recomp/`. 269 tool tests OK, 3205 PASS, 0 FAIL, 17 SKIP in the route rows, 0 ROM misses and 0 tripwires in all 48 routes. See "Audio comparison (12-28)".
 
@@ -973,17 +973,46 @@ Done 11-05: r05 misses resolved, r05 in `validation/routes` and `QUICK` (see "r0
 - **Chocobo, two masked lines:** `ChocoIRQ` waits for the end of the H-blank and writes `$2105` and `$2131` at the start of lines 79 and 157 (dots 49 and 46). snes9x draws the whole line with the new value; the framework replays CPU writes by whole lines, those of line L before line L + 1 (`beam_frame_driver.c`, `ppu_rasterApplyLine(line - 1)`), so picture rows 78 (240 pixels) and 156 (up to 64) show the old one. The console would switch within the line. A fix belongs in the framework (replay with the dot position); then both masks go.
 - Not covered: the serpent trench, the magitek train and the mode 7 cutscenes (`$E1` to `$FE` of `VehicleCmdTbl`, `TrainCmdTbl`); they belong to the PLAN item "World-Modul".
 
+## Pin session 12-30
+- **Pin:** `deae00c603b31059a66a718d1105d3b0c0e72d60`, patch 0019; the fork's branch `ff6/rebase-upstream` moves forward by this commit. What it does and how it was found: "RDNMI at the read's clock (12-30)".
+- **`$4211` (TIMEUP)** still answers at the clock of the instruction's start. FF6 never polls it: the IRQ handlers and the start of field and world read it once to acknowledge. Left alone.
+- **Framework tests:** 76 of 85 C sections pass, the 9 red ones are the known platform failures of MinGW; the new section "$4210 at the access" passes. The frame driver tests that do not link under MinGW were run with stubs and pass.
+- **Regen and build:** `src/gen` `ac0b98404e58c7a7`; the generated code is that of the old pin (only the build digest in `module_v2.c` differs from another checkout). A run of all routes gives the same dumps, byte for byte, as the trial run before the session.
+- **Expectations:** events and WRAM hashes of 47 routes changed, because the event engine no longer stands still at the first song and everything after it comes up to 4 frames earlier; r01 is unchanged.
+- **Against snes9x** (1074 dumps):
+
+| | before | now |
+|---|---|---|
+| on the same frame | 17 | 694 |
+| at most one frame apart | 50 | 851 |
+| picture, VRAM, CGRAM and OAM equal | 856 | 907 |
+| PPU write stream equal | 991 | 1040 |
+| WRAM equal, with the masks | 455 | 833 |
+
+- **Battle routes r15 to r40:** the scope in `validation/reference.toml` is measured again: 436 of 508 dumps compared (before 394), the PPU write stream at 434 (before 376). New key `wram` (`ref_scope.py`): WRAM is compared at 380 dumps, for the first time in these routes. Only twelve classes differ there (beam gauge, copies of the field's direct page, animation counters, dead stack, Condemned counter); each has its mask with the reason, apart from the masks of the scene-keyed routes.
+- **What still differs in the battle routes** (70 dumps, two more have no reference): a battle takes another course after one random roll on another frame (r21 from its third battle on, 7 MP of a reward), or follows a frame of offset that is left (r28, r33, r37). At 21 of them both sides stand on the same frame; looked at were r19, r21, r28, r34, r37 and r39: random numbers, the phase of a text or an animation, no error of drawing. r28 `b2_inputs` was only snes9x's green rounding.
+- **Scene-keyed routes:** `$10D1` (BG3 animation counter) in r04 and r12 is a mask of its own now; 11 dumps joined existing masks of their class; `c_victory` of r13 and `side_victory` of r14 are skipped with the reason, the wait before them ends in the middle of a change of text. Three masks hid nothing any more and are gone.
+- **Not run:** the co-simulation. Its split in frame 3519 begins in this very wait, so it is worth another look.
+- Not versioned (`work/rdnmi`): test ROM and loop (`t.s`, `w.s`), `meas.py` (equality per dump), `masks1.py`, `scope3.py`, `prune.py`.
+
+## Session end 12-30 (pin session)
+- Block: the RDNMI fix as the new framework pin.
+- State: `main`; submodule `deae00c603b3`; `src/gen` and `build/` up to date.
+- Full suite without `--update`, 8 routes at a time (909 s): 271 tool tests OK, 3301 PASS, 0 FAIL, 17 SKIP in the route rows, 0 ROM misses and 0 tripwires in all 48 routes.
+- Open misses: none.
+- Next step: phase 10, listening test (`work/hoerprobe/hoerprobe.html`).
+
 ## RDNMI at the read's clock (12-30)
 - **Question:** after a song command the event engine waits in `lda $4210 / bpl` with the NMI on, on the port far longer than on snes9x. Which side does the console follow?
 - **Test loop** (`work/rdnmi`, not versioned): a test ROM of our own runs that loop (52 clocks from slow ROM) while its NMI handler takes a random time, and counts at how many fields it ends. bsnes 11342 of 16384 (69.2%), Mesen 11342, snes9x 11350. The same loop put into WRAM of the running game: snes9x 6273 of 9001 (69.7%), the port 2027 (22.5%).
 - **Why 69%:** the loop ends when V=225 begins anywhere under the `lda`: the instruction runs to its end, its read sees the flag, and only then comes the NMI. If V=225 begins under the `bpl`, the NMI handler reads `$4210` first and the loop goes on for another field.
 - **Cause:** the beam is walked at instruction boundaries. `$4212` projects it to the clock of the read, `$4210` did not, so a `lda` under which V=225 began still read the flag as clear (`snes_readReg`, `runner/src/snes/snes.c`).
-- **Fix:** commit `deae00c6` on the local framework branch `ff6/rdnmi-read-clock` (on top of the pin `31c677078fcf`, not pushed; worktree `work/rdnmi/fw`, patch in `work/rdnmi/patch`), with `tests/dma/rdnmi_read_clock_test.c`. The port then ends at 6280 of 9001 (69.8%); with `SNESRECOMP_RDNMI_EXACT=0` at 2027 as before. The NMI and field tests of `tests/frame_driver` pass. Seven tests of `tests/test_beam_events.py` do not link under MinGW, with and without the fix.
+- **Fix:** commit `deae00c6` (patch 0019, on top of the pin `31c677078fcf`), with `tests/dma/rdnmi_read_clock_test.c`. The port then ends at 6280 of 9001 (69.8%); with `SNESRECOMP_RDNMI_EXACT=0` at 2027 as before. The NMI and field tests of `tests/frame_driver` pass. Seven tests of `tests/test_beam_events.py` do not link under MinGW, with and without the fix.
 - **In the game** (all 48 routes with an exe that differs only in `snes.c`): 0 ROM misses, 0 tripwires, `SPC RAM` and `Audio` green.
   - Waits after songs `$00` to `$52`: average 4.1, at most 10, as on snes9x; sum over all 97 steps 431, snes9x 432, before 821.
   - Frame of the dumps against snes9x: 851 of 1074 within one frame, before 50. The constant offset of 4 frames that `validation/reference.toml` names for many battle routes was this bug. 17 routes have no offset at all now, before 2, and battles that ran apart run with the same random numbers as the reference.
   - 1276 rows fail, as expected for a change of timing: 1075 are our own hashes and events, 201 are comparisons with snes9x. Of the 189 dump rows among them 155 are the one byte `$10D1` (counter of the BG3 animation, one frame of phase) in r04 and r12. The other 34 were only looked at in samples (counters, random course of a battle). `r33` and parts of `r37` and `r28` run apart from the reference from one battle on.
-- **To do in the pin session:** move the pin, write the expectations again, check the 34 rows and the masks, and compare WRAM where `reference.toml` leaves it out because of the 4 frames. `$4211` (TIMEUP) reads with the clock of the instruction's start as well and should be looked at then.
+- **Adopted:** see "Pin session 12-30".
 
 ## Audio comparison (12-28)
 - **Recording:** the 97 steps of r48 with 300 frames of play each, on both sides, with every write to a DSP register and every sample the DSP puts out. Both sides give raw 16-bit stereo at about 32040 Hz, so nothing is resampled. The recordings used changed copies of the core and of the game (register log, sample ring); they are not part of the repository.

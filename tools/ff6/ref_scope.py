@@ -9,6 +9,7 @@ routes, whose differences are masked one by one in validation/masks.toml).
 
 A route with an entry prints `mode scoped` and one line per compared dump:
     tag <tag> <kind,kind,...> <ppuw 0|1>
+`kinds` holds for all dumps in `tags`; those that `wram` names are compared with WRAM as well.
 
 The entry must account for every dump of the route (validation/routes/<route>.txt): each one is in
 `tags` (compared) or in `skip` (not compared, with the observed difference). A malformed file or
@@ -19,7 +20,7 @@ import argparse, os, re, sys, tomllib
 GR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCOPE = os.path.join(GR, "validation", "reference.toml")
 KINDS = ("wram", "vram", "cgram", "oam", "fb")
-KEYS = {"kinds", "tags", "ppuw", "reason", "skip"}
+KEYS = {"kinds", "tags", "ppuw", "wram", "reason", "skip"}
 
 
 def fail(msg):
@@ -71,6 +72,11 @@ def scope(route, path=SCOPE, gr=GR):
     ppuw = strings(entry, "ppuw", route)
     if set(ppuw) - set(tags):
         fail(f"{route}: `ppuw` names dumps that are not in `tags`: {sorted(set(ppuw) - set(tags))}")
+    wram = strings(entry, "wram", route)
+    if set(wram) - set(tags):
+        fail(f"{route}: `wram` names dumps that are not in `tags`: {sorted(set(wram) - set(tags))}")
+    if wram and "wram" in kinds:
+        fail(f"{route}: `wram` has no effect, `kinds` names it for every dump")
     skip = entry.get("skip", {})
     if not isinstance(skip, dict) or not all(isinstance(v, str) and v.strip() for v in skip.values()):
         fail(f"{route}: `skip` maps a dump to the reason it is not compared")
@@ -83,7 +89,7 @@ def scope(route, path=SCOPE, gr=GR):
     open_ = [t for t in dumps if t not in tags and t not in skip]
     if open_:
         fail(f"{route}: dumps neither compared nor skipped: {open_}")
-    return [(t, kinds, t in ppuw) for t in tags]
+    return [(t, ["wram", *kinds] if t in wram else kinds, t in ppuw) for t in tags]
 
 
 def main():

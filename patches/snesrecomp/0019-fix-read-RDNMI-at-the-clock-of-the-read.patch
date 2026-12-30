@@ -1,0 +1,265 @@
+From deae00c603b31059a66a718d1105d3b0c0e72d60 Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Wed, 30 Dec 2026 19:46:10 +0100
+Subject: [PATCH] fix: read RDNMI at the clock of the read
+
+$4210 answered with the flag as the last beam walk left it, which is the
+start of the reading instruction. When V=225 began under the read, it
+returned a clear flag, the NMI followed and its handler took the flag, so
+a `lda $4210 / bpl` with the NMI on waited another field. FF6 waits this
+way after every song command, up to a second.
+
+The read now projects the beam to its own bus cycle, as $4212 does, and
+the walk does not raise a flag again that the read has taken. A 52-clock
+loop at random phase ends at 69% of the fields, as on bsnes, MesenCE and
+snes9x; before it was 23%. SNESRECOMP_RDNMI_EXACT=0 restores the old read.
+---
+ runner/src/snes/snes.c            | 61 ++++++++++++++++++++--
+ tests/dma/rdnmi_read_clock_test.c | 87 +++++++++++++++++++++++++++++++
+ tests/run_c_tests.sh              | 10 ++++
+ tests/test_beam_events.py         |  1 +
+ 4 files changed, 155 insertions(+), 4 deletions(-)
+ create mode 100644 tests/dma/rdnmi_read_clock_test.c
+
+diff --git a/runner/src/snes/snes.c b/runner/src/snes/snes.c
+index 3f46b81e..4da40545 100644
+--- a/runner/src/snes/snes.c
++++ b/runner/src/snes/snes.c
+@@ -322,6 +322,15 @@ void snes_set_ppu_beam_enabled(Snes *snes, bool enabled) {
+ 
+ static bool s_raster_irq_beam_off;
+ static bool s_rdnmi_beam_off;
++/* A $4210 read saw the flag of a V=225 the beam has not walked to yet, and
++ * cleared it (snes_rdnmi_at_read). Lives within one instruction, not saved. */
++static bool s_rdnmi_read_ahead;
++/* The beam reaches V=225: the flag rises, unless the read that is running saw
++ * it already. */
++static void snes_rdnmi_raise(Snes *snes) {
++  if (!s_rdnmi_beam_off && !s_rdnmi_read_ahead) snes->rdnmiPending = true;
++  s_rdnmi_read_ahead = false;
++}
+ void snes_set_rdnmi_beam_enabled(bool enabled) {
+   s_rdnmi_beam_off = !enabled;
+ }
+@@ -440,6 +449,7 @@ void snes_reset(Snes* snes, bool hard) {
+   snes->rdnmiPending = false;
+   snes->fieldParity = false;
+   snes->cpuReadClocked = false;
++  s_rdnmi_read_ahead = false;
+   snes->inIrq = false;
+   snes->inVblank = false;
+   snes->autoJoyRead = false;
+@@ -776,7 +786,7 @@ static uint32_t snes_advance_beam(Snes *snes, uint32_t clocks, bool check_irq,
+           h = 0; v++; if (v >= 262u) { v = 0; parity = !parity; }
+           len = snes_line_clocks(snes, v, parity);
+           if (v == 225u) {
+-            if (!s_rdnmi_beam_off) snes->rdnmiPending = true;
++            snes_rdnmi_raise(snes);
+             snes_picture_field_boundary(snes);
+           }
+           if (v == 0u) snes->rdnmiPending = false;
+@@ -839,7 +849,7 @@ static uint32_t snes_advance_beam(Snes *snes, uint32_t clocks, bool check_irq,
+       h = 0;
+       v++;
+       if (v == 225u) {
+-        if (!s_rdnmi_beam_off) snes->rdnmiPending = true;
++        snes_rdnmi_raise(snes);
+         snes_picture_field_boundary(snes);
+       }
+       if (v >= 262u) {
+@@ -1178,13 +1188,56 @@ uint8_t snes_regOpenBus(uint16_t adr, uint8_t driven_value, uint8_t open_bus) {
+   return (uint8_t)((driven_value & driven) | (open_bus & ~driven));
+ }
+ 
++/* RDNMI at the read's own clock (2 clocks into its bus cycle), as $4212 below.
++ * The beam is walked at instruction boundaries (interpreter) or to the end of
++ * the access (paced compiled code), so without this a `lda $4210` that V=225
++ * began under read the flag as clear, the NMI followed and its handler took
++ * the flag: `lda $4210 / bpl` with the NMI on then waited another field. The
++ * loop of 52 clocks ends at 69% of the fields on bsnes, MesenCE and snes9x and
++ * did at 23% here. The flag shows from H=2 of line 225 (bsnes CPU::nmiPoll).
++ * Only where the access clock is known; SNESRECOMP_RDNMI_EXACT=0: the flag as
++ * the last walk left it. */
++#define SNES_RDNMI_SEEN_CLOCKS 2
++static bool snes_rdnmi_at_read(Snes *snes, bool *keep) {
++  extern bool rtl_apu_master_clock(void);
++  extern uint64_t rtl_cpu_master_now(void);
++  extern uint32_t interp_bridge_access_lead(uint16_t adr, uint32_t fallback);
++  static int env = -2;
++  if (env == -2) { const char *e = getenv("SNESRECOMP_RDNMI_EXACT"); env = !(e && e[0] == '0'); }
++  *keep = false;
++  if (s_rdnmi_beam_off || !env || !rtl_apu_master_clock()) return !s_rdnmi_beam_off && snes->rdnmiPending;
++  const uint64_t now = rtl_cpu_master_now();
++  uint64_t at;
++  if (snes->cpuReadClocked) {
++    at = now - 4u;  /* the access is charged: 6 clocks, read at the second */
++  } else {
++    const uint32_t lead = interp_bridge_access_lead(0x4210, SNES_ALU_NO_LEAD);
++    if (lead == SNES_ALU_NO_LEAD) return snes->rdnmiPending;
++    at = now + lead + snes_refresh_stall(snes, now, lead);
++  }
++  int64_t h;
++  int v;
++  snes_beam_at_clock(snes, at, &h, &v, NULL);
++  const bool vblank = v > 225 || (v == 225 && h >= SNES_RDNMI_SEEN_CLOCKS);
++  if (snes->rdnmiPending) {
++    /* The walk is past the read: the flag rose after it, and stays. */
++    if (v == 224 || (v == 225 && !vblank)) *keep = true;
++    return vblank;
++  }
++  if (!vblank || snes->vPos >= 225u || s_rdnmi_read_ahead) return false;
++  s_rdnmi_read_ahead = true;
++  return true;
++}
++
+ uint8_t snes_readReg(Snes* snes, uint16_t adr) {
+   switch(adr) {
+     case 0x4210: {
++      bool keep;
++      const bool pending = snes_rdnmi_at_read(snes, &keep);
+       uint8_t val = 0x2; // CPU version (4 bit)
+       // Beam-driven hosts latch independently of NMITIMEN. Keep accepting
+       // inNmi for existing frame hosts which explicitly deliver each NMI.
+-      val |= ((!s_rdnmi_beam_off && snes->rdnmiPending) || snes->inNmi) << 7;
++      val |= (pending || snes->inNmi) << 7;
+       // Real hardware clears the NMI-pending latch on read. Without this
+       // a stale `inNmi=true` would persist across NMI handler exit and
+       // produce a spurious second-read=true if anything re-reads $4210
+@@ -1192,7 +1245,7 @@ uint8_t snes_readReg(Snes* snes, uint16_t adr) {
+       // value, but a hardware-correct read-clear costs one store and
+       // is the right contract for game #2.)
+       snes->inNmi = false;
+-      snes->rdnmiPending = false;
++      if (!keep) snes->rdnmiPending = false;
+       return val;
+     }
+     case 0x4211: {
+diff --git a/tests/dma/rdnmi_read_clock_test.c b/tests/dma/rdnmi_read_clock_test.c
+new file mode 100644
+index 00000000..58a9224b
+--- /dev/null
++++ b/tests/dma/rdnmi_read_clock_test.c
+@@ -0,0 +1,87 @@
++/* $4210 at the access's own clock (SNESRECOMP_RDNMI_EXACT), on the real beam:
++ * V=225 beginning inside the reading instruction. The reference is bsnes and
++ * MesenCE, where a 52-clock `lda $4210 / bpl` with the NMI on ends at the
++ * fields whose V=225 falls inside the lda. */
++#define rtl_cpu_master_now harness_rtl_cpu_master_now
++#define interp_bridge_access_lead harness_access_lead
++#define rtl_apu_master_clock harness_apu_master_clock
++#define main hdma_harness_main
++#include "hdma_timing_test.c"
++#undef main
++#undef rtl_apu_master_clock
++#undef interp_bridge_access_lead
++#undef rtl_cpu_master_now
++#include <assert.h>
++
++static uint64_t s_now;
++static uint32_t s_lead = 26;   /* lda abs from slow ROM: 3 fetches of 8, read at 2 */
++uint64_t rtl_cpu_master_now(void) { return s_now; }
++uint32_t interp_bridge_access_lead(uint16_t adr, uint32_t fallback) {
++  return adr == 0x4210 && s_lead ? s_lead : fallback;
++}
++bool rtl_apu_master_clock(void) { return true; }
++
++enum { LINE = 256000 };        /* the clock V=225 begins at */
++
++/* The beam as the last walk left it: at clock `now`, `before` clocks to V=225. */
++static void place(Snes *s, uint64_t now) {
++  s->vPos = 224; s->hPos = 0; s->beamMasterLast = LINE - 1364;
++  s->rdnmiPending = false; s->inNmi = false;
++  snes_sync_master_clock(s, now);
++  s_now = now;
++}
++static bool flag(Snes *s) { return (snes_readReg(s, 0x4210) & 0x80) != 0; }
++
++int main(int argc, char **argv) {
++  const bool exact = argc < 2 || strcmp(argv[1], "off") != 0;
++  setenv("SNESRECOMP_RDNMI_EXACT", exact ? "1" : "0", 1);
++  setenv("SNESRECOMP_REFRESH_AT_BEAM", "0", 1);
++  Dma dma = {0};
++  Snes s = {0};
++  s.dma = &dma; s.ram = ram; s.hdmaBeamOff = true;
++  g_interp_apu_driving = 1;
++
++  /* Interpreter: the clock is the instruction's start, the read 26 later. */
++  for (int start = -60; start <= 20; start++) {
++    place(&s, LINE + start);
++    const bool seen = exact ? start + 26 >= 2 : start >= 0;
++    assert(flag(&s) == seen);
++    assert(!flag(&s));                           /* a read clears it */
++    snes_sync_master_clock(&s, LINE + 100);      /* ... also for the walk that reaches V=225 */
++    assert(s.rdnmiPending == !seen);
++  }
++  /* The next field has its flag again. */
++  place(&s, LINE - 10);
++  (void)flag(&s);
++  snes_sync_master_clock(&s, LINE + 100);
++  s.rdnmiPending = false;
++  snes_sync_master_clock(&s, LINE + 2 * 357368);
++  assert(s.rdnmiPending);
++
++  /* Compiled code: the access is charged, the read was 4 clocks ago. The walk
++   * may be past V=225 already; a flag that rose after the read stays. */
++  s.cpuReadClocked = true;
++  for (int now = -8; now <= 20; now++) {
++    place(&s, LINE + now);
++    const bool seen = exact ? now - 4 >= 2 : now >= 0;
++    assert(flag(&s) == seen);
++    snes_sync_master_clock(&s, LINE + 100);
++    assert(s.rdnmiPending == !seen);
++  }
++  s.cpuReadClocked = false;
++
++  /* The flag ends with vblank, at the read's clock as well. */
++  if (exact) {
++    s.vPos = 261; s.hPos = 1350; s.beamMasterLast = 900000; s.rdnmiPending = true; s_now = 900000;
++    assert(!flag(&s));
++  }
++  /* No access clock (compiled code that is not paced): as the walk left it. */
++  s_lead = 0;
++  place(&s, LINE - 10);
++  assert(!flag(&s));
++  snes_sync_master_clock(&s, LINE + 100);
++  assert(flag(&s));
++
++  printf("RDNMI at the read's clock (%s) PASS\n", exact ? "exact" : "off");
++  return 0;
++}
+diff --git a/tests/run_c_tests.sh b/tests/run_c_tests.sh
+index 65733bd1..36433264 100644
+--- a/tests/run_c_tests.sh
++++ b/tests/run_c_tests.sh
+@@ -356,6 +356,16 @@ echo "=== \$4212 at the access, the automatic joypad read's decision, refresh po
+     $GC_SECTIONS_LINKER -lm -o "$OUT/hvbjoy_refresh_test"
+ "$OUT/hvbjoy_refresh_test"
+ 
++echo "=== \$4210 at the access ==="
++"$CC" -std=c11 -Wall -Wextra -O1 -DSNESRECOMP_REVERSE_DEBUG=0 \
++    -ffunction-sections -fdata-sections \
++    -I "$ROOT/tests/dma" -I "$ROOT/runner/src" -I "$ROOT/runner/src/snes" \
++    "$ROOT/tests/dma/rdnmi_read_clock_test.c" \
++    "$ROOT/runner/src/snes/snes.c" "$ROOT/runner/src/snes/dma.c" \
++    "$ROOT/runner/src/snes/sdd1.c" \
++    $GC_SECTIONS_LINKER -lm -o "$OUT/rdnmi_read_clock_test"
++for mode in on off; do "$OUT/rdnmi_read_clock_test" "$mode"; done
++
+ echo "=== beam frame driver: IRQ approach and DMA subtraction ==="
+ for t in irq_approach_test irq_halt_test interrupt_entry_test exact_rules_test; do
+ "$CC" -std=c11 -O1 -DSNESRECOMP_REVERSE_DEBUG=0 \
+diff --git a/tests/test_beam_events.py b/tests/test_beam_events.py
+index 3341f5fd..e9efd7d8 100644
+--- a/tests/test_beam_events.py
++++ b/tests/test_beam_events.py
+@@ -123,6 +123,7 @@ def test_short_line(tmp_path, mode):
+ 
+ @pytest.mark.parametrize('test,extra', [
+     ('dma/hvbjoy_refresh_test.c', []),
++    ('dma/rdnmi_read_clock_test.c', []),
+     ('dma/muldiv_latency_test.c', []),
+     ('dma/refresh_access_clock_test.c', []),
+     ('dma/irq_match_test.c', []),
+-- 
+2.56.0.windows.3
+

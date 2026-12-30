@@ -89,7 +89,7 @@ start  = 0x1508
 end    = 0x15fd
 reason = """Dead CPU stack below the field's main loop: S=$15FF from field/reset.asm:17; while it waits for VBlank only the return address ($15FE-$15FF, checked) lies on top. Below it is what the NMI and the main loop pushed last, which depends on the phase of the dump."""
 routes = ["r02", "r03", "r05", "r06", "r10", "r11", "r13", "r14", "r41", "r42", "r43", "r44"]
-tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "pincer_after", "side_after", "m7_after", "mo_after", "cm_after", "fx_after", "mz_5"]
+tags   = ["intro17", "intro14", "introF4", "cliff", "dlg1", "dlg7", "dlg8", "control", "start", "col_left", "col_right", "dlg_south", "back_south", "dlg_north", "m006", "m00d", "m00e", "m020", "m072", "m082", "m088", "m08d", "m0b1", "m0e7", "m105", "m116", "m12a", "m139", "m13d", "m150", "m15f", "m167", "m185", "m187", "m188", "m18a", "m18e", "m190", "door_n13", "door_m27", "door_n13b", "door_m006", "door_m007", "door_m006b", "b_dlg_north", "b_after", "b_dlg_next", "after", "c_after", "pincer_after", "side_after", "m7_after", "mo_after", "cm_after", "fx_after", "mz_5", "mz_13", "mz_16"]
 
 [[mask]]
 file   = "wram"
@@ -144,8 +144,8 @@ file   = "wram"
 start  = 0x0028
 end    = 0x0028
 reason = """DP scratch that does not live beyond the frame; differs only here (phase of the main loop)."""
-routes = ["r03"]
-tags   = ["back_south"]
+routes = ["r03", "r05"]
+tags   = ["back_south", "b_after"]
 
 [[mask]]
 file   = "fb"
@@ -440,14 +440,6 @@ tags   = ["b_victory", "victory", "msg3", "side_msg1", "msg1"]
 
 [[mask]]
 file   = "wram"
-start  = 0x0076
-end    = 0x0077
-reason = """Pointer into the battle script commands (notes/battle-ram.txt:57). In the reference it was character 0's turn at the victory ($62CA = 00), see the turn state below."""
-routes = ["r05"]
-tags   = ["b_victory"]
-
-[[mask]]
-file   = "wram"
 start  = 0x0098
 end    = 0x0098
 reason = """Frame counter of the graphics module, +1 per frame (notes/battle-ram.txt:90)."""
@@ -637,14 +629,6 @@ end    = 0x6202
 reason = """Like $61C2, character 2."""
 routes = ["r05", "r06", "r13", "r14", "r42", "r43"]
 tags   = ["b_t01", "b_t03", "b_victory", "b_msg1", "b_msg2", "b_msg3", "b_after", "b_dlg_next", "m04", "m05", "m06", "m07", "m08", "m09", "m10", "m12", "m13", "m14", "slot", "victory", "msg1", "msg2", "msg3", "after", "c09", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_after", "back_msg1", "back_victory", "hb_z1", "hb_z2", "hb_z3", "sc_c1a", "sc_c1b", "sc_c2", "sc_c3", "sc_end", "cm_after", "back_after", "back_msg2", "back_msg3", "side_after", "side_msg1", "side_msg2", "side_msg3"]
-
-[[mask]]
-file   = "wram"
-start  = 0x64bb
-end    = 0x64cb
-reason = """Magitek state ($64BA-$64CC, notes/battle-ram.txt:1655-1666): tile numbers of the current animation frame per character, alternating between $C030/$C034/$C038."""
-routes = ["r05"]
-tags   = ["b_after", "b_dlg_next", "b_msg1", "b_msg2", "b_msg3"]
 
 [[mask]]
 file   = "wram"
@@ -1437,7 +1421,7 @@ start  = 0x3E4C
 end    = 0x3E5F
 reason = """Retaliation flags per target ($3E4C + 2 per target, notes/battle-ram.txt:1061): the poison and regen/seize/phantasm counter bits follow the counters at $3AF0 (see that mask), so they flip on other frames."""
 routes = ["r42"]
-tags   = ["oc_1", "oc_3", "oc_4"]
+tags   = ["oc_1", "oc_3", "oc_4", "oc_2"]
 
 [[mask]]
 file   = "wram"
@@ -1608,14 +1592,6 @@ tags   = ["mz_5", "mz_13", "mz_16"]
 
 [[mask]]
 file   = "vram"
-start  = 0x5000
-end    = 0x53FF
-reason = """Animated map tiles, VRAM word $2800 on (field/anim.asm:362): one animation step apart, like the counters $106A-$10E9. Under the snesrecomp pin of 2026-12-20 the three dumps no longer fall where the step is equal; the route header says the same of the other block sizes."""
-routes = ["r44"]
-tags   = ["mz_5", "mz_13", "mz_16"]
-
-[[mask]]
-file   = "vram"
 start  = 0x6000
 end    = 0x63FF
 reason = """Animated BG3 tiles of the steam, VRAM word $3000 on (field/anim.asm:534), one animation step apart like the map tiles."""
@@ -1706,7 +1682,7 @@ start  = 0x15EF
 end    = 0x15EF
 reason = """Low byte of the PC in the frame of the last NMI (S = $15F1). It shows which of the two instructions of the wait loop (EE011C lda $24, EE011E beq; on a vehicle EE0238 lda a:$0024, EE023B beq) the NMI interrupted."""
 routes = ["r08"]
-tags   = ["air_start", "choco_start", "choco_forest", "choco_left", "choco_coast", "choco_nomap"]
+tags   = ["choco_left", "choco_off", "choco_right", "landed"]
 
 [[mask]]
 file   = "wram"
@@ -1722,7 +1698,7 @@ start  = 0x15FB
 end    = 0x15FB
 reason = """Low byte of the PC in the frame of the last NMI on the field. It shows which of the two instructions of the wait loop (C00566, C00568) the NMI interrupted."""
 routes = ["r08"]
-tags   = ["tower_in"]
+tags   = ["deck"]
 
 [[mask]]
 file   = "wram"
@@ -1879,7 +1855,7 @@ start  = 0x021E
 end    = 0x021E
 reason = """Frames of the game time: they count on through the loading and the battles, which differ by single frames."""
 routes = ["r47"]
-tags   = ["ride_start", "ride2"]
+tags   = ["ride2", "jet_a", "jet_b", "ride_end"]
 
 [[mask]]
 file   = "wram"
@@ -1940,3 +1916,119 @@ last   = 39
 reason = """The HDMA table of $211D runs across the beam gauge $0630 (see its mask), as in r08; the height of the horizon decides on which line. Not visible: mode 7 starts further down."""
 routes = ["r46"]
 tags   = ["trench_a", "trench_b", "veh_cmds", "pigeon", "vector_a", "vector_b", "vector_c"]
+
+# 2026-12-30 (snesrecomp pin deae00c6: RDNMI at the clock of the read). The field is entered on the same frame as on snes9x
+# now, one step of the BG3 animation apart; before, four frames apart, the counter stood at the same half.
+
+[[mask]]
+file   = "wram"
+start  = 0x10d1
+end    = 0x10d1
+reason = """Low byte of the BG3 animation counter (notes/field-ram.txt:649), +$80 per step, frozen while the menu is open. Its phase depends on the frame the map was loaded in. $10D2 (the frame index) stays checked."""
+routes = ["r04", "r12"]
+tags   = ["main", "item", "item_char", "item_used", "item_back", "item_moved", "item_opts", "item_arrange", "item_rare", "item_list2", "name_change", "name_letter", "main_rename", "main_char", "skills", "skills_magic", "magic_target", "magic_cast", "magic_back", "magic_order", "skills_genju", "genju_detail", "skills_bushido", "skills_blitz", "skills_lore", "skills_biggs", "skills_rage", "skills_dance", "main_skills", "equip", "equip_slot", "equip_items", "equip_changed", "equip_opts", "equip_optimum", "equip_remove", "equip_removed", "equip_opts2", "equip_biggs", "equip_empty", "equip_optimum2", "party_equip", "relic", "relic_slot", "relic_items", "relic_changed", "relic_remove", "relic_removed", "status", "status_2", "main_status", "config", "config_speed", "config_cmdset", "cmd_arrange", "config_back", "char_ctrl", "config_p2", "config_window", "config_color", "config_revert", "main_config", "order", "order_row", "order_swap", "main_order", "save", "save_saved", "save_confirm", "save_saved2", "main_save", "s_main", "s_item", "s_itd1_0", "s_itd1_1", "s_itd1_2", "s_itd1_3", "s_itd1_4", "s_itd1_5", "s_itd1_6", "s_itd2_0", "s_itd2_1", "s_itd2_2", "s_itd2_3", "s_itd2_4", "s_itd2_5", "s_itd2_6", "s_ithd_0", "s_ithd_1", "s_itu1_0", "s_itu1_1", "s_itu1_2", "s_itu1_3", "s_itu1_4", "s_itu1_5", "s_itu1_6", "s_ithu_0", "s_ithu_1", "s_main2", "s_skills", "s_magic", "s_mgd1_0", "s_mgd1_1", "s_mgd1_2", "s_mgd1_3", "s_mgd1_4", "s_mgd1_5", "s_mgd1_6", "s_mgd2_0", "s_mgd2_1", "s_mgd2_2", "s_mgd2_3", "s_mgd2_4", "s_mgd2_5", "s_mgd2_6", "s_mghd_0", "s_mghd_1", "s_mgu1_0", "s_mgu1_1", "s_mgu1_2", "s_mgu1_3", "s_mgu1_4", "s_mgu1_5", "s_mgu1_6", "s_mghu_0", "s_mghu_1", "s_main3", "s_equip", "s_eqlist", "s_eqd1_0", "s_eqd1_1", "s_eqd1_2", "s_eqd1_3", "s_eqd1_4", "s_eqd1_5", "s_eqd1_6", "s_eqd2_0", "s_eqd2_1", "s_eqd2_2", "s_eqd2_3", "s_eqd2_4", "s_eqd2_5", "s_eqd2_6", "s_eqhd_0", "s_eqhd_1", "s_equ1_0", "s_equ1_1", "s_equ1_2", "s_equ1_3", "s_equ1_4", "s_equ1_5", "s_equ1_6", "s_eqhu_0", "s_eqhu_1", "s_main4"]
+
+# Battle routes r15 to r40 (2026-12-30): since both sides run on the same frame, WRAM is compared as well at the dumps
+# reference.toml names in `wram`. These are the only differences left there. The entries are kept apart from those of the
+# scene-keyed routes, whose tags they would widen.
+
+[[mask]]
+file   = "wram"
+start  = 0x0630
+end    = 0x0632
+reason = """Beam gauge of the field's main loop (field/reset.asm:155-168), frozen at the battle start; no code reads it for a decision."""
+routes = ["r15", "r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "r25", "r26", "r27", "r28", "r29", "r30", "r31", "r32", "r33", "r34", "r35", "r36", "r37", "r38", "r39", "r40"]
+tags   = ["guards_start", "guards_mid", "guards_victory", "guards_msg1", "guards_msg2", "guards_msg3", "guards_after", "tekarmor_start", "tekarmor_mid", "tekarmor_victory", "tekarmor_msg1", "tekarmor_after", "b1_start", "b1_c08", "b1_c17", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after", "b2_start", "b2_victory", "b2_msg1", "b2_after", "b3_start", "b3_c36", "b3_victory", "b3_msg1", "b3_msg2", "b3_msg3", "b3_after", "b4_start", "b4_c52", "b4_victory", "b4_msg1", "b4_after", "b5_start", "b5_after", "a_start", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "a_after", "b_start", "b_msg1", "b_msg2", "b_msg3", "b_msg4", "b_after", "c_start", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_msg4", "c_after", "b235_start", "b235_mid", "b235_victory", "b235_after", "b64_start", "b64_mid", "b64_victory", "b64_msg1", "b64_after", "b17_start", "b17_mid", "b17_victory", "b17_msg1", "b17_after", "b38_start", "b38_mid", "b158_start", "b158_msg1", "b158_msg2", "b158_msg3", "b387_start", "b387_mid", "b387_pre", "b387_victory", "b387_after", "b452_pre", "b452_victory", "b452_after", "b444_start", "b444_mid", "b444_pre", "b444_victory", "b444_after", "b462_mid", "b462_pre", "b462_victory", "b462_after", "b440_start", "b460_start", "b460_mid", "b460_pre", "b460_victory", "b460_after", "b1_e02", "b1_e06", "b1_victory", "b2_e13", "b1_a03", "b1_a07", "b1_a11", "b1_a15", "b1_a19", "b2_a03", "b2_a07", "b2_a11", "b2_pepup", "b3_a00", "b3_a01", "b1_a01", "b450_start", "b450_p0", "b450_pre", "b450_victory", "b450_after", "b454_start", "b454_p0", "b454_pre", "b454_victory", "b454_after", "b468_start", "b468_p0", "b468_p1", "b468_pre", "b468_victory", "b468_after", "b469_start", "b469_p0", "b455_start", "b455_p0", "b441_pre", "b441_victory", "b441_after", "b1_shock", "b1_health", "b1_elixir", "b2_r09", "b2_r19", "b2_r29", "b2_r39", "b2_r49", "b2_r59", "b3_elixir", "b3_possess", "b1_w19", "b1_w39", "b1_w59", "b46_start", "b46_after", "b300_start", "b300_p0", "b300_p1", "b300_pre", "b300_victory", "b300_after", "b402_start", "b402_p0", "b402_pre", "b402_victory", "b402_after", "b315_start", "b315_p0", "b315_pre", "b315_victory", "b315_after", "b501_start", "b501_p0", "b501_pre", "b501_victory", "b501_after", "b422_start", "b422_p0", "b422_after", "b1_inputs", "b1_w019", "b1_w059", "b2_inputs", "b2_w019", "b2_w039", "b3_inputs", "b3_w019", "b3_w039", "b3_w059", "b3_w079", "b3_w099", "b3_w119", "b3_w139", "b3_w159", "b3_w179", "b3_w199", "b3_w219", "b3_w239", "b1_f039", "b1_fought", "b5_victory", "b6_victory", "b6_after", "b7_start", "b7_victory", "b7_after", "b64_p0", "b64_pre", "b247_start", "b247_p0", "b247_pre", "b247_victory", "b247_after", "b137_start", "b137_p0", "b137_pre", "b137_victory", "b137_after", "b427_start", "b427_p0", "b427_pre", "b427_victory", "b427_after", "b460_p0", "b514_start", "b514_p0", "b514_p1", "b514_pre", "b514_after", "b_block_start", "b_block_p0", "b_block_pre", "b_block_victory", "b_block_after", "b_weapons_start", "b_weapons_p1", "b_weapons_pre", "b_weapons_victory", "b_weapons_after", "b_ursus_start", "b_ursus_after", "b_frog_start", "b_frog_p0", "b_frog_pre", "b_frog_victory", "b_frog_after", "b1_equip", "b1_reels", "b1_hbomb", "b471_start", "b471_p", "b512_start", "b447_start", "b447_pre", "b447_after", "b385_start", "b385_pre", "b385_after", "b497_start", "b497_pre", "b497_after", "leap_start", "leap_pre", "leap_after", "return_start", "return_kill", "return_end", "return_pre", "return_after", "hit_start", "hit_kill", "hit_end", "hit_menu", "hit_pre", "hit_after", "gestahl_start", "gestahl_pre", "gestahl_after", "banon_start", "banon_pre", "banon_after", "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "dadaluma_after", "ultros_start", "ultros_p", "ultros_pre", "ultros_victory", "ultros_after", "specter_start", "specter_p", "specter_pre", "specter_victory", "specter_after", "phunbaba_start", "b1_f015", "b1_absorbed", "b1_stumbled", "b1_joker", "icedragon_start", "icedragon_p", "icedragon_pre", "icedragon_victory", "icedragon_after", "ifrit_start", "ifrit_p", "ifrit_pre", "ifrit_victory", "ifrit_after", "chad_start", "chad_p", "chad_pre", "chad_victory", "chad_after"]
+
+[[mask]]
+file   = "wram"
+start  = 0xf230
+end    = 0xf232
+reason = """Copy of the beam gauge $0630-$0632: PushMode7Vars (world/init.asm) saves $0520-$0BFF to $7E:F120 for the march of the opening."""
+routes = ["r15", "r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "r25", "r26", "r27", "r28", "r29", "r30", "r31", "r32", "r33", "r34", "r35", "r36", "r37", "r38", "r39", "r40"]
+tags   = ["guards_start", "guards_mid", "guards_victory", "guards_msg1", "guards_msg2", "guards_msg3", "guards_after", "tekarmor_start", "tekarmor_mid", "tekarmor_victory", "tekarmor_msg1", "tekarmor_after", "b1_start", "b1_c08", "b1_c17", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after", "b2_start", "b2_victory", "b2_msg1", "b2_after", "b3_start", "b3_c36", "b3_victory", "b3_msg1", "b3_msg2", "b3_msg3", "b3_after", "b4_start", "b4_c52", "b4_victory", "b4_msg1", "b4_after", "b5_start", "b5_after", "a_start", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "a_after", "b_start", "b_msg1", "b_msg2", "b_msg3", "b_msg4", "b_after", "c_start", "c_victory", "c_msg1", "c_msg2", "c_msg3", "c_msg4", "c_after", "b235_start", "b235_mid", "b235_victory", "b235_after", "b64_start", "b64_mid", "b64_victory", "b64_msg1", "b64_after", "b17_start", "b17_mid", "b17_victory", "b17_msg1", "b17_after", "b38_start", "b38_mid", "b158_start", "b158_msg1", "b158_msg2", "b158_msg3", "b387_start", "b387_mid", "b387_pre", "b387_victory", "b387_after", "b452_start", "b452_mid", "b452_pre", "b452_victory", "b452_after", "b444_start", "b444_mid", "b444_pre", "b444_victory", "b444_after", "b462_mid", "b462_pre", "b462_victory", "b462_after", "b440_start", "b460_start", "b460_mid", "b460_pre", "b460_victory", "b460_after", "b1_e02", "b1_e06", "b1_victory", "b2_e13", "b1_a03", "b1_a07", "b1_a11", "b1_a15", "b1_a19", "b2_a03", "b2_a07", "b2_a11", "b2_pepup", "b3_a00", "b3_a01", "b1_a01", "b450_start", "b450_p0", "b450_pre", "b450_victory", "b450_after", "b454_start", "b454_p0", "b454_pre", "b454_victory", "b454_after", "b468_start", "b468_p0", "b468_p1", "b468_pre", "b468_victory", "b468_after", "b469_start", "b469_p0", "b455_start", "b455_p0", "b441_pre", "b441_victory", "b441_after", "b1_shock", "b1_health", "b1_elixir", "b2_r09", "b2_r19", "b2_r29", "b2_r39", "b2_r49", "b2_r59", "b3_elixir", "b3_possess", "b1_w19", "b1_w39", "b1_w59", "b46_start", "b46_after", "b300_start", "b300_p0", "b300_p1", "b300_pre", "b300_victory", "b300_after", "b402_start", "b402_p0", "b402_pre", "b402_victory", "b402_after", "b315_start", "b315_p0", "b315_pre", "b315_victory", "b315_after", "b501_start", "b501_p0", "b501_pre", "b501_victory", "b501_after", "b422_start", "b422_p0", "b422_after", "b1_inputs", "b1_w019", "b1_w059", "b2_inputs", "b2_w019", "b2_w039", "b3_inputs", "b3_w019", "b3_w039", "b3_w059", "b3_w079", "b3_w099", "b3_w119", "b3_w139", "b3_w159", "b3_w179", "b3_w199", "b3_w219", "b3_w239", "b1_f039", "b1_fought", "b5_victory", "b6_victory", "b6_after", "b7_start", "b7_victory", "b7_after", "b64_p0", "b64_pre", "b247_start", "b247_p0", "b247_pre", "b247_victory", "b247_after", "b137_start", "b137_p0", "b137_pre", "b137_victory", "b137_after", "b427_start", "b427_p0", "b427_pre", "b427_victory", "b427_after", "b460_p0", "b514_start", "b514_p0", "b514_p1", "b514_pre", "b514_after", "b_block_start", "b_block_p0", "b_block_pre", "b_block_victory", "b_block_after", "b_weapons_start", "b_weapons_p1", "b_weapons_pre", "b_weapons_victory", "b_weapons_after", "b_ursus_start", "b_ursus_after", "b_frog_start", "b_frog_p0", "b_frog_pre", "b_frog_victory", "b_frog_after", "b1_equip", "b1_reels", "b1_hbomb", "b471_start", "b471_p", "b512_start", "b447_start", "b447_pre", "b447_after", "b385_start", "b385_pre", "b385_after", "b497_start", "b497_pre", "b497_after", "leap_start", "leap_pre", "leap_after", "return_start", "return_kill", "return_end", "return_pre", "return_after", "hit_start", "hit_kill", "hit_end", "hit_menu", "hit_pre", "hit_after", "gestahl_start", "gestahl_pre", "gestahl_after", "banon_start", "banon_pre", "banon_after", "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "dadaluma_after", "ultros_start", "ultros_p", "ultros_pre", "ultros_victory", "ultros_after", "specter_start", "specter_p", "specter_pre", "specter_victory", "specter_after", "phunbaba_start", "b1_f015", "b1_absorbed", "b1_stumbled", "b1_joker", "icedragon_start", "icedragon_p", "icedragon_pre", "icedragon_victory", "icedragon_after", "ifrit_start", "ifrit_p", "ifrit_pre", "ifrit_victory", "ifrit_after", "chad_start", "chad_p", "chad_pre", "chad_victory", "chad_after"]
+
+[[mask]]
+file   = "wram"
+start  = 0x1214
+end    = 0x1214
+reason = """Copy of the field DP at the battle start ($1200-$12FF, notes/field-ram.txt:843): $14, scratch, a copy of $48. The field does not read the copy again after the battle."""
+routes = ["r15", "r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "r25", "r26", "r27", "r28", "r29", "r30", "r31", "r32", "r33", "r34", "r35", "r36", "r37", "r38", "r39", "r40"]
+tags   = ["guards_start", "guards_mid", "guards_victory", "guards_msg1", "guards_msg2", "guards_msg3", "guards_after", "b1_start", "b1_c08", "b1_c17", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after", "b3_start", "b3_c36", "b3_victory", "b3_msg1", "b3_msg2", "b3_msg3", "b3_after", "a_start", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "a_after", "b235_start", "b235_mid", "b235_victory", "b235_after", "b387_start", "b387_mid", "b387_pre", "b387_victory", "b387_after", "b1_e02", "b1_e06", "b1_victory", "b1_a03", "b1_a07", "b1_a11", "b1_a15", "b1_a19", "b1_a01", "b450_start", "b450_p0", "b450_pre", "b450_victory", "b450_after", "b1_shock", "b1_health", "b1_elixir", "b1_w19", "b1_w39", "b1_w59", "b46_start", "b46_after", "b1_inputs", "b1_w019", "b1_w059", "b1_f039", "b1_fought", "b64_start", "b64_p0", "b64_pre", "b64_victory", "b64_after", "b_block_start", "b_block_p0", "b_block_pre", "b_block_victory", "b_block_after", "b1_equip", "b1_reels", "b1_hbomb", "b471_start", "b471_p", "b512_start", "b447_start", "b447_pre", "b447_after", "leap_start", "leap_pre", "leap_after", "gestahl_start", "gestahl_pre", "gestahl_after", "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "dadaluma_after", "b1_f015", "b1_absorbed", "b1_stumbled", "b1_joker"]
+
+[[mask]]
+file   = "wram"
+start  = 0x121b
+end    = 0x121b
+reason = """Copy of the field DP at the battle start (see $1214): scratch $1B."""
+routes = ["r15", "r17", "r18", "r19", "r20", "r21", "r22", "r24", "r26", "r28", "r29", "r34", "r39"]
+tags   = ["guards_start", "guards_mid", "guards_victory", "guards_msg1", "guards_msg2", "guards_msg3", "guards_after", "b3_start", "b3_c36", "b3_victory", "b3_msg1", "b3_msg2", "b3_msg3", "b3_after", "a_start", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "a_after", "b235_start", "b235_mid", "b235_victory", "b235_after", "b387_start", "b387_mid", "b387_pre", "b387_victory", "b387_after", "b1_start", "b1_e02", "b1_e06", "b1_victory", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after", "b1_a03", "b1_a07", "b1_a11", "b1_a15", "b1_a19", "b450_start", "b450_p0", "b450_pre", "b450_victory", "b450_after", "b1_w19", "b1_w39", "b1_w59", "b1_inputs", "b1_w019", "b1_w059", "b1_f039", "b1_fought", "b447_start", "b447_pre", "b447_after", "b1_absorbed", "b1_stumbled"]
+
+[[mask]]
+file   = "wram"
+start  = 0x121e
+end    = 0x121f
+reason = """Copy of the field DP at the battle start (see $1214): scratch $1E-$1F."""
+routes = ["r16", "r23", "r25", "r27", "r30", "r31", "r32", "r33", "r35", "r36", "r37", "r38", "r40"]
+tags   = ["b1_start", "b1_c08", "b1_c17", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after", "b1_a01", "b1_a03", "b1_shock", "b1_health", "b1_elixir", "b1_victory", "b46_start", "b46_after", "b64_start", "b64_p0", "b64_pre", "b64_victory", "b64_after", "b_block_start", "b_block_p0", "b_block_pre", "b_block_victory", "b_block_after", "b1_equip", "b1_reels", "b1_hbomb", "b471_start", "b471_p", "b512_start", "leap_start", "leap_pre", "leap_after", "gestahl_start", "gestahl_pre", "gestahl_after", "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "dadaluma_after", "b1_f015", "b1_fought", "b1_joker"]
+
+[[mask]]
+file   = "wram"
+start  = 0x1247
+end    = 0x1248
+reason = """Copy of the field DP at the battle start (see $1214): event counter $47 and $48, the pointer into the object animation queue (notes/field-ram.txt:28-29), one step apart."""
+routes = ["r15", "r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "r25", "r26", "r27", "r28", "r29", "r30", "r31", "r32", "r33", "r34", "r35", "r36", "r37", "r38", "r39", "r40"]
+tags   = ["guards_start", "guards_mid", "guards_victory", "guards_msg1", "guards_msg2", "guards_msg3", "guards_after", "b1_start", "b1_c08", "b1_c17", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after", "b3_start", "b3_c36", "b3_victory", "b3_msg1", "b3_msg2", "b3_msg3", "b3_after", "a_start", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "a_after", "b235_start", "b235_mid", "b235_victory", "b235_after", "b387_start", "b387_mid", "b387_pre", "b387_victory", "b387_after", "b1_e02", "b1_e06", "b1_victory", "b1_a03", "b1_a07", "b1_a11", "b1_a15", "b1_a19", "b1_a01", "b450_start", "b450_p0", "b450_pre", "b450_victory", "b450_after", "b1_shock", "b1_health", "b1_elixir", "b1_w19", "b1_w39", "b1_w59", "b46_start", "b46_after", "b1_inputs", "b1_w019", "b1_w059", "b1_f039", "b1_fought", "b64_start", "b64_p0", "b64_pre", "b64_victory", "b64_after", "b_block_start", "b_block_p0", "b_block_pre", "b_block_victory", "b_block_after", "b1_equip", "b1_reels", "b1_hbomb", "b471_start", "b471_p", "b512_start", "b447_start", "b447_pre", "b447_after", "leap_start", "leap_pre", "leap_after", "gestahl_start", "gestahl_pre", "gestahl_after", "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "dadaluma_after", "b1_f015", "b1_absorbed", "b1_stumbled", "b1_joker"]
+
+[[mask]]
+file   = "wram"
+start  = 0x10d1
+end    = 0x10d2
+reason = """BG3 animation counter (notes/field-ram.txt:649), frozen at the battle start, one step apart like $47."""
+routes = ["r15", "r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "r25", "r26", "r27", "r28", "r29", "r30", "r31", "r32", "r33", "r34", "r35", "r36", "r37", "r38", "r39", "r40"]
+tags   = ["guards_start", "guards_mid", "guards_victory", "guards_msg1", "guards_msg2", "guards_msg3", "b1_start", "b1_c08", "b1_c17", "b1_msg1", "b1_msg2", "b1_msg3", "b3_start", "b3_c36", "b3_victory", "b3_msg1", "b3_msg2", "b3_msg3", "a_start", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "b235_start", "b235_mid", "b235_victory", "b387_start", "b387_mid", "b1_e02", "b1_e06", "b1_victory", "b1_a03", "b1_a07", "b1_a11", "b1_a15", "b1_a19", "b1_a01", "b450_start", "b450_p0", "b1_shock", "b1_health", "b1_elixir", "b1_w19", "b1_w39", "b1_w59", "b46_start", "b1_inputs", "b1_w019", "b1_w059", "b1_f039", "b1_fought", "b64_start", "b64_p0", "b_block_start", "b_block_p0", "b1_equip", "b1_reels", "b1_hbomb", "b471_start", "b471_p", "b512_start", "b447_start", "leap_start", "gestahl_start", "gestahl_pre", "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "b1_f015", "b1_absorbed", "b1_stumbled", "b1_joker"]
+
+[[mask]]
+file   = "wram"
+start  = 0x10e7
+end    = 0x10e7
+reason = """Counter of the palette animation (notes/field-ram.txt:663), frozen at the battle start, one step apart like $47."""
+routes = ["r15", "r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "r25", "r26", "r27", "r28", "r29", "r30", "r31", "r32", "r33", "r34", "r35", "r36", "r37", "r38", "r39", "r40"]
+tags   = ["guards_start", "guards_mid", "guards_victory", "guards_msg1", "guards_msg2", "guards_msg3", "b1_start", "b1_c08", "b1_c17", "b1_msg1", "b1_msg2", "b1_msg3", "b3_start", "b3_c36", "b3_victory", "b3_msg1", "b3_msg2", "b3_msg3", "a_start", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "b235_start", "b235_mid", "b235_victory", "b387_start", "b387_mid", "b1_e02", "b1_e06", "b1_victory", "b1_a03", "b1_a07", "b1_a11", "b1_a15", "b1_a19", "b1_a01", "b450_start", "b450_p0", "b1_shock", "b1_health", "b1_elixir", "b1_w19", "b1_w39", "b1_w59", "b46_start", "b1_inputs", "b1_w019", "b1_w059", "b1_f039", "b1_fought", "b64_start", "b64_p0", "b_block_start", "b_block_p0", "b1_equip", "b1_reels", "b1_hbomb", "b471_start", "b471_p", "b512_start", "b447_start", "leap_start", "gestahl_start", "gestahl_pre", "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "b1_f015", "b1_absorbed", "b1_stumbled", "b1_joker"]
+
+[[mask]]
+file   = "wram"
+start  = 0x10e9
+end    = 0x10e9
+reason = """Counter 2 of the palette animation (notes/field-ram.txt:665), the same phase as $10E7."""
+routes = ["r16", "r23", "r25", "r27", "r30", "r31", "r32", "r33", "r35", "r36", "r37", "r38", "r40"]
+tags   = ["b1_start", "b1_c08", "b1_c17", "b1_msg1", "b1_msg2", "b1_msg3", "b1_a01", "b1_a03", "b1_shock", "b1_health", "b1_elixir", "b1_victory", "b46_start", "b64_start", "b64_p0", "b_block_start", "b_block_p0", "b1_equip", "b1_reels", "b1_hbomb", "b471_start", "b471_p", "b512_start", "leap_start", "gestahl_start", "gestahl_pre", "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "b1_f015", "b1_fought", "b1_joker"]
+
+[[mask]]
+file   = "wram"
+start  = 0x15fb
+end    = 0x15fb
+reason = """Low byte of the PC in the frame of the last NMI on the field. It shows which of the two instructions of the wait loop (C00566, C00568) the NMI interrupted."""
+routes = ["r15", "r16", "r17", "r18", "r19", "r20", "r21", "r24", "r25", "r27", "r28", "r29", "r30", "r31", "r34", "r35", "r36", "r37", "r40"]
+tags   = ["guards_after", "tekarmor_after", "b1_after", "b2_after", "b4_after", "b_after", "c_after", "b235_after", "b17_after", "b387_pre", "b387_victory", "b452_pre", "b452_victory", "b444_after", "b462_pre", "b462_victory", "b460_pre", "b460_victory", "b450_pre", "b450_victory", "b450_after", "b454_after", "b441_pre", "b441_victory", "b441_after", "b46_after", "b300_pre", "b300_victory", "b501_after", "b3_after", "b247_pre", "b247_victory", "b_block_pre", "b_block_victory", "b_weapons_pre", "b_weapons_victory", "b_ursus_after", "b385_after", "b497_pre", "return_pre", "hit_pre", "hit_after", "gestahl_after", "banon_after", "ultros_pre", "ultros_victory", "ultros_after", "specter_pre", "specter_victory", "ifrit_pre", "ifrit_victory", "ifrit_after"]
+
+[[mask]]
+file   = "wram"
+start  = 0xe9db
+end    = 0xe9db
+reason = """Counter of the Condemned digits (notes/battle-ram.txt:2197); after the battle it lies in row 0 of the field's BG3 map, which the field does not write (VRAM is equal)."""
+routes = ["r24", "r25", "r28", "r29"]
+tags   = ["b455_start", "b455_p0", "b441_pre", "b441_victory", "b441_after", "b3_start", "b3_elixir", "b3_possess", "b3_after", "b5_start", "b5_victory"]
+
+[[mask]]
+file   = "wram"
+start  = 0x1508
+end    = 0x15e7
+reason = """Dead CPU stack below the battle's main loop, residue of calls and NMI frames; $15E8-$15FF stays checked."""
+routes = ["r15", "r16", "r17", "r18", "r19", "r20", "r21", "r22", "r23", "r24", "r25", "r26", "r27", "r28", "r29", "r30", "r31", "r32", "r33", "r34", "r35", "r36", "r37", "r38", "r39", "r40"]
+tags   = ["guards_victory", "guards_msg3", "tekarmor_mid", "tekarmor_victory", "b1_msg1", "b1_msg2", "b1_msg3", "b2_victory", "b2_msg1", "b3_victory", "b4_start", "b4_victory", "b4_msg1", "b5_start", "a_msg3", "b_msg2", "c_victory", "c_msg1", "c_msg2", "b235_mid", "b235_victory", "b64_start", "b64_victory", "b17_mid", "b17_victory", "b38_mid", "b158_msg2", "b158_msg3", "b387_start", "b452_start", "b460_start", "b1_victory", "b2_start", "b2_e13", "b1_a03", "b1_a19", "b2_a03", "b2_a07", "b2_pepup", "b1_a01", "b450_start", "b454_p0", "b468_p1", "b469_start", "b455_start", "b455_p0", "b1_health", "b2_r39", "b2_r49", "b3_elixir", "b300_start", "b300_p1", "b402_start", "b315_start", "b315_p0", "b1_start", "b1_inputs", "b1_w019", "b1_w059", "b3_start", "b3_inputs", "b3_w019", "b3_w079", "b3_w159", "b3_w179", "b3_w219", "b1_fought", "b5_victory", "b6_victory", "b7_victory", "b247_start", "b137_start", "b427_start", "b427_p0", "b514_start", "b514_p0", "b514_p1", "b514_pre", "b514_after", "b_block_start", "b_weapons_p1", "b_ursus_start", "b_frog_start", "b_frog_p0", "b1_equip", "b1_reels", "b512_start", "b447_start", "b385_start", "return_kill", "hit_start", "gestahl_start", "gestahl_pre", "banon_pre", "dadaluma_start", "b1_absorbed", "b1_joker", "ifrit_start", "chad_p"]
+
+[[fb_green]]
+reason = """Color math with half addition: snes9x has 6 bits of green, so for an odd sum the reference is one step higher. Not a bug of the recomp."""
+routes = ["r28"]
+tags   = ["b2_inputs"]

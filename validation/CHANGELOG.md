@@ -4,6 +4,13 @@ Every change to `validation/expected/*.toml` (events, dump hashes) needs a justi
 entry here (PLAN 5.3). The expectations are written with
 `bash tools/ff6/regress.sh --quick --update` and checked without `--update`.
 
+## 2026-12-30: snesrecomp pin deae00c6 (RDNMI at the clock of the read), expectations of 47 routes rewritten
+- Cause: the framework read `$4210` at the start of the instruction, so the wait after a song command took up to 58 frames (snes9x at most 10). The first song of a new game now ends its wait like the reference, and everything after it comes up to 4 frames earlier. Events and hashes follow; `r01_boot_title.toml` is unchanged.
+- Evidence that the new values are the right ones: 694 of 1074 dumps stand on the frame of the reference (before 17), picture and video memory are equal at 907 (before 856). Details in docs/STATUS.md, "Pin session 12-30".
+- `validation/reference.toml`: scope of r15 to r40 measured again, 436 of 508 dumps (before 394); new key `wram`, 380 dumps compared with WRAM. r13 and r14 have an entry for one skipped dump each. r48 and r49 measured again.
+- `validation/masks.toml`: 12 masks for the battle routes' WRAM, one for `$10D1` in r04 and r12, one green rounding (r28); 11 dumps joined masks of their class; 3 masks without a hidden byte removed.
+- Check run without `--update`, 48 routes 8 at a time: 3301 PASS, 0 FAIL, 17 SKIP, 0 ROM misses and 0 tripwires in all 48 routes. Tool tests: 271 OK.
+
 ## 2026-12-28: New route r49_audio, expectation `r49_audio.toml` added, existing expectations unchanged
 - `validation/routes/r49_audio.txt` (phase 10): 16 songs and song changes, 300 frames each; snes9x reference `work/ref/r49` with sound and SPC images.
 - `validation/reference.toml`: CGRAM and OAM compared at all 16 dumps; WRAM, VRAM and picture follow the frame counters as in r48.
