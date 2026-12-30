@@ -79,7 +79,9 @@ esac
 
 mkdir -p "$W" "$LOGS"
 if [ "$mode" = build ]; then
-  if [ ! -f build-cosim/build.ninja ]; then
+  # A cache from before the developer builds lacks the purpose, and B would run compiled code there.
+  if [ ! -f build-cosim/build.ninja ] ||
+     ! grep -q '^SNESRECOMP_BUILD_PURPOSE:[A-Z]*=developer' build-cosim/CMakeCache.txt; then
     cmake -S . -B build-cosim -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
       -DCMAKE_PREFIX_PATH=/mingw64 -DCMAKE_C_COMPILER_LAUNCHER=ccache \
       -DSNESRECOMP_BUILD_PURPOSE=developer -DSNES_COSIM=ON > "$LOGS/cosim_a_configure.txt" 2>&1 \
