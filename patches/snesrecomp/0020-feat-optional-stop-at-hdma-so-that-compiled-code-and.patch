@@ -1,0 +1,431 @@
+From f82af324c5eb7fdc172d26667ef37c5d4796963b Mon Sep 17 00:00:00 2001
+From: Neivin Detlefsen <neivin.detlefsen@gmx.de>
+Date: Wed, 30 Dec 2026 22:10:21 +0100
+Subject: [PATCH] feat: optional stop at hdma, so that compiled code and
+ interpreter agree
+
+The halt of an HDMA depends on the bus cycle it falls in, which only the
+interpreter reports. Compiled code is charged a fixed 18 clocks, 2 to 6
+off, so an APU port write comes an SPC cycle late now and then, and every
+co-simulated route with FF6's opening split for good in frame 3519.
+
+With SNESRECOMP_HDMA_STOP=1 the beam frame driver ends a slice 112 clocks
+before the next HDMA point, and the instructions from there to the point
+are interpreted. The suspended compiled frames follow along, and a
+routine called there is recorded at its entry, so both go on compiled
+behind the point. Eleven FF6 routes, about 171,000 fields, are then equal
+to the interpreter in WRAM, PPU, DMA and APU state.
+
+Off by default: snes9x charges the same fixed 18 clocks, and a host
+checked against it stands closer without the stop.
+
+A run of the bridge asked the environment for a debug switch every time,
+15 to 20% of the run time with a slice per scanline. It asks once now.
+---
+ runner/src/beam_frame_driver.c            | 36 +++++++++++++++++++-
+ runner/src/cpu_state.c                    |  8 +++++
+ runner/src/cpu_state.h                    |  2 ++
+ runner/src/snes/interp_bridge.c           | 41 +++++++++++++++++++++--
+ runner/src/snes/interp_bridge.h           |  6 ++++
+ tests/frame_driver/exact_rules_test.c     | 34 +++++++++++++++++--
+ tests/frame_driver/field_end_test.c       |  1 +
+ tests/frame_driver/interrupt_entry_test.c |  1 +
+ tests/frame_driver/irq_approach_test.c    |  1 +
+ tests/frame_driver/irq_halt_test.c        |  1 +
+ tests/frame_driver/wai_wake_test.c        |  1 +
+ tests/interp816/bridge_test.c             | 27 +++++++++++++++
+ 12 files changed, 153 insertions(+), 6 deletions(-)
+
+diff --git a/runner/src/beam_frame_driver.c b/runner/src/beam_frame_driver.c
+index 5238739a..4e1ef2a0 100644
+--- a/runner/src/beam_frame_driver.c
++++ b/runner/src/beam_frame_driver.c
+@@ -300,6 +300,34 @@ static void record_replayed(uint32_t pc24) {
+   s_last_dma = g_snes_dma_charged;
+ }
+ 
++/* The next HDMA of the beam walk, and where to stop before it. HDMA takes the
++ * bus at the end of a certain bus cycle and gives it back on that cycle's grid,
++ * so its cost follows from the cycles around it. The interpreter reports them;
++ * compiled code does not, and was charged a fixed 18 clocks beside the transfer
++ * instead of 2 to 6 more or less. So a slice ends BFD_HDMA_APPROACH_CLOCKS
++ * before the point, more than any instruction lasts (8 slow cycles and a
++ * refresh), and the instructions from there to the point are interpreted, in
++ * whatever slice they run (run_slice_at).
++ * SNESRECOMP_HDMA_STOP=1 turns it on, for a co-simulation of compiled code
++ * against the interpreter: without it the two part for good at the first APU
++ * handshake such a difference reaches. Off by default: the fixed 18 clocks are
++ * also what snes9x charges (Timings.DMACPUSync), the usual reference. */
++#define BFD_HDMA_APPROACH_CLOCKS 112u
++static uint64_t next_hdma(uint64_t now) {
++  static int on = -1;
++  if (on < 0) { const char *e = getenv("SNESRECOMP_HDMA_STOP"); on = e && e[0] && e[0] != '0'; }
++  if (!on) return UINT64_MAX;
++  const uint64_t at = snes_next_beam_stall(g_snes);
++  return at > now ? at : UINT64_MAX;
++}
++
++/* The stop for a slice from `now`: before the approach, or at the HDMA. */
++static bool near_hdma(uint64_t now, uint64_t at) { return at != UINT64_MAX && at - now <= BFD_HDMA_APPROACH_CLOCKS; }
++static uint64_t next_hdma_stop(uint64_t now) {
++  const uint64_t at = next_hdma(now);
++  return at == UINT64_MAX || near_hdma(now, at) ? at : at - BFD_HDMA_APPROACH_CLOCKS;
++}
++
+ /* One CPU slice to `deadline`; `hard` is the first stop that is not a DRAM
+  * refresh. True when the host's slice_end hook took its time back. */
+ static bool run_slice_at(uint32_t entry, uint64_t deadline, uint64_t hard) {
+@@ -309,7 +337,9 @@ static bool run_slice_at(uint32_t entry, uint64_t deadline, uint64_t hard) {
+   s_last_pc = 0;
+   set_slice_deadline(deadline, hard);
+   interp_bridge_set_irq_deadline(next_irq_latch);
++  interp_bridge_set_interpret_only(near_hdma(g_cpu.master_cycles, next_hdma(g_cpu.master_cycles)));
+   (void)interp_bridge_run_until_quiescent(&g_cpu, entry);
++  interp_bridge_set_interpret_only(0);
+   interp_bridge_set_irq_deadline(NULL);
+   set_slice_deadline(0, 0);
+   g_interp_bridge_pc_hook = s_prev_pc_hook;
+@@ -355,7 +385,9 @@ static void take_interrupt(uint64_t frame_end, bool nmi) {
+      * slices, rather than running whole to its RTI with its refresh charged
+      * afterwards. */
+     const uint64_t refresh = next_refresh_stop(g_cpu.master_cycles);
+-    const uint64_t stop = refresh < frame_end ? refresh : frame_end;
++    uint64_t stop = next_hdma_stop(g_cpu.master_cycles);
++    if (refresh < stop) stop = refresh;
++    if (frame_end < stop) stop = frame_end;
+     /* RTI may continue into the main-line code in this same slice. It needs
+      * the same mutable IRQ deadline and last-instruction observer as a slice
+      * entered at the saved cursor. */
+@@ -476,6 +508,8 @@ static void run_frame_exact(void) {
+       const bool watch = !booting && late_nmi_possible() && late_steps < BFD_MAX_LATE_NMI_STEPS;
+       const uint64_t before = g_cpu.master_cycles;
+       uint64_t deadline = watch ? before + 1u : next_refresh_stop(before);
++      const uint64_t stop = next_hdma_stop(before);
++      if (stop < deadline) deadline = stop;
+       if (deadline > cpu_end) deadline = cpu_end;
+       /* A refresh stop before the field end: only the field end is hard. */
+       if (run_slice(deadline, watch || deadline >= frame_end ? deadline : frame_end))
+diff --git a/runner/src/cpu_state.c b/runner/src/cpu_state.c
+index e5c465ae..a5eadad7 100644
+--- a/runner/src/cpu_state.c
++++ b/runner/src/cpu_state.c
+@@ -1470,6 +1470,14 @@ void cpu_aot_resume_miss(CpuState *cpu, uint32 key) {
+ /* Read-only probe: would a dispatch to pc24 find an exact AOT body?
+  * Mirrors cpu_dispatch_pc_from's lookup + LoROM bank-mirror fallback so
+  * the interpreter bounce never leaves LLE for a NULL manifest variant. */
++RecompReturn (*cpu_dispatch_entry_fn(CpuState *cpu, uint32 pc24))(CpuState *) {
++    pc24 &= 0xFFFFFFu;
++    RecompReturn (*fp)(CpuState *) = _cpu_dispatch_lookup(cpu, pc24);
++    if (fp == NULL && dispatch_has_rom_mirror(pc24))
++        fp = _cpu_dispatch_lookup(cpu, pc24 ^ 0x800000u);
++    return fp;
++}
++
+ int cpu_dispatch_has_entry(CpuState *cpu, uint32 pc24) {
+     pc24 &= 0xFFFFFFu;
+     if (_cpu_dispatch_lookup(cpu, pc24) != NULL) return 1;
+diff --git a/runner/src/cpu_state.h b/runner/src/cpu_state.h
+index 1b5e5625..65eb343c 100644
+--- a/runner/src/cpu_state.h
++++ b/runner/src/cpu_state.h
+@@ -742,6 +742,8 @@ void cpu_aot_resume_miss(CpuState *cpu, uint32 key);
+ /* Read-only exact-AOT probe used by interpreter bounce and RTS rewriting.
+  * A known LLE-only row intentionally returns false. */
+ int cpu_dispatch_has_entry(CpuState *cpu, uint32 pc24);
++/* The body such a dispatch would run, or NULL. */
++RecompReturn (*cpu_dispatch_entry_fn(CpuState *cpu, uint32 pc24))(CpuState *);
+ /* Exact PC identity, or the same alternate bank admitted by ROM dispatch.
+  * Never equate WRAM, I/O or cartridge banks just by dropping bank bit 7. */
+ int cpu_dispatch_pc_matches(uint32 a, uint32 b);
+diff --git a/runner/src/snes/interp_bridge.c b/runner/src/snes/interp_bridge.c
+index c8166472..930374b0 100644
+--- a/runner/src/snes/interp_bridge.c
++++ b/runner/src/snes/interp_bridge.c
+@@ -1416,6 +1416,11 @@ int interp_bridge_lle_took_quiescent(void) {
+ void interp_bridge_set_master_deadline(uint64_t master_clock) {
+     s_lle_master_deadline = master_clock;
+ }
++static int s_interpret_only;
++void interp_bridge_set_interpret_only(int on) { s_interpret_only = on; }
++static int interpret_only(const CpuState *cpu) {
++    return s_interpret_only && cpu->master_cycles < s_lle_master_deadline;
++}
+ void interp_bridge_set_irq_deadline(uint64_t (*next_latch)(void)) {
+     s_irq_next_latch = next_latch;
+     s_aot_boundary_marked = 0;
+@@ -1643,6 +1648,19 @@ static void aot_resume_note_return(uint32_t pc24, uint16_t sp) {
+     }
+ }
+ 
++/* An instruction of the suspended innermost frame ran interpreted
++ * (interp_bridge_set_interpret_only): the frame now continues behind it. A
++ * call leaves it pending until the callee returns, as in aot_resume_walk; its
++ * own return is aot_resume_note_return's. An instruction that sets S or leaves
++ * through RTI ends what is known about the frame. */
++static void aot_resume_follow(uint8_t op, int is_call, int is_ret, uint32_t pc24, uint16_t sp) {
++    if (!s_aot_resume_n || is_ret) return;
++    if (op == 0x1B || op == 0x9A || op == 0x40 || op == 0x00 || op == 0x02) { s_aot_resume_n--; return; }
++    AotResumeRec *r = &s_aot_resume[s_aot_resume_n - 1];
++    r->pc = is_call ? 0 : pc24 & 0xFFFFFFu;
++    r->s = sp;
++}
++
+ /* Where a resumed frame's return went: its return frame, still in memory at
+  * entry_s + 1 after the RTS/RTL popped it (rewritten by an inline-argument
+  * callee, as the RTS saw it). An RTL takes its bank from that frame; an RTS
+@@ -2325,7 +2343,10 @@ static int _interp_run_core(CpuState *cpu, uint32_t entry_pc24,
+     in.brkHookEnabled = true;
+     g_snes_dma_edge_hook = bridge_dma_edge;
+     g_snes_hdma_edge_hook = bridge_hdma_edge;
+-    const int wlog_state_sync = getenv("SNESRECOMP_WLOG_STATE") != NULL;
++    /* Asked once: a run lasts a slice, and a host with a stop at every refresh
++     * and HDMA point starts several hundred of them in a field. */
++    static int wlog_state_sync = -1;
++    if (wlog_state_sync < 0) wlog_state_sync = getenv("SNESRECOMP_WLOG_STATE") != NULL;
+ 
+     sync_cpu_to_interp(cpu, &in);
+     in.k  = (uint8)((entry_pc24 >> 16) & 0xFF);
+@@ -3453,12 +3474,16 @@ static int _interp_run_core(CpuState *cpu, uint32_t entry_pc24,
+         RecompReturn (*resume_fn)(CpuState *) = NULL;
+         uint16_t resume_entry_s = 0;
+         uint8_t resume_hrv = 0;
++        int resume_follow = 0;
+         if (compiled_resume) {
+             /* Compiled code just handed this instruction back (a region-paced
+              * fallback: unmodeled, MMIO, a pointer it cannot preview). Run it here
+              * once; resuming at it again would hand it back again, forever. */
+             const int resume_skip = aot_resume_take_handback(pc_before);
+-            if (s_aot_resume_n && !in.e && !resume_skip) {
++            if (s_aot_resume_n && !in.e && interpret_only(cpu)) {
++                const AotResumeRec *r = &s_aot_resume[s_aot_resume_n - 1];
++                resume_follow = r->pc && in.sp == r->s && cpu_dispatch_pc_matches(r->pc, pc_before);
++            } else if (s_aot_resume_n && !in.e && !resume_skip) {
+                 /* A suspended frame continues here (its record's S). */
+                 while (s_aot_resume_n && in.sp > s_aot_resume[s_aot_resume_n - 1].s)
+                     s_aot_resume_n--;
+@@ -3514,6 +3539,8 @@ static int _interp_run_core(CpuState *cpu, uint32_t entry_pc24,
+         s_interp_running = &in;
+         const uint8_t i_before = in.i;
+         int _cyc = interp816_runOpcode(&in);   /* executes the opcode; pushes/pops frames */
++        if (resume_follow)
++            aot_resume_follow(op, is_call, is_ret, ((uint32_t)in.k << 16) | in.pc, in.sp);
+         if (compiled_resume && is_ret)
+             aot_resume_note_return(((uint32_t)in.k << 16) | in.pc, in.sp);
+         s_interp_running = running_before;
+@@ -3707,7 +3734,15 @@ static int _interp_run_core(CpuState *cpu, uint32_t entry_pc24,
+                 (!yield_pc || lle_yield_bounce_enabled()) &&
+                 !lle_bounce_target_excluded(target);
+             const int has_body  = cpu_dispatch_has_entry(cpu, target);
+-            if (bounce_ok && has_body) {
++            if (bounce_ok && has_body && interpret_only(cpu)) {
++                /* The callee starts interpreted: record it like a frame a
++                 * deadline suspended at its entry, so it goes on compiled. */
++                if (compiled_resume) {
++                    const AotResumeRec callee = { target, in.sp, in.sp,
++                        (uint8_t)(op == 0x22 ? 3 : 2), cpu_dispatch_entry_fn(cpu, target) };
++                    aot_resume_push(&callee, 1);
++                }
++            } else if (bounce_ok && has_body) {
+                 /* Paired-call ABI: the interp already pushed the return frame, so
+                  * run the target with hrv=frame_size and let its RTS/RTL
+                  * HOST-RETURN to us (frame popped, S restored to pre-call). We
+diff --git a/runner/src/snes/interp_bridge.h b/runner/src/snes/interp_bridge.h
+index e295452c..7bca5f06 100644
+--- a/runner/src/snes/interp_bridge.h
++++ b/runner/src/snes/interp_bridge.h
+@@ -268,6 +268,12 @@ int interp_bridge_lle_took_quiescent(void);
+  * clock reaches this value.  Event-driven game schedulers use this to prevent
+  * a productive CPU/MMIO loop from running across multiple vblanks atomically. */
+ void interp_bridge_set_master_deadline(uint64_t master_clock);
++/* While set, a run interprets every instruction that starts before the master
++ * deadline: no compiled body is entered or resumed. A host arms it for the few
++ * instructions around a beam event whose cost depends on the bus cycle it
++ * falls in (HDMA), which only the interpreter reports. The suspended compiled
++ * frames stay recorded and go on behind the deadline. */
++void interp_bridge_set_interpret_only(int on);
+ void interp_bridge_reset_dynamic_cache(void);
+ 
+ /* Optional H/V IRQ deadline for region-paced compiled code. The interpreter
+diff --git a/tests/frame_driver/exact_rules_test.c b/tests/frame_driver/exact_rules_test.c
+index a1076280..ca2ba9aa 100644
+--- a/tests/frame_driver/exact_rules_test.c
++++ b/tests/frame_driver/exact_rules_test.c
+@@ -9,7 +9,10 @@
+  *    at the slow-ROM resume PC, an internal cycle, four pushes and two vector
+  *    bytes: cpu_interrupt_entry_clocks);
+  *  - an NMI enabled inside vblank, RDNMI still set, fires after the next
+- *    instruction, in that field. */
++ *    instruction, in that field;
++ *  - with SNESRECOMP_HDMA_STOP=1 an instruction a line's HDMA falls in runs with
++ *    interpret_only set, and
++ *    most of the field without. */
+ #define main hdma_harness_main
+ #include "../dma/hdma_timing_test.c"
+ #undef main
+@@ -49,9 +52,11 @@ void interp_bridge_irq_poll_reset(void) {}
+ static uint64_t s_bridge_deadline, s_nmi_at, s_enable_from;
+ static uint64_t (*s_irq_hook)(void);
+ static uint32_t s_pc = 0x808000;
+-static int s_nmis;
++static int s_nmis, s_plain;
+ void interp_bridge_set_master_deadline(uint64_t master_clock) { s_bridge_deadline = master_clock; }
+ void interp_bridge_set_irq_deadline(uint64_t (*hook)(void)) { s_irq_hook = hook; }
++static int s_interpret_only, s_hdma_seen, s_hdma_compiled;
++void interp_bridge_set_interpret_only(int on) { s_interpret_only = on; }
+ int interp_bridge_run_until_quiescent(CpuState *cpu, uint32_t entry_pc24) {
+   if (entry_pc24 == 0) {
+     /* A handler entered through run_until_quiescent can execute main-line
+@@ -64,6 +69,12 @@ int interp_bridge_run_until_quiescent(CpuState *cpu, uint32_t entry_pc24) {
+     if (g_interp_bridge_pc_hook) g_interp_bridge_pc_hook(s_pc, 1, 1);
+     /* An instruction that enables NMI ($4200) from s_enable_from on. */
+     if (s_enable_from && cpu->master_cycles >= s_enable_from) { g_snes->nmiEnabled = true; s_enable_from = 0; }
++    {
++      /* The slice began with the beam at the CPU's clock, so the next stall is the first in it. */
++      const uint64_t at = snes_next_beam_stall(g_snes);
++      if (cpu->master_cycles < at && cpu->master_cycles + 8 >= at) { s_hdma_seen++; s_hdma_compiled += !s_interpret_only; }
++      s_plain += !s_interpret_only;
++    }
+     cpu->master_cycles += 8;
+     s_pc = 0x808000u | ((s_pc + 1u) & 0x7FFFu); /* stays in slow ROM: the entry reads there */
+     if (!s_bridge_deadline) break;
+@@ -81,6 +92,7 @@ int main(void) {
+   setenv("SNESRECOMP_BEAM_EXACT", "1", 1);
+   setenv("SNESRECOMP_REFRESH_AT_BEAM", "0", 1);
+   setenv("SNESRECOMP_SHORT_LINE", "0", 1);
++  setenv("SNESRECOMP_HDMA_STOP", "1", 1);
+   static Snes snes;
+   static Dma dma;
+   static Ppu ppu;
+@@ -121,6 +133,24 @@ int main(void) {
+    * the 8-clock grid falls), one more, then the sequence */
+   assert((s_nmi_at - ENTRY) - (f3 + 300) >= 2 * 8 && (s_nmi_at - ENTRY) - (f3 + 300) < 3 * 8);
+ 
++  /* HDMA on channel 0 over the whole picture: one byte a line to $2121 from
++   * the table at $7E:0100 (127 lines, then 100). */
++  {
++    static uint8_t wram[0x20000];
++    snes.ram = wram; dma.snes = &snes;
++    wram[0x100] = 0xff; wram[0x180] = 0xe4;
++    snes.vPos = 225; snes.hPos = 0; snes.beamMasterLast = 7000000; g_cpu.master_cycles = 7000000;
++    snes.nmiEnabled = false; snes.rdnmiPending = false;
++    dma.channel[0].bAdr = 0x21; dma.channel[0].aBank = 0x7e; dma.channel[0].aAdr = 0x100;
++    dma.channel[0].mode = 0; dma.channel[0].hdmaActive = true;
++    s_hdma_seen = s_hdma_compiled = s_plain = 0;
++    snes_beam_frame_driver_run_frame();
++    printf("HDMA points inside an instruction: %d, compiled there: %d, instructions free to run compiled: %d\n",
++           s_hdma_seen, s_hdma_compiled, s_plain);
++    assert(s_hdma_seen > 200 && s_hdma_compiled == 0 && s_plain > 30000);
++    dma.channel[0].hdmaActive = false;
++  }
++
+   /* The IRQ deadline with the beam synced to the match clock itself: the walk
+    * has not latched it yet (it latches on its next clock), so the match is
+    * one clock ahead, not a field away. Compiled code synced there yields at
+diff --git a/tests/frame_driver/field_end_test.c b/tests/frame_driver/field_end_test.c
+index e78438bf..fa29a2fc 100644
+--- a/tests/frame_driver/field_end_test.c
++++ b/tests/frame_driver/field_end_test.c
+@@ -50,6 +50,7 @@ static uint32_t s_pc = 0x808000;
+ static bool s_wai;
+ void interp_bridge_set_master_deadline(uint64_t master_clock) { s_bridge_deadline = master_clock; }
+ void interp_bridge_set_irq_deadline(uint64_t (*hook)(void)) { (void)hook; }
++void interp_bridge_set_interpret_only(int on) { (void)on; }
+ int interp_bridge_run_until_quiescent(CpuState *cpu, uint32_t entry_pc24) {
+   if (entry_pc24 == 0) return 0;
+   s_pc = entry_pc24;
+diff --git a/tests/frame_driver/interrupt_entry_test.c b/tests/frame_driver/interrupt_entry_test.c
+index d32a5117..736e10f6 100644
+--- a/tests/frame_driver/interrupt_entry_test.c
++++ b/tests/frame_driver/interrupt_entry_test.c
+@@ -63,6 +63,7 @@ static uint32_t s_pc;
+ static int s_insns;
+ void interp_bridge_set_master_deadline(uint64_t master_clock) { s_bridge_deadline = master_clock; }
+ void interp_bridge_set_irq_deadline(uint64_t (*hook)(void)) { (void)hook; }
++void interp_bridge_set_interpret_only(int on) { (void)on; }
+ int interp_bridge_run_until_quiescent(CpuState *cpu, uint32_t entry_pc24) {
+   if (entry_pc24 == 0) return 0;
+   s_pc = entry_pc24;
+diff --git a/tests/frame_driver/irq_approach_test.c b/tests/frame_driver/irq_approach_test.c
+index 4b797e7b..3af905b6 100644
+--- a/tests/frame_driver/irq_approach_test.c
++++ b/tests/frame_driver/irq_approach_test.c
+@@ -47,6 +47,7 @@ static int s_empty_slices;   /* the next slices that run no instruction */
+ static uint64_t s_irq_at;    /* the clock the IRQ was taken at (0: not yet) */
+ void interp_bridge_set_master_deadline(uint64_t master_clock) { s_bridge_deadline = master_clock; }
+ void interp_bridge_set_irq_deadline(uint64_t (*hook)(void)) { (void)hook; }
++void interp_bridge_set_interpret_only(int on) { (void)on; }
+ int interp_bridge_run_until_quiescent(CpuState *cpu, uint32_t entry_pc24) {
+   if (entry_pc24 == 0) return 0;
+   s_pc = entry_pc24;
+diff --git a/tests/frame_driver/irq_halt_test.c b/tests/frame_driver/irq_halt_test.c
+index a97fb9c3..bf49dd58 100644
+--- a/tests/frame_driver/irq_halt_test.c
++++ b/tests/frame_driver/irq_halt_test.c
+@@ -50,6 +50,7 @@ static int s_n;
+ static uint64_t s_irq_at;    /* the clock the IRQ was taken at (0: not yet) */
+ void interp_bridge_set_master_deadline(uint64_t master_clock) { s_bridge_deadline = master_clock; }
+ void interp_bridge_set_irq_deadline(uint64_t (*hook)(void)) { (void)hook; }
++void interp_bridge_set_interpret_only(int on) { (void)on; }
+ int interp_bridge_run_until_quiescent(CpuState *cpu, uint32_t entry_pc24) {
+   if (entry_pc24 == 0) return 0;
+   s_pc = entry_pc24;
+diff --git a/tests/frame_driver/wai_wake_test.c b/tests/frame_driver/wai_wake_test.c
+index 801f9f38..a597d883 100644
+--- a/tests/frame_driver/wai_wake_test.c
++++ b/tests/frame_driver/wai_wake_test.c
+@@ -78,6 +78,7 @@ static uint64_t s_resume_at;     /* first instruction after the wake, 0 until it
+ static uint64_t s_int_at;        /* interrupt sequence start, 0 until taken */
+ void interp_bridge_set_master_deadline(uint64_t master_clock) { s_bridge_deadline = master_clock; }
+ void interp_bridge_set_irq_deadline(uint64_t (*hook)(void)) { (void)hook; }
++void interp_bridge_set_interpret_only(int on) { (void)on; }
+ int interp_bridge_run_until_quiescent(CpuState *cpu, uint32_t entry_pc24) {
+   if (entry_pc24 == 0) return 0;
+   s_pc = entry_pc24;
+diff --git a/tests/interp816/bridge_test.c b/tests/interp816/bridge_test.c
+index 4371dd18..b0f05e10 100644
+--- a/tests/interp816/bridge_test.c
++++ b/tests/interp816/bridge_test.c
+@@ -362,6 +362,7 @@ int cpu_dispatch_has_entry(CpuState *cpu, uint32 pc24) {
+            ((g_aot_double_rewrite || g_aot_crosses_interp_owner || g_aot_nested_deadline) &&
+             pc24 == FAKE_AOT_2);
+ }
++RecompReturn (*cpu_dispatch_entry_fn(CpuState *cpu, uint32 pc24))(CpuState *) { (void)cpu; (void)pc24; return NULL; }
+ static int g_abandon_called;
+ static int g_post_return_skip;
+ int cpu_resolve_post_return_skip(uint16_t post_s) {
+@@ -2461,6 +2462,32 @@ int main(int argc, char **argv) {
+       printf("    no deadline: rc=%d quiescent=%d\n", rc, quiescent);
+       CHECK(rc == 1 && quiescent == 1, "RDNMI poll without a deadline: rc=%d quiescent=%d", rc, quiescent);
+     }
++    /* S19c: interpret_only. Up to the master deadline a call into a compiled
++     * routine runs it interpreted; behind the deadline, and without the
++     * switch, the call bounces as always. The routine's guest bytes differ
++     * from the stand-in body: LDA #$77 / RTS. */
++    printf("[S19c] interpret-only stretch: no compiled body before the deadline\n");
++    { static const uint8_t code[] = {0x20,0x00,0x81, 0xEA, 0x80,0xFD};   /* JSR $8100 / NOP / BRA -3 */
++      static const uint8_t body[] = {0xA9,0x77, 0x60};
++      const struct { const char *what; int only; uint64_t deadline; int called; } cases[] = {
++        {"switch off", 0, 2000, 1}, {"switch on", 1, 2000, 0}, {"deadline inside the call", 1, 1010, 1},
++      };
++      for (unsigned k = 0; k < sizeof cases / sizeof cases[0]; k++) {
++        memset(RAM, 0, MEMSZ); init_cpu();
++        g_c.emulation = 0; g_c.m_flag = 1; cpu_mirrors_to_p(&g_c);
++        load(0x8D00, code, sizeof code); load(FAKE_AOT, body, sizeof body);
++        interp_bridge_reset_dynamic_cache();
++        g_c.master_cycles = 1000; g_aot_called = 0;
++        interp_bridge_set_master_deadline(cases[k].deadline);
++        interp_bridge_set_interpret_only(cases[k].only);
++        (void)interp_bridge_run_until_quiescent(&g_c, 0x008D00);
++        interp_bridge_set_interpret_only(0);
++        interp_bridge_set_master_deadline(0);
++        printf("    %s: compiled calls=%d A=%04X\n", cases[k].what, g_aot_called, g_c.A);
++        CHECK(g_aot_called == cases[k].called, "%s: compiled calls=%d", cases[k].what, g_aot_called);
++        if (!cases[k].called) CHECK((g_c.A & 0xFF) == 0x77, "%s: A=%04X", cases[k].what, g_c.A);
++      }
++    }
+     /* S20: refresh tax owed at the compiled -> interpreted handover. Generated
+      * code settles the tax per block (WatchdogCheck) and the interpreter after
+      * each opcode, so clocks a compiled body charged after its last block
+-- 
+2.56.0.windows.3
+

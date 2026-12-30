@@ -14,13 +14,11 @@
 # So a split is generated code against the interpreter. The frame driver and the devices are the
 # same on both sides; what they do is checked against snes9x (regress.sh, reference rows).
 # Generated code charges what the interpreter charges, with one known rest: the halt of a HDMA
-# step is placed on the interpreter's bus cycle, and takes a fixed 18 clocks in generated code
-# (snesrecomp runner/src/snes/snes.c, snes_hdma_halt). It moves a frame cut by an instruction now
-# and then, which route_cmp.py reports as a transient. It can also move a CPU write to an APU port
-# by one SPC cycle (frame 58 of the boot: 18 clocks); the SPC then runs one cycle apart for good,
-# and a later handshake (`cmp $2140`) or `$4210` wait may end one pass apart on the two sides. So
-# every route with the new-game opening splits for good in frame 3519 (docs/STATUS.md, "Pin session
-# 12-20"); a stretch such as one battle compares from a save state both sides load.
+# step is placed on the interpreter's bus cycle, and takes a fixed 18 clocks in generated code, as
+# in snes9x. That moved an APU port write by an SPC cycle now and then, and every route with the
+# new-game opening split for good in frame 3519. So all sides run with SNESRECOMP_HDMA_STOP=1:
+# the frame driver stops before each HDMA point and the few instructions up to it are interpreted
+# (docs/STATUS.md, "Co-simulation of whole routes (12-30)"). The game and regress.sh run without.
 # Gates: 1 = A vs A, 2 = B vs B, 3a/3b = one WRAM byte flipped after cp 20 (must halt at cp 21
 # with only 'ram' split), 4a/4b = hash-vs-byte audit every 25 checkpoints. avb compares the full
 # state, avbram only the 128 KiB WRAM. Logs: <work>/logs/cosim_<mode>.txt, stride 1 frame.
@@ -117,13 +115,14 @@ A2DIR="$W/a2$TAG"; stage "$GR/build-cosim" "$A2DIR"
 A2="'$(cygpath -m "$A2DIR/FinalFantasyViSNESRecomp.exe")' --no-launcher --rom '$ROM' --config '$(cygpath -m "$INI")'"
 B=$A2
 COORD=(python "$(cygpath -m "$GR/tools/ff6/cosim/coord.py")" "$(cygpath -m "$GR/snesrecomp/tools")" --port "$PORT")
-AENV=(--a-env SNES_COSIM_AUDIO=1)
+HDMA=SNESRECOMP_HDMA_STOP=1
+AENV=(--a-env SNES_COSIM_AUDIO=1 --a-env "$HDMA")
 # Extra A-side environment for avb/avbram, e.g. COSIM_A_ENV="SNES_COSIM_ACCURATE_APU=1".
 for kv in ${COSIM_A_ENV:-}; do AENV+=(--a-env "$kv"); done
 INTERP=SNESRECOMP_PROGRAM_FALLBACK=interpreter
-BENV=(--b-env SNES_COSIM_AUDIO=1 --b-env "$INTERP")
+BENV=(--b-env SNES_COSIM_AUDIO=1 --b-env "$HDMA" --b-env "$INTERP")
 for kv in ${COSIM_B_ENV:-}; do BENV+=(--b-env "$kv"); done
-AAENV=(--a-env SNES_COSIM_AUDIO=1 --b-env SNES_COSIM_AUDIO=1)
+AAENV=(--a-env SNES_COSIM_AUDIO=1 --b-env SNES_COSIM_AUDIO=1 --a-env "$HDMA" --b-env "$HDMA")
 BBENV=("${AAENV[@]}" --a-env "$INTERP" --b-env "$INTERP")
 INJ=(--max 200 --inject ram:1000:255 --inject-at 20)
 # saves/save.srm is relative to the cwd: every run starts with empty SRAM.

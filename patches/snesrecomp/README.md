@@ -26,6 +26,7 @@ branch `ff6/rebase-upstream`. The branch is not in the upstream repository but i
 | `0017-fix-keep-the-exit-widths-of-a-routine-that-moves-its.patch` | `1bceab247d999901327371ecff72bd22251cfb55` (0016) | `3683cc7ca3ff2f5ad739c9a60b76bfd0c9f2cc8c` | `b65bfef294a5dee5053c8a9ba5bd271c9a134893` |
 | `0018-fix-keep-a-dispatch-local-while-its-path-holds-any-p.patch` | `3683cc7ca3ff2f5ad739c9a60b76bfd0c9f2cc8c` (0017) | `31c677078fcf23635ff5d5ac5fd8d0e8d1d933c5` | `dd6ebaccca12e7ccc7fe928f520a8f676d662342` |
 | `0019-fix-read-RDNMI-at-the-clock-of-the-read.patch` | `31c677078fcf23635ff5d5ac5fd8d0e8d1d933c5` (0018) | `deae00c603b31059a66a718d1105d3b0c0e72d60` | `baff5034c2df91216f1cbd3c4dd168aaa5f03704` |
+| `0020-feat-optional-stop-at-hdma-so-that-compiled-code-and.patch` | `deae00c603b31059a66a718d1105d3b0c0e72d60` (0019) | `f82af324c5eb7fdc172d26667ef37c5d4796963b` | `4e7ff552bc05666e9f556547301a43a0384cb03b` |
 
 The pin is the last commit.
 
@@ -91,7 +92,14 @@ under the reading instruction was missed, the NMI handler took the flag, and FF6
 waited another field, up to 58 in a row. `$4211` still answers at the clock of the instruction's start; FF6 reads it only
 to acknowledge. Test: `tests/dma/rdnmi_read_clock_test.c`.
 
-Background and verification: `docs/STATUS.md`, sections "Pin session 12-20 (upstream 60d8b0d8)" and "Pin session 12-30".
+0020: With `SNESRECOMP_HDMA_STOP=1` the beam frame driver stops before each HDMA point and the instructions up to it are
+interpreted, so the halt lands on its bus cycle in compiled code too. For the co-simulation; off by default, because snes9x
+charges the fixed 18 clocks of compiled code as well. The bridge also asks the environment for a debug switch once instead
+of once per slice (15 to 20% of the run time). Tests: the HDMA case of `tests/frame_driver/exact_rules_test.c`, S19c in
+`tests/interp816/bridge_test.c`.
+
+Background and verification: `docs/STATUS.md`, sections "Pin session 12-20 (upstream 60d8b0d8)", "Pin session 12-30" and "Co-simulation of whole
+routes (12-30)".
 
 ## What became of the patches of the old pin
 

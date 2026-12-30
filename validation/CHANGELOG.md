@@ -4,6 +4,11 @@ Every change to `validation/expected/*.toml` (events, dump hashes) needs a justi
 entry here (PLAN 5.3). The expectations are written with
 `bash tools/ff6/regress.sh --quick --update` and checked without `--update`.
 
+## 2026-12-31: snesrecomp pin f82af324 (switch for a stop at HDMA), expectations unchanged
+- The stop is off in the game and in the suite, so events and hashes stay as they are.
+- Check run without `--update`, 48 routes: 3301 PASS, 0 FAIL, 17 SKIP, 0 ROM misses and 0 tripwires in all 48 routes. Tool tests: 271 OK.
+- Co-simulation with the switch on: all 48 routes equal to the interpreter, 1,170,221 frames.
+
 ## 2026-12-30: snesrecomp pin deae00c6 (RDNMI at the clock of the read), expectations of 47 routes rewritten
 - Cause: the framework read `$4210` at the start of the instruction, so the wait after a song command took up to 58 frames (snes9x at most 10). The first song of a new game now ends its wait like the reference, and everything after it comes up to 4 frames earlier. Events and hashes follow; `r01_boot_title.toml` is unchanged.
 - Evidence that the new values are the right ones: 694 of 1074 dumps stand on the frame of the reference (before 17), picture and video memory are equal at 907 (before 856). Details in docs/STATUS.md, "Pin session 12-30".

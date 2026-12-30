@@ -160,16 +160,13 @@ on the framework's interpreter, both with the same route script, and
 compares their memory after every frame. For this the generated code
 charges every memory access at the speed of its address and can stop at
 every instruction, as the interpreter does, so both sides keep the same
-CPU timing but for one detail: the time that HDMA takes from the CPU is
-charged at a slightly different moment. On the previous framework version
-the battle routes and the menu tour ran through the co-simulation without
-a lasting difference. On the current one that detail can shift the sound
-processor by one cycle, and nearly every route splits for good shortly
-before the new game starts. A single stretch still compares: the first
-battle, started on both sides from the same saved state, ran without a
-lasting difference. Both sides share the framework's emulation of the
-video, sound and DMA hardware and of the interrupts, so the co-simulation
-shows that the translated code behaves like the interpreter; an error in
+CPU timing. Only the time that HDMA takes from the CPU depends on the exact
+bus cycle, which the interpreter alone knows; for the co-simulation both
+sides therefore interpret the few instructions around each HDMA. This way
+all 48 routes are equal in every frame from start to end, in main memory
+and in the state of the video, DMA and sound hardware. Both sides share
+the framework's emulation of that hardware and of the interrupts, so the
+co-simulation shows that the translated code behaves like the interpreter; an error in
 that shared emulation shows only in the comparison with the reference.
 
 ## ROM identity
