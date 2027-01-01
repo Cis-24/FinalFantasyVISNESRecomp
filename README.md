@@ -36,9 +36,10 @@ Work in progress; not yet playable from start to finish.
   song with the reference emulator the sound chip got the same register
   values in the same order, and the level was at most 0.6 dB apart. After
   a song command an event waits as long as on the reference.
-  Sound effects on their own and the opera as played are not compared yet.
-- Current work: a listening test at fixed scenes; after it, save files that
-  can be exchanged with other emulators.
+  A listening test over eight scenes (title, field, battle, world map, opera)
+  found no difference to the reference emulator. Sound effects are not
+  compared one by one yet.
+- Current work: save files that can be exchanged with other emulators.
 - The first battle and two battles with the player commands
   (Fight, Magic, Summon, Item, Steal, SwdTech, Throw, Tools,
   Blitz, Sketch, Slot, Dance; Lore, X-Magic, Morph, Revert, Runic, Capture,
