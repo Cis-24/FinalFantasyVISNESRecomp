@@ -39,9 +39,12 @@ Work in progress; not yet playable from start to finish.
   A listening test over eight scenes (title, field, battle, world map, opera)
   found no difference to the reference emulator. Sound effects are not
   compared one by one yet.
-- Current work: saving and loading. Save states and rewind are checked in the
-  field and in battle first, then save files that can be exchanged with
-  other emulators.
+- Save states and rewind bring back the whole machine, also when a state from
+  a battle is loaded on the field, the other way round, after a reset or in a
+  newly started game: 60 frames after a load, memory, picture and sound
+  timing are the same as 60 frames after the save.
+- Current work: saving and loading in the game itself, with save files that
+  can be exchanged with other emulators.
 - The first battle and two battles with the player commands
   (Fight, Magic, Summon, Item, Steal, SwdTech, Throw, Tools,
   Blitz, Sketch, Slot, Dance; Lore, X-Magic, Morph, Revert, Runic, Capture,
@@ -169,8 +172,8 @@ every instruction, as the interpreter does, so both sides keep the same
 CPU timing. Only the time that HDMA takes from the CPU depends on the exact
 bus cycle, which the interpreter alone knows; for the co-simulation both
 sides therefore interpret the few instructions around each HDMA. This way
-all 48 routes are equal in every frame from start to end, in main memory
-and in the state of the video, DMA and sound hardware. Both sides share
+all 48 routes that have a reference are equal in every frame from start to
+end, in main memory and in the state of the video, DMA and sound hardware. Both sides share
 the framework's emulation of that hardware and of the interrupts, so the
 co-simulation shows that the translated code behaves like the interpreter; an error in
 that shared emulation shows only in the comparison with the reference.
@@ -266,6 +269,9 @@ run to run; `FF6_WORK` names another place for it.
   `--write` rewrites them. Change the generator, not the route file.
 - `tools/ff6/reference/` makes the reference runs: `build_snes9x.sh` builds
   snes9x with the framework's debug exports, `run_route.sh` runs a route on it.
+- `python tools/ff6/compare_replay.py <run>` checks a route that loads save
+  states (r50): each dump `<tag>__2`, repeated after a load, must equal the
+  dump `<tag>` byte for byte. Such a route has no reference.
 - `python tools/ff6/compare_audio.py <run> <reference>` compares the sound of a
   run with snes9x (needs numpy; the suite calls it for routes whose reference
   was recorded with `AUDIO=1`).

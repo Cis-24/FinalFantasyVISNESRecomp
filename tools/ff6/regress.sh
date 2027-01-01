@@ -10,6 +10,8 @@
 # present; which dumps and kinds: validation/reference.toml, tools/ff6/ref_scope.py), miss report,
 # SPC RAM after every transfer of the sound program against the ROM (compare_spc.py),
 # sound against <work>/ref/<rNN>/audio.wav where present (compare_audio.py, needs numpy).
+# A route that loads save states compares the dumps it repeats after a load with the first ones
+# (compare_replay.py); it has no reference.
 # Before each run tools/ff6/route_check.py checks the route script against the rules of the host
 # and the reference oracle; a route with a bad line fails and is not run.
 # Output: PASS/FAIL table. Logs: <work>/logs/regress_*, dumps: <work>/regress/<rNN> (replaced by each run).
@@ -22,7 +24,8 @@
 #   --no-regen  do not generate src/gen again
 #   --no-build  do not build
 #   --update    rewrite the expectations (needs an entry in validation/CHANGELOG.md);
-#               only for routes whose tripwire, miss and SPC rows passed, the others are compared
+#               only for routes whose tripwire, miss, SPC, audio and save state rows passed, the others
+#               are compared
 set -uo pipefail
 
 GR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -124,7 +127,7 @@ for r in "${ROUTES[@]}"; do
   else
     row "$r" Run FAIL "rc=$rc, Log work/logs/regress_$r.log"; continue
   fi
-  # ok: the tool tests and the tripwire, miss, SPC and audio rows of this route passed. Only then may --update
+  # ok: the tool tests and the tripwire, miss, SPC, audio and save state rows of this route passed. Only then may --update
   # rewrite its expectation; a red run must not leave new hashes behind that look like a normal update.
   ok=$TESTS_OK
   # dispatch-oob: a dispatch value missing from a generated switch (always on,
@@ -167,10 +170,18 @@ for r in "${ROUTES[@]}"; do
     fi
   fi
 
+  if grep -qE '^[[:space:]]*loadstate' "validation/routes/$r.txt"; then
+    if python tools/ff6/compare_replay.py "$R" > "$LOGS/regress_${r}_replay.txt" 2>&1; then
+      row "$r" "Save states" PASS "$(tail -1 "$LOGS/regress_${r}_replay.txt" | tr -d '\r')"
+    else
+      row "$r" "Save states" FAIL "work/logs/regress_${r}_replay.txt"; ok=0
+    fi
+  fi
+
   upd=()
   if [ ${#UPDATE[@]} -gt 0 ]; then
     if [ $ok = 1 ]; then upd=("${UPDATE[@]}")
-    else row "$r" Expectation SKIP "not rewritten: tool tests, tripwire, miss, SPC or audio row failed, compared instead"; fi
+    else row "$r" Expectation SKIP "not rewritten: tool tests, tripwire, miss, SPC, audio or save state row failed, compared instead"; fi
   fi
   python tools/ff6/regress_check.py "$r" "$R" "$LOG" "$R/miss_counts.json" "${upd[@]}" > "$LOGS/regress_${r}_check.txt"
   crc=$?

@@ -4,6 +4,12 @@ Every change to `validation/expected/*.toml` (events, dump hashes) needs a justi
 entry here (PLAN 5.3). The expectations are written with
 `bash tools/ff6/regress.sh --quick --update` and checked without `--update`.
 
+## 2027-01-01: New route r50_save_states, expectation `r50_save_states.toml` added, existing expectations unchanged
+- `validation/routes/r50_save_states.txt` (issue #23): three save states around the battle of r05, each loaded in another situation. No reference, snes9x ignores `loadstate`.
+- New suite row `Save states` (`compare_replay.py`) for routes that load states: 7 of 7 repeated dumps equal the first ones byte for byte.
+- The expectation also pins the dumps of the first pass.
+- Check runs without `--update`: r50 20 PASS, 0 FAIL, 1 SKIP (no reference); quick suite 379 PASS, 0 FAIL, 0 SKIP, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05. Tool tests: 286 OK.
+
 ## 2027-01-01: SRAM compared with the reference (issue #34), expectations unchanged
 - `compare_dumps.py` compares `<tag>.sram.bin` as well; every entry of `validation/reference.toml` names the kind `sram`. Equal at all 1001 compared dumps of the 48 routes.
 - `validation/masks.toml`: one mask, all of the SRAM at r01 `title`. It is the fill value of each side (`$60` in snes9x, `$00` here), before the game clears it.

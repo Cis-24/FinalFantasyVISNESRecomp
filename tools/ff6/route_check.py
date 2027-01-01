@@ -17,11 +17,18 @@ the same way and neither drops a part of it:
     as a command of its own),
   - the command is one of wait, press, poke, pokefor, forcepoke, reset, until, until16,
     dump, quit, in lower case (the host compares case-sensitively; `turbo`, `renderer` and
-    `loadstate` do nothing on the oracle, and `p1:`/`p2:` buttons are host only),
+    `loadstate` do nothing on the oracle, `savestate` is unknown to it, and `p1:`/`p2:`
+    buttons are host only),
   - numbers are decimal (`wait`, hold frames, timeout), addresses and values hex,
   - poke data has an even, nonzero number of hex digits and ends below $20000,
   - an `until` compares with == or != against a value that fits its width,
   - no operand is left over (both parsers ignore extra tokens without a message).
+
+A route with a comment line `# host only: <reason>` has no reference run. It may also use
+`savestate <slot>` and `loadstate <slot>`, with a slot from 0 to 15 (the host reads a missing
+slot as 0 and cuts a larger one to four bits). A slot must be saved in the route before it is
+loaded: every run starts without saved states, and the host goes on without a message when
+there is nothing to load.
 
 Output: one line `<file>:<line>: <reason>` per finding, then a summary.
 Exit 0 when every file is clean, 1 on a finding, 2 when a file cannot be read.
@@ -35,7 +42,9 @@ BUTTONS = {"b", "y", "select", "start", "up", "down", "left", "right", "a", "x",
 DEC = re.compile(r"[0-9]+")
 HEX = re.compile(r"[0-9A-Fa-f]{1,8}")
 HEX_BYTES = re.compile(r"(?:[0-9A-Fa-f]{2})+")
-HOST_ONLY = {"turbo", "renderer", "loadstate"}
+HOST_ONLY = {"turbo", "renderer", "loadstate", "savestate"}
+HOST_ONLY_MARK = re.compile(r"# host only: *\S")
+STATE_SLOTS = 16
 DUMP_TAG_MAX = 63  # the host reads the tag with %63s
 
 
@@ -72,8 +81,19 @@ def _buttons(tok):
     return None
 
 
-def check_command(cmd, args):
-    """The reason this command line is not read the same way by both parsers, or None."""
+def _state_slot(args):
+    err = _operands(args, 1, 1) or _decimal(args[0], "slot", 0)
+    if not err and int(args[0]) >= STATE_SLOTS:
+        return "slot %s is above %d" % (args[0], STATE_SLOTS - 1)
+    return err
+
+
+def check_command(cmd, args, host_only=False):
+    """The reason this command line is not read the same way by both parsers, or None.
+
+    host_only: the route has no reference run, and save states are allowed."""
+    if host_only and cmd in ("savestate", "loadstate"):
+        return _state_slot(args)
     if cmd in HOST_ONLY:
         return "'%s' has no effect on the reference oracle" % cmd
     if cmd == "wait":
@@ -139,7 +159,10 @@ def check_command(cmd, args):
 def check_text(text):
     """Findings (line number, reason) for the text of one route."""
     findings = []
-    for n, raw in enumerate(text.splitlines(), 1):
+    lines = text.splitlines()
+    host_only = any(HOST_ONLY_MARK.match(line) for line in lines)
+    saved = set()
+    for n, raw in enumerate(lines, 1):
         if len(raw.encode("utf-8")) > MAX_LINE:
             findings.append((n, "line has %d bytes, more than %d (the host splits it)"
                              % (len(raw.encode("utf-8")), MAX_LINE)))
@@ -147,7 +170,11 @@ def check_text(text):
         tokens = raw.split("#", 1)[0].split()
         if not tokens:
             continue
-        err = check_command(tokens[0], tokens[1:])
+        err = check_command(tokens[0], tokens[1:], host_only)
+        if not err and tokens[0] == "savestate":
+            saved.add(int(tokens[1]))
+        elif not err and tokens[0] == "loadstate" and int(tokens[1]) not in saved:
+            err = "slot %s is loaded before the route saves it" % tokens[1]
         if err:
             findings.append((n, err))
     return findings

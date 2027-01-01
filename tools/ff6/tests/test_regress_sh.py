@@ -50,6 +50,12 @@ AUDIO = """import os, sys
 print("audio: 1 parts" if os.path.exists(os.path.join(sys.argv[1], "audio.s16")) else "no sound")
 sys.exit(int(os.environ.get("FAKE_AUDIO_RC", "0")))
 """
+# compare_replay.py: the run directory must hold the dumps of the run.
+REPLAY = """import os, sys
+n = sum("__" in f for f in os.listdir(sys.argv[1]))
+print(f"replay: {n} of {n} repeated dumps equal")
+sys.exit(int(os.environ.get("FAKE_REPLAY_RC", "0")))
+"""
 # compare_dumps.py and compare_ppuw.py: record the call, pass.
 COMPARE = """import os, sys
 with open(os.environ["FAKE_CALLS"] + ".cmp", "a") as f:
@@ -96,6 +102,7 @@ class RegressShTest(unittest.TestCase):
         (self.gr / "tools" / "ff6" / "regress_check.py").write_text(CHECK)
         (self.gr / "tools" / "ff6" / "compare_spc.py").write_text(SPC)
         (self.gr / "tools" / "ff6" / "compare_audio.py").write_text(AUDIO)
+        (self.gr / "tools" / "ff6" / "compare_replay.py").write_text(REPLAY)
         game = self.gr / "build" / "FinalFantasyViSNESRecomp.exe"
         game.write_text(GAME, newline="\n")
         game.chmod(0o755)
@@ -220,6 +227,29 @@ class RegressShTest(unittest.TestCase):
         rc, out, calls = self.run_suite(FAKE_DUMPS="a b", FAKE_AUDIO_RC=1)
         self.assertEqual(rc, 1, out)
         self.assertRegex(out, r"Audio\s+FAIL\s+work/logs/regress_r01_test_audio.txt")
+        self.assertNotIn("--update", calls[0])
+
+    def with_save_states(self):
+        (self.gr / "validation" / "routes" / "r01_test.txt").write_text(
+            "# host only: no reference\nsavestate 1\ndump a\nloadstate 1\ndump a__2\nquit\n")
+
+    def test_repeated_dumps_are_compared_only_in_a_route_with_save_states(self):
+        rc, out, _ = self.run_suite(FAKE_DUMPS="a a__2")
+        self.assertEqual(rc, 0, out)
+        self.assertNotIn("Save states", out)
+
+    def test_equal_repeated_dumps_pass(self):
+        self.with_save_states()
+        rc, out, calls = self.run_suite(FAKE_DUMPS="a a__2")
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"Save states\s+PASS\s+replay: 1 of 1 repeated dumps equal")
+        self.assertIn("--update", calls[0])
+
+    def test_a_state_that_does_not_come_back_fails_and_blocks_the_update(self):
+        self.with_save_states()
+        rc, out, calls = self.run_suite(FAKE_DUMPS="a a__2", FAKE_REPLAY_RC=1)
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"Save states\s+FAIL\s+work/logs/regress_r01_test_replay.txt")
         self.assertNotIn("--update", calls[0])
 
     def test_tripwire_blocks_the_update(self):

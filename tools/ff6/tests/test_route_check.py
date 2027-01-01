@@ -78,6 +78,26 @@ class LineTest(unittest.TestCase):
         self.assertFinding("turbo on\n", "no effect on the reference oracle")
         self.assertFinding("loadstate 1\n", "no effect on the reference oracle")
 
+    def test_save_states_need_a_host_only_route(self):
+        self.assertFinding("savestate 1\n", "no effect on the reference oracle")
+        self.assertFinding("# host only:\nsavestate 1\n", "no effect on the reference oracle")
+        self.assertClean("# host only: no reference\nsavestate 1\nwait 5\nloadstate 1\nquit\n")
+        self.assertFinding("# host only: no reference\nturbo on\n", "no effect on the reference oracle")
+
+    def test_state_slots(self):
+        mark = "# host only: no reference\n"
+        self.assertClean(mark + "savestate 0\nsavestate 15\nloadstate 15\nloadstate 0\n")
+        self.assertFinding(mark + "savestate\n", "missing operand")
+        self.assertFinding(mark + "savestate 16\n", "slot 16 is above 15")
+        self.assertFinding(mark + "savestate x\n", "not a decimal")
+        self.assertFinding(mark + "savestate 1 2\n", "extra operand '2'")
+
+    def test_a_slot_is_saved_before_it_is_loaded(self):
+        mark = "# host only: no reference\n"
+        self.assertFinding(mark + "loadstate 1\n", "slot 1 is loaded before the route saves it")
+        self.assertFinding(mark + "savestate 2\nloadstate 1\n", "slot 1 is loaded before")
+        self.assertFinding(mark + "loadstate 1\nsavestate 1\n", "slot 1 is loaded before")
+
     def test_extra_operands(self):
         self.assertFinding("press a 2 5\n", "extra operand '5'")
         self.assertFinding("poke 00BE 09 5\n", "extra operand")
