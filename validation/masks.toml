@@ -5,7 +5,7 @@
 # a difference in another route. The self-regression (regress_check.py) hashes the dumps without masks.
 # Format of a mask:
 #   [[mask]]
-#   file   = "wram"            # wram | vram | cgram | oam | fb
+#   file   = "wram"            # wram | vram | cgram | oam | sram | fb
 #   start  = 0x1234            # byte offset (fb: pixel index y*256+x)
 #   end    = 0x1237            # inclusive
 #   rect   = [x0, y0, x1, y1]  # fb only, instead of start and end: inclusive rectangle, one range per line
@@ -29,6 +29,14 @@ file   = "wram"
 start  = 0x1508
 end    = 0x15EC
 reason = """Dead CPU stack below the live title frame. Stack $1508-$15FF (ff6 notes/field-ram.txt:881, S=$15FF from field/reset.asm:17). On the title the main loop waits in WaitVBlank with S=$15EC: the reference dump holds the NMI frame P=$A1/PC=$7E7208 (lda $17/bne) at $15E9-EC. $15ED-$15FF (C000DD, C0B96F, $50BD) is equal in reference and recomp and stays checked. Below S the content depends only on whether the dump falls before or after the frame's NMI (reference: NMI frame, recomp: JSR return addresses $753B/$7558 of the sprite routine). Evidence 2026-10-29, docs/STATUS.md."""
+routes = ["r01"]
+tags   = ["title"]
+
+[[mask]]
+file   = "sram"
+start  = 0x0000
+end    = 0x1FFF
+reason = """Battery RAM before the game has touched it: every byte is $60 in snes9x (its fill value) and $00 here. The game first reads it when the title screen leads to the load menu and clears all of it there when the signature $E41B is missing (ff6 menu/menu_common.asm GameLoadMenu, menu/menu_sram.asm CheckSRAM, ClearSRAM); from then on it is equal at every dump of every route. Evidence 2027-01-01, docs/STATUS.md."""
 routes = ["r01"]
 tags   = ["title"]
 

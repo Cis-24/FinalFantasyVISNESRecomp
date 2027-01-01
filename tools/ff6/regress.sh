@@ -203,7 +203,7 @@ for r in "${ROUTES[@]}"; do
       fi
       out="$LOGS/regress_${r}_ref_$tag.txt"
       if python tools/ff6/compare_dumps.py "$REF" "$R" "$tag" --route "$short" "${kinds[@]}" > "$out" 2>&1; then
-        row "$r" "Reference $tag" PASS "$(grep -E '^(wram|vram|cgram|oam|fb):' "$out" | grep -v 'not compared' | cut -d' ' -f1-2 | tr '\n' ' ')"
+        row "$r" "Reference $tag" PASS "$(grep -E '^(wram|vram|cgram|oam|sram|fb):' "$out" | grep -v 'not compared' | cut -d' ' -f1-2 | tr '\n' ' ')"
       else
         row "$r" "Reference $tag" FAIL "work/logs/regress_${r}_ref_$tag.txt"
       fi

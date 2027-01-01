@@ -109,8 +109,8 @@ chocobo, the event commands of the world map, the serpent trench and the
 flying scenes, the magitek train, every song and song change, and the
 sound of 16 songs and song changes.
 
-Each route replays fixed input and records memory, video memory and the
-frame buffer at checkpoints; every later run is checked against these
+Each route replays fixed input and records memory, video memory, the
+battery RAM with the saved games and the frame buffer at checkpoints; every later run is checked against these
 stored results. Twenty routes are also compared with the reference
 emulator at every checkpoint: boot to title, new game, field walk, menu
 tour, field modes, doors, menu scrolling, the first battle, both battle
@@ -138,7 +138,8 @@ frames. They are compared with the reference in picture, video memory,
 palettes and sprites at the checkpoints where all four equal it (about
 six in seven of them), at most of these also in the main memory, and at
 nearly all of them in every per line
-register write.
+register write. The battery RAM is equal everywhere; only the menu tour
+saves games so far.
 `validation/reference.toml` lists for each of them the checkpoints left
 out, with what differs there; most of them are at victories, messages
 and attack animations, or on the field after a battle, where the steam

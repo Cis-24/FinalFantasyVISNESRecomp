@@ -19,7 +19,7 @@ import argparse, os, re, sys, tomllib
 
 GR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SCOPE = os.path.join(GR, "validation", "reference.toml")
-KINDS = ("wram", "vram", "cgram", "oam", "fb")
+KINDS = ("wram", "vram", "cgram", "oam", "sram", "fb")
 KEYS = {"kinds", "tags", "ppuw", "wram", "reason", "skip"}
 
 

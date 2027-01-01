@@ -3,7 +3,7 @@
 
 Four tables. Every entry needs `routes` (route ids such as "r05", the part of a route name before
 its first underscore), `tags` (dump tags) and `reason`:
-  [[mask]]      compare_dumps.py: file (wram, vram, cgram, oam or fb) and start, end (inclusive byte
+  [[mask]]      compare_dumps.py: file (wram, vram, cgram, oam, sram or fb) and start, end (inclusive byte
                 offsets; fb: pixel index y*256+x) or, fb only, rect = [x0, y0, x1, y1] (inclusive)
   [[fb_green]]  compare_dumps.py: the green remainder of snes9x's colour math
   [[fb_step]]   compare_dumps.py: channel (r, g or b), lines = [first, last]
@@ -19,7 +19,7 @@ import os, re, sys, tomllib
 
 GR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MASKS = os.path.join(GR, "validation", "masks.toml")
-FILES = ("wram", "vram", "cgram", "oam", "fb")
+FILES = ("wram", "vram", "cgram", "oam", "sram", "fb")
 FB_W = 256   # frame buffer width of the dumps (FF6 has no hires)
 COMMON = {"routes", "tags", "reason"}
 KEYS = {"mask": COMMON | {"file", "start", "end", "rect"},

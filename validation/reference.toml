@@ -15,8 +15,11 @@
 # 508 dumps compared, WRAM at 380 and the PPU write stream at 434 of them. Before (pin
 # 31c677078fcf, 2026-12-20): 394, 0 and 376.
 #
+# SRAM (since 2027-01-01, issue #34) is equal at all dumps of these routes, also at those in `skip`: none of them
+# saves, so it holds only the random number seed $307FF1. Saved games are compared in r04.
+#
 # An entry [routes.<route>]:
-#   kinds   the kinds compared at the dumps in `tags` (wram, vram, cgram, oam, fb)
+#   kinds   the kinds compared at the dumps in `tags` (wram, vram, cgram, oam, sram, fb)
 #   tags    the dumps compared with the reference
 #   ppuw    the dumps of `tags` whose PPU write stream is compared too
 #   wram    the dumps of `tags` whose WRAM is compared too (optional; not when `kinds` names wram)
@@ -26,7 +29,7 @@
 
 
 [routes.r13_battle_commands2]
-kinds = ["wram", "vram", "cgram", "oam", "fb"]
+kinds = ["wram", "vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13",
     "c14", "c15", "c16", "c17", "c_msg1", "c_msg2", "c_msg3", "c_after",
@@ -41,7 +44,7 @@ one side."""
 c_victory = "the wait for $628D = 01 ends on another frame than at the dumps around it, in the middle of a change of text: vram 5 bytes, fb 199 px; equal again at c_msg1"
 
 [routes.r14_battle_types]
-kinds = ["wram", "vram", "cgram", "oam", "fb"]
+kinds = ["wram", "vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "back_start", "back_osmose", "back_victory", "back_msg1", "back_msg2", "back_msg3",
     "back_after", "pincer_start", "pincer_victory", "pincer_msg1", "pincer_after", "side_start",
@@ -58,7 +61,7 @@ one side."""
 side_victory = "the wait for $628D = 01 ends on another frame than at the dumps around it, in the middle of a change of text: vram 36 bytes, fb 199 px; equal again at side_msg1"
 
 [routes.r15_battle_ai]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "guards_start", "guards_mid", "guards_victory", "guards_msg1", "guards_msg2", "guards_msg3",
     "guards_after", "tekarmor_start", "tekarmor_mid", "tekarmor_victory", "tekarmor_msg1",
@@ -79,7 +82,7 @@ picture, VRAM, CGRAM and OAM and are compared. WRAM is compared at 12 of them (`
 the classes of masks.toml differ. The PPU write stream is compared at 12 of the 12."""
 
 [routes.r16_battle_spells]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_c08", "b1_c17", "b1_victory", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after",
     "b2_start", "b2_victory", "b2_msg1", "b2_after",
@@ -99,7 +102,7 @@ the others it differs beyond them (random numbers and counters that follow a fra
 examined). The PPU write stream is compared at 12 of the 12."""
 
 [routes.r17_battle_spells2]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b3_start", "b3_c36", "b3_victory", "b3_msg1", "b3_msg2", "b3_msg3", "b3_after", "b4_start",
     "b4_c52", "b4_victory", "b4_msg1", "b4_after", "b5_start", "b5_after",
@@ -118,7 +121,7 @@ compared. WRAM is compared at 14 of them (`wram`), where only the classes of mas
 PPU write stream is compared at 14 of the 14."""
 
 [routes.r18_battle_levelup]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "a_start", "a_msg1", "a_msg2", "a_msg3", "a_msg4", "a_msg5", "a_after", "b_start", "b_victory",
     "b_msg1", "b_msg2", "b_msg3", "b_msg4", "b_after", "c_start", "c_victory", "c_msg1", "c_msg2",
@@ -144,7 +147,7 @@ PPU write stream is compared at 21 of the 21."""
 a_victory = "differs: fb 3 px; vram 93 bytes"
 
 [routes.r19_battle_monsters]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b235_start", "b235_mid", "b235_victory", "b235_after", "b64_start", "b64_mid", "b64_victory",
     "b64_msg1", "b64_after", "b17_start", "b17_mid", "b17_victory", "b17_msg1", "b17_after",
@@ -176,7 +179,7 @@ b158_victory = "differs: fb 6 px; vram 38 bytes"
 b158_msg4 = "differs: fb 156 px; vram 89 bytes; oam 2 bytes"
 
 [routes.r20_battle_bosses]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b387_start", "b387_mid", "b387_pre", "b387_victory", "b387_after", "b452_start", "b452_mid",
     "b452_pre", "b452_victory", "b452_after", "b444_start", "b444_mid", "b444_pre", "b444_victory",
@@ -207,7 +210,7 @@ b440_pre = "differs: fb 410 px; vram 387 bytes"
 b440_victory = "differs: fb 410 px; vram 387 bytes"
 
 [routes.r21_battle_summons]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_e02", "b1_e06", "b1_victory", "b1_msg1", "b1_msg2", "b1_msg3", "b1_after",
     "b2_start", "b2_e13", "b2_after", "b3_after",
@@ -244,7 +247,7 @@ b3_msg3 = "differs: fb 139 px; vram 12 bytes"
 b3_msg4 = "differs: fb 139 px; vram 12 bytes"
 
 [routes.r22_battle_effects]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_a03", "b1_a07", "b1_a11", "b1_a15", "b1_a19", "b1_exploder", "b1_after",
     "b2_start", "b2_a03", "b2_a07", "b2_a11", "b2_pepup", "b2_victory", "b2_after", "b3_start",
@@ -269,7 +272,7 @@ PPU write stream is compared at 19 of the 19."""
 b1_victory = "differs: fb 124 px; vram 19 bytes; cgram 1 byte"
 
 [routes.r23_battle_blitz]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_a01", "b1_a03", "b1_after",
 ]
@@ -292,7 +295,7 @@ b1_elixir = "differs: vram 194 bytes"
 b1_victory = "differs: vram 153 bytes"
 
 [routes.r24_battle_specials]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b450_start", "b450_p0", "b450_pre", "b450_victory", "b450_after", "b454_start", "b454_p0",
     "b454_pre", "b454_victory", "b454_after", "b468_start", "b468_p0", "b468_p1", "b468_pre",
@@ -325,7 +328,7 @@ b455_pre = "differs: fb 363 px; vram 820 bytes"
 b455_victory = "differs: fb 363 px; vram 820 bytes"
 
 [routes.r25_battle_muddle]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_shock", "b1_health", "b1_elixir", "b1_victory", "b1_after", "b2_start",
     "b2_r09", "b2_r19", "b2_r29", "b2_r39", "b2_r49", "b2_r59", "b2_after", "b3_start",
@@ -351,7 +354,7 @@ PPU write stream is compared at 18 of the 18."""
 b2_victory = "differs: fb 138 px; oam 2 bytes"
 
 [routes.r26_battle_umaro]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_w19", "b1_w39", "b1_w59", "b1_victory", "b1_after",
 ]
@@ -366,7 +369,7 @@ VRAM, CGRAM and OAM and are compared. WRAM is compared at 6 of them (`wram`), wh
 of masks.toml differ. The PPU write stream is compared at 6 of the 6."""
 
 [routes.r27_battle_monster_effects]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b46_start", "b46_after", "b300_start", "b300_p0", "b300_p1", "b300_pre", "b300_victory",
     "b300_after", "b402_start", "b402_p0", "b402_pre", "b402_victory", "b402_after", "b315_start",
@@ -390,7 +393,7 @@ picture, VRAM, CGRAM and OAM and are compared. WRAM is compared at 26 of them (`
 the classes of masks.toml differ. The PPU write stream is compared at 26 of the 26."""
 
 [routes.r28_battle_dances]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_inputs", "b1_w019", "b1_w039", "b1_w059", "b1_victory", "b1_after", "b2_start",
     "b2_inputs", "b2_w019", "b2_w039", "b2_victory", "b2_after", "b3_start", "b3_inputs",
@@ -430,7 +433,7 @@ b5_victory = "differs: fb 231 px; vram 2605 bytes; cgram 61 bytes; oam 4 bytes"
 b6_w019 = "differs: fb 3 px; vram 3 bytes"
 
 [routes.r29_battle_backgrounds]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_f039", "b1_fought", "b1_victory", "b1_after", "b2_start", "b2_victory",
     "b2_after", "b3_start", "b3_victory", "b3_after", "b4_start", "b4_after", "b5_start",
@@ -458,7 +461,7 @@ PPU write stream is compared at 22 of the 22."""
 b4_victory = "differs: fb 30503 px; vram 102 bytes"
 
 [routes.r30_battle_monster_attacks]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b64_start", "b64_p0", "b64_pre", "b64_victory", "b64_after", "b247_start", "b247_p0",
     "b247_pre", "b247_victory", "b247_after", "b137_start", "b137_p0", "b137_pre", "b137_victory",
@@ -485,7 +488,7 @@ picture, VRAM, CGRAM and OAM and are compared. WRAM is compared at 30 of them (`
 the classes of masks.toml differ. The PPU write stream is compared at 30 of the 30."""
 
 [routes.r31_battle_blocks]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b_block_start", "b_block_p0", "b_block_pre", "b_block_victory", "b_block_after",
     "b_weapons_start", "b_weapons_p0", "b_weapons_p1", "b_weapons_pre", "b_weapons_victory",
@@ -510,7 +513,7 @@ the classes of masks.toml differ; at the others it differs beyond them (random n
 that follow a frame of offset, not examined). The PPU write stream is compared at 18 of the 18."""
 
 [routes.r32_battle_slot]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_equip", "b1_reels", "b1_hbomb", "b1_victory", "b1_after",
 ]
@@ -526,7 +529,7 @@ of masks.toml differ; at the others it differs beyond them (random numbers and c
 a frame of offset, not examined). The PPU write stream is compared at 6 of the 6."""
 
 [routes.r33_battle_change]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b471_start", "b471_p", "b512_start", "b512_p", "b514_after", "b451_start", "b451_after",
     "b452_start", "b456_start",
@@ -566,7 +569,7 @@ b456_victory = "no reference dump: the reference run ends before it (see the rea
 b456_after = "no reference dump: the reference run ends before it (see the reason)"
 
 [routes.r34_battle_events]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b447_start", "b447_pre", "b447_after", "b385_start", "b385_pre", "b385_after", "b497_start",
     "b497_pre", "b497_after", "b387_start", "b387_p", "b387_after",
@@ -590,7 +593,7 @@ b387_pre = "differs: fb 7 px; cgram 1 byte"
 b387_victory = "differs: fb 7 px; cgram 1 byte"
 
 [routes.r35_battle_gau]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "leap_start", "leap_pre", "leap_after", "return_start", "return_kill", "return_end",
     "return_pre", "return_after", "hit_start", "hit_kill", "hit_end", "hit_menu", "hit_pre",
@@ -611,7 +614,7 @@ picture, VRAM, CGRAM and OAM and are compared. WRAM is compared at 14 of them (`
 the classes of masks.toml differ. The PPU write stream is compared at 14 of the 14."""
 
 [routes.r36_battle_banon]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "gestahl_start", "gestahl_pre", "gestahl_after", "banon_start", "banon_pre", "banon_after",
 ]
@@ -626,7 +629,7 @@ VRAM, CGRAM and OAM and are compared. WRAM is compared at 6 of them (`wram`), wh
 of masks.toml differ. The PPU write stream is compared at 6 of the 6."""
 
 [routes.r37_battle_ai_targets]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "dadaluma_start", "dadaluma_p", "dadaluma_pre", "dadaluma_victory", "dadaluma_after",
     "ultros_start", "ultros_p", "ultros_pre", "ultros_victory", "ultros_after", "specter_start",
@@ -668,7 +671,7 @@ face_p = "differs: fb 2417 px; vram 6876 bytes; cgram 91 bytes; oam 50 bytes"
 face_pre = "differs: fb 1312 px; vram 889 bytes; cgram 1 byte"
 
 [routes.r38_battle_shadowfang]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_f015", "b1_fought", "b1_victory", "b1_after",
 ]
@@ -683,7 +686,7 @@ VRAM, CGRAM and OAM and are compared. WRAM is compared at 5 of them (`wram`), wh
 of masks.toml differ. The PPU write stream is compared at 5 of the 5."""
 
 [routes.r39_battle_runic_dance]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_absorbed", "b1_stumbled", "b1_after",
 ]
@@ -703,7 +706,7 @@ compared at 4 of the 4."""
 b1_victory = "differs: vram 19 bytes"
 
 [routes.r40_battle_single_entries]
-kinds = ["vram", "cgram", "oam", "fb"]
+kinds = ["vram", "cgram", "oam", "sram", "fb"]
 tags = [
     "b1_start", "b1_revivify", "b1_reels", "b1_joker", "b1_victory", "b1_after", "icedragon_start",
     "icedragon_p", "icedragon_pre", "icedragon_victory", "icedragon_after", "ifrit_start",
@@ -728,7 +731,7 @@ the classes of masks.toml differ; at the others it differs beyond them (random n
 that follow a frame of offset, not examined). The PPU write stream is compared at 21 of the 21."""
 
 [routes.r48_songs]
-kinds = ["cgram", "oam"]
+kinds = ["cgram", "oam", "sram"]
 tags = [
     "song00", "song01", "song02", "song03", "song04", "song05", "song06", "song07", "song08",
     "song09", "song0a", "song0b", "song0c", "song0d", "song0e", "song0f", "song10", "song11",
@@ -752,7 +755,7 @@ do not depend on them."""
 echo5 = "differs: cgram 1 bytes"
 
 [routes.r49_audio]
-kinds = ["cgram", "oam"]
+kinds = ["cgram", "oam", "sram"]
 tags = [
     "song02", "song03", "song04", "song06", "song17", "song1e", "song20", "song24", "song27",
     "song3f", "song41", "song49", "song4f", "quick", "echo3", "echo5",

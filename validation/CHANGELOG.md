@@ -4,6 +4,11 @@ Every change to `validation/expected/*.toml` (events, dump hashes) needs a justi
 entry here (PLAN 5.3). The expectations are written with
 `bash tools/ff6/regress.sh --quick --update` and checked without `--update`.
 
+## 2027-01-01: SRAM compared with the reference (issue #34), expectations unchanged
+- `compare_dumps.py` compares `<tag>.sram.bin` as well; every entry of `validation/reference.toml` names the kind `sram`. Equal at all 1001 compared dumps of the 48 routes.
+- `validation/masks.toml`: one mask, all of the SRAM at r01 `title`. It is the fill value of each side (`$60` in snes9x, `$00` here), before the game clears it.
+- Quick suite without `--update`: 379 PASS, 0 FAIL, 0 SKIP, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05. Tool tests: 273 OK.
+
 ## 2026-12-31: snesrecomp pin f82af324 (switch for a stop at HDMA), expectations unchanged
 - The stop is off in the game and in the suite, so events and hashes stay as they are.
 - Check run without `--update`, 48 routes: 3301 PASS, 0 FAIL, 17 SKIP, 0 ROM misses and 0 tripwires in all 48 routes. Tool tests: 271 OK.

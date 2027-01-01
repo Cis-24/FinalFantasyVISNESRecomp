@@ -2,9 +2,9 @@
 """Compares two dump directories (reference and recomp) for one tag.
 
 Usage: python tools/ff6/compare_dumps.py work/ref/r01 work/run/r01 title --route r01
-       [--masks validation/masks.toml] [--fb-tol N] [--kinds vram,cgram,oam,fb]
+       [--masks validation/masks.toml] [--fb-tol N] [--kinds vram,cgram,oam,sram,fb]
 
-Compared are WRAM, VRAM, CGRAM, OAM and the framebuffer (24-bit BMP; a channel difference above
+Compared are WRAM, VRAM, CGRAM, OAM, SRAM (the battery RAM with the saved games) and the framebuffer (24-bit BMP; a channel difference above
 --fb-tol counts). Masked ranges are in validation/masks.toml, each with its reason.
 Exit 1 on differences outside the masks.
 
@@ -157,7 +157,7 @@ def main():
             return False
         return True
 
-    for kind in ("wram", "vram", "cgram", "oam"):
+    for kind in ("wram", "vram", "cgram", "oam", "sram"):
         pa, pb = (os.path.join(d, f"{a.tag}.{kind}.bin") for d in (a.ref, a.run))
         if not present(kind, pa, pb):
             continue

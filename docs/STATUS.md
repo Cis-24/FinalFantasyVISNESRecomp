@@ -3,13 +3,15 @@
 ## Phase
 Since 11-04 there is a new history: `main` consists of a single commit with the state of phase 8 (r05 still pending). Work happens directly on `main`, large changes go through a branch and a PR (working rules); phase branches are gone. The old history exists only locally under `archiv/main`, `archiv/phase/03-scaffold` to `archiv/phase/08-battle` and the tags `m04-first-build` to `m07-menu`; the commit IDs further down refer to it. Push none of it. Details: "Session end 11-04 (GitHub preparation)".
 
-Phase 10 (sound) completed: tag `m10-sound` (2027-01-01), see "Sound milestone (01-01)". Next: phase 11 (SRAM).
+Phase 10 (sound) completed: tag `m10-sound` (2027-01-01), see "Sound milestone (01-01)". Phase 11 (SRAM) started the same day: the battery RAM is part of the reference comparison (issue #34), see "SRAM against the reference (01-01)".
 
 Phase 9 (world map and Mode 7) completed: tag `m09-world` (12-28), see "World milestone (12-28)". Phase 9 started 12-20: routes r07 (world map on foot) and r08 (vehicles) done, the world module's dispatch coverage (PLAN item "World-Modul") done 12-28 with r45 to r47, the mode 7 matrix and the IRQ splits compared line by line (12-28). The last P3 issue group ("Framework-Pin", #26) is on `main` since 12-26 (PR #50): snesrecomp pin `31c677078fcf`, since 12-30 `deae00c603b3`, since 12-31 `f82af324c5eb`, fork branch `ff6/rebase-upstream`.
 
 Phase 8 (battle) completed: tag `m08-battle` (12-19), see "Battle milestone (12-19)".
 
 Phase 7 (menu) completed: squash commit on `main`, tag `m07-menu` (11-02), intermediate states on `phase/07-menu`. Phase 8 (battle) started on `phase/08-battle`. Result of phase 7: menu tour `r04` in the quick suite (0 ROM misses, 101/101 dumps equal to the reference, see "Menu dispatch list"), `r12_menu_scroll` checks list scrolling frame by frame (112/112 equal, see "Menu interrupts, window HDMA, list scrolling"), manual test passed (see "Manual menu test"). Phase 6: tag `m06-field` (39a8a3b, 11-01). Phase 5: squash commit 6ac334c, tag `m05-title` (10-29). Phase 4: tag m04-first-build (767d33a).
+
+Summary (2027-01-01, SRAM in the reference comparison, issue #34): the first step of phase 11. Before it: no dispatch miss in the last run. The finding holds: both sides wrote the battery RAM at every dump and nothing compared it. Now it is a kind like the others, in every route, and equal at all 1001 compared dumps; only the title of r01 needs a mask, where neither side has written it yet. Saved games are in it only in r04 so far, route r09 brings more. No change to the runtime, `recomp/` or the expectations. Quick suite: 273 tool tests OK, 379 PASS, 0 FAIL, 0 SKIP in the route rows, 0 ROM misses and 0 tripwires in r01, r03, r04 and r05. See "SRAM against the reference (01-01)".
 
 Summary (2027-01-01, sound milestone): the last steps of phase 10. Before it: no dispatch miss in the last run. The owner heard no difference to snes9x in any of the eight scenes of the listening test. Full suite without `--update` on `main` (`src/gen` unchanged `ac0b98404e58c7a7`): 271 tool tests OK, 3301 PASS, 0 FAIL, 17 SKIP in the route rows, 0 ROM misses and 0 tripwires in all 48 routes. No code changed. Tag `m10-sound`. See "Sound milestone (01-01)".
 
@@ -980,6 +982,19 @@ Done 11-05: r05 misses resolved, r05 in `validation/routes` and `QUICK` (see "r0
 - **Against snes9x:** VRAM, CGRAM and OAM equal in all 23 dumps; pictures equal in 14, in `ground`, `landed` and `choco_off` but for the green rounding, on the chocobo also but for the two lines below. WRAM: 1 to 12 bytes per dump (beam gauge `$0630` and its copy `$F230`, the PC in the frame of the last NMI, dead stack). PPU write stream: only `$211D` on line 39, whose HDMA table runs across the beam gauge; not visible, mode 7 starts at line 79. The masks were written by a script that stops at any difference outside these classes.
 - **Chocobo, two masked lines:** `ChocoIRQ` waits for the end of the H-blank and writes `$2105` and `$2131` at the start of lines 79 and 157 (dots 49 and 46). snes9x draws the whole line with the new value; the framework replays CPU writes by whole lines, those of line L before line L + 1 (`beam_frame_driver.c`, `ppu_rasterApplyLine(line - 1)`), so picture rows 78 (240 pixels) and 156 (up to 64) show the old one. The console would switch within the line. A fix belongs in the framework (replay with the dot position); then both masks go.
 - Not covered: the serpent trench, the magitek train and the mode 7 cutscenes (`$E1` to `$FE` of `VehicleCmdTbl`, `TrainCmdTbl`); they belong to the PLAN item "World-Modul".
+
+## Session end 01-01 (SRAM in the reference comparison)
+- Block: phase 11, issue #34.
+- State: `main`; submodule `f82af324c5eb`; `src/gen`, `build/` and `build-cosim/` up to date.
+- Open misses: none.
+- Next step: phase 11, issue #23: save states and rewind in the field and in battle. Then route `r09_save_load.txt`.
+
+## SRAM against the reference (01-01)
+- **Finding (#34):** confirmed. `<tag>.sram.bin` (8 KiB) is there on both sides at every dump, but `compare_dumps.py` left it out; a wrong saved game would have been only a changed hash of our own output.
+- **Measured first, without masks:** 1074 dumps of all 48 routes with a reference, 1073 equal. The other one is `title` of r01: every byte is `$60` in snes9x, its fill value, and `$00` here. The game has not touched the battery RAM by then. It checks the signature `$E41B` on the way to the load menu and clears all 8 KiB when it is missing (`CheckSRAM`, `ClearSRAM`), so the fill value is gone afterwards.
+- **Change:** `sram` is a kind in `compare_dumps.py`, `mask_config.py`, `ref_scope.py` and the rows of `regress.sh`; all 30 entries of `validation/reference.toml` name it; one mask for r01 `title`.
+- **Check:** the comparison of `regress.sh` repeated over the stored dumps of all 48 routes, which still match all expectations: 1001 of 1001 dumps equal, 75 outside the scope. Then the quick suite. In copies of real dumps of r04, r05 and r16 one changed byte makes the comparison fail; two new tool tests do the same.
+- **What it is worth today:** saved games only in r04 (two slots, overwriting, loading after a reset; the route sets the game time before it saves). In the other 46 routes that reach the game the battery RAM holds a single byte, the random number seed `$307FF1`. The file `saves/save.srm` itself and the exchange with other emulators are not part of this; they belong to `r09` and the cross test.
 
 ## Session end 01-01 (sound milestone)
 - Block: phase 10, listening test and milestone.

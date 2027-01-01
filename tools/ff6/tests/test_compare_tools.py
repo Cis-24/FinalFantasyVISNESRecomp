@@ -114,6 +114,29 @@ class MissingFileTest(unittest.TestCase):
         self.assertEqual(rc, 1, out)
         self.assertRegex(out, r"(?m)^vram: ")
 
+    def test_saved_games_are_compared(self):
+        # Issue #34: a different byte in the battery RAM was only a changed hash of the run's own output.
+        for side in (self.ref, self.run):
+            self.put(side, "t.wram.bin", b"\1\2"); self.put(side, "t.sram.bin", bytes(8192))
+        rc, out = self.dumps()
+        self.assertEqual(rc, 0, out)
+        self.assertRegex(out, r"(?m)^sram: 0 ")
+        self.put(self.run, "t.sram.bin", bytes(0x1FF8) + b"\x1b" + bytes(7))
+        rc, out = self.dumps()
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"(?m)^sram: 1 bytes? ")
+        self.assertIn("0x1ff8", out)
+        self.assertEqual(self.dumps("--kinds", "wram")[0], 0)
+        self.assertEqual(self.dumps("--kinds", "wram,sram")[0], 1)
+
+    def test_saved_games_missing_in_the_run_fail(self):
+        for side in (self.ref, self.run):
+            self.put(side, "t.wram.bin", b"\1\2")
+        self.put(self.ref, "t.sram.bin", bytes(8192))
+        rc, out = self.dumps()
+        self.assertEqual(rc, 1, out)
+        self.assertRegex(out, r"(?m)^sram: missing in the run")
+
     def test_framebuffer_missing_in_the_run_fails(self):
         for side in (self.ref, self.run):
             self.put(side, "t.wram.bin", b"\1\2")
